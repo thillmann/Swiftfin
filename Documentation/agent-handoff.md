@@ -42,12 +42,12 @@ The original custom work accumulated on `codex/tvos-liquid-glass`. A cumulative 
 - Startup and user selection must allow offline access to downloaded media without requiring a successful online server check. Metadata refresh should not block offline entry.
 - Downloads target finite movie/episode files. The current manager explicitly rejects unsupported cases such as disc folders, live/infinite streams, and offline HLS; do not imply every playable source is downloadable.
 - `OfflineMetadataDecoder` narrowly repairs legacy missing/null `UserData.Key` values after the Jellyfin SDK update. It must preserve existing keys, progress, filenames, subtitle maps, and large integer byte counts while continuing to reject malformed metadata.
-- An AVPlayer preference may fall back to VLC for downloaded media with unsupported containers or subtitle sidecars. That per-item choice must not rewrite the user's stored player preference.
+- An AVPlayer preference may fall back to MPV for downloaded media with unsupported containers or subtitle sidecars. That per-item choice must not rewrite the user's stored player preference.
 
 ### 5. Multiple playback engines behind one manager
 
-- `MediaPlayerManager` and the `MediaPlayerProxy` protocols coordinate AVPlayer, VLC, MPV, and Aether. VLC is the default; MPV availability is controlled by an experimental setting. Aether is an additional selectable backend, not a replacement for the others.
-- Persisted player names are compatibility contracts: `native`/`avPlayer` decode to AVPlayer, `swiftfin`/`vlc` to VLC, and `mpv`/`aether` remain stable.
+- `MediaPlayerManager` coordinates the `MediaPlayer` implementations for AVPlayer, MPV, and Aether. MPV is the default. VLC was removed with upstream; do not reintroduce it. Aether is an additional selectable backend, not a replacement for the others.
+- Persisted player names are compatibility contracts: `native`/`avPlayer` decode to AVPlayer, `swiftfin`/`vlc` to MPV (VLC was removed), and `mpv`/`aether` remain stable.
 - Aether uses its own direct-play/transcoding/subtitle profiles and an adapter to the upstream layout, lifecycle, and PiP interfaces. Preserve rate across play/seek/reload, actual probed track-ID mapping, sidecar subtitles, viewport/subtitle layout, and throttled clock updates. Its package is pinned to 6.6.0 in this checkpoint.
 - Retain source/version hydration and recovery, authenticated media URLs, and fallback behavior alongside upstream Live TV, track, reporting, and transcoding-cleanup fixes. Offline playback must not expose online bitrate/version controls.
 - Returning from PiP must keep the active player alive. The recent fix starts `VideoPlayer` only on first appearance and preserves an existing session on foreground refresh when both user and server match. A real account/server change must still tear down playback. Foreground connection evaluation remains scheduled separately.

@@ -1472,12 +1472,10 @@ internal enum L10n {
   internal static let playerBuffering = L10n.tr("Localizable", "playerBuffering", fallback: "Buffering")
   /// Loading
   internal static let playerLoading = L10n.tr("Localizable", "playerLoading", fallback: "Loading")
+  /// Uses libmpv to provide compatibility with nearly any file type, including secondary subtitles and audio and subtitle offsets.
+  internal static let playerMpvDescription = L10n.tr("Localizable", "playerMpvDescription", fallback: "Uses libmpv to provide compatibility with nearly any file type, including secondary subtitles and audio and subtitle offsets.")
   /// Uses Apple's AVPlayer for HDR and Picture in Picture with supported media formats.
   internal static let playerNativeDescription = L10n.tr("Localizable", "playerNativeDescription", fallback: "Uses Apple\'s AVPlayer for HDR and Picture in Picture with supported media formats.")
-  /// Uses VLC's VLCKit to provide compatibility with nearly any file type. However, VLCKit cannot use HomePod or AirPlay-enabled speakers, HDR, Picture in Picture, or AirPlay casting.
-  internal static let playerSwiftfinDescription = L10n.tr("Localizable", "playerSwiftfinDescription", fallback: "Uses VLC\'s VLCKit to provide compatibility with nearly any file type. However, VLCKit cannot use HomePod or AirPlay-enabled speakers, HDR, Picture in Picture, or AirPlay casting.")
-  /// Uses SwiftVLC and libVLC 4 to provide compatibility with nearly any file type.
-  internal static let playerVlcDescription = L10n.tr("Localizable", "playerVlcDescription", fallback: "Uses SwiftVLC and libVLC 4 to provide compatibility with nearly any file type.")
   /// Play From beginning
   internal static let playFromBeginning = L10n.tr("Localizable", "playFromBeginning", fallback: "Play From beginning")
   /// Playlist
@@ -2358,8 +2356,6 @@ internal enum L10n {
   internal static let videoTranscoding = L10n.tr("Localizable", "videoTranscoding", fallback: "Video transcoding")
   /// Some views may need an app restart to update.
   internal static let viewsMayRequireRestart = L10n.tr("Localizable", "viewsMayRequireRestart", fallback: "Some views may need an app restart to update.")
-  /// VLC
-  internal static let vlc = L10n.tr("Localizable", "vlc", fallback: "VLC")
   /// Volume
   internal static let volume = L10n.tr("Localizable", "volume", fallback: "Volume")
   /// Votes

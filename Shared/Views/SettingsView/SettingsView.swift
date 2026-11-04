@@ -144,15 +144,15 @@ struct SettingsView: View {
             }
         } learnMore: {
             LabeledContent(
-                L10n.swiftfin,
-                value: L10n.playerSwiftfinDescription
+                MediaPlayerType.mpv.displayTitle,
+                value: L10n.playerMpvDescription
             )
             LabeledContent(
-                L10n.native,
+                MediaPlayerType.avPlayer.displayTitle,
                 value: L10n.playerNativeDescription
             )
             LabeledContent(
-                L10n.aether,
+                MediaPlayerType.aether.displayTitle,
                 value: L10n.playerAetherDescription
             )
         }
