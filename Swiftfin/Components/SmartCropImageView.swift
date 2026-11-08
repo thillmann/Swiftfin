@@ -47,7 +47,11 @@ struct SmartCropImageView: View {
                     .resizable()
                     .scaledToFill()
             } else {
-                DefaultPlaceholderView(blurHash: source.blurHash)
+                // Without a blur hash the placeholder is empty, and `.task` would never run on empty content.
+                Color.clear
+                    .overlay {
+                        DefaultPlaceholderView(blurHash: source.blurHash)
+                    }
             }
         }
         .task(id: cacheKey) {
