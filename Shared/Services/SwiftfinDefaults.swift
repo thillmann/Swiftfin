@@ -30,16 +30,69 @@ extension UserDefaults {
     // MARK: User
 
     static var currentUserSuite: UserDefaults {
+        userSuite(id: currentUserSuiteID)
+    }
+
+    fileprivate static var currentUserSuiteID: String {
         switch Defaults[.lastSignedInUserID] {
         case .signedOut:
-            userSuite(id: "default")
+            "default"
         case let .signedIn(userID):
-            userSuite(id: userID)
+            userID
         }
     }
 
     static func userSuite(id: String) -> UserDefaults {
-        UserDefaults(suiteName: id)!
+        UserKeyCache.suite(id: id)
+    }
+}
+
+/// User-scoped keys are computed properties so they follow the signed-in user.
+/// Creating a `UserDefaults` suite and a `Defaults.Key` (which registers its
+/// default) on every read is costly in views that read settings while scrolling,
+/// so both are created once per user and reused.
+private enum UserKeyCache {
+
+    private static let lock = NSLock()
+
+    private nonisolated(unsafe) static var suites: [String: UserDefaults] = [:]
+    private nonisolated(unsafe) static var keys: [String: Defaults._AnyKey] = [:]
+
+    static func suite(id: String) -> UserDefaults {
+        lock.lock()
+        defer { lock.unlock() }
+
+        if let suite = suites[id] {
+            return suite
+        }
+
+        let suite = UserDefaults(suiteName: id)!
+        suites[id] = suite
+        return suite
+    }
+
+    static func key<Value: Defaults.Serializable>(
+        _ name: String,
+        default defaultValue: Value,
+        userID: String
+    ) -> Defaults.Key<Value> {
+        let cacheKey = "\(userID)\u{1F}\(name)"
+
+        lock.lock()
+        let cached = keys[cacheKey] as? Defaults.Key<Value>
+        lock.unlock()
+
+        if let cached {
+            return cached
+        }
+
+        let key = Defaults.Key(name, default: defaultValue, suite: suite(id: userID))
+
+        lock.lock()
+        keys[cacheKey] = key
+        lock.unlock()
+
+        return key
     }
 }
 
@@ -54,7 +107,7 @@ private extension Defaults.Keys {
     }
 
     static func UserKey<Value: Defaults.Serializable>(_ name: String, default: Value) -> Key<Value> {
-        Key(name, default: `default`, suite: .currentUserSuite)
+        UserKeyCache.key(name, default: `default`, userID: UserDefaults.currentUserSuiteID)
     }
 }
 

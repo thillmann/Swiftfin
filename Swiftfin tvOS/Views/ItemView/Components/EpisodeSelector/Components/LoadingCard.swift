@@ -12,6 +12,19 @@ extension SeriesEpisodeSelector {
 
     struct LoadingCard: View {
 
+        /// Position in the placeholder row; varies the placeholder text lengths.
+        var index: Int = 0
+
+        // Fixed lengths keep the redacted bars stable across redraws,
+        // instead of resizing whenever the view is re-evaluated.
+        private static let subHeaderLengths = [9, 8, 10, 9]
+        private static let headerLengths = [16, 13, 18, 14]
+        private static let contentLengths = [64, 42, 70, 50]
+
+        private func placeholder(_ lengths: [Int]) -> String {
+            String(repeating: "X", count: lengths[index % lengths.count])
+        }
+
         var body: some View {
             VStack(alignment: .leading) {
                 Button {} label: {
@@ -26,9 +39,9 @@ extension SeriesEpisodeSelector {
                 .posterShadow()
 
                 SeriesEpisodeSelector.EpisodeContent(
-                    subHeader: String.random(count: 7 ..< 12),
-                    header: String.random(count: 10 ..< 20),
-                    content: String.random(count: 20 ..< 80)
+                    subHeader: placeholder(Self.subHeaderLengths),
+                    header: placeholder(Self.headerLengths),
+                    content: placeholder(Self.contentLengths)
                 )
                 .redacted(reason: .placeholder)
             }

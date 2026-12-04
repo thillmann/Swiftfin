@@ -53,7 +53,13 @@ struct CirclePosterButton<Item: CirclePosterRepresentable>: View {
                 item: item.circlePoster,
                 type: .square,
                 maxWidth: length
-            )
+            ) {
+                // The name is already shown below the circle.
+                PosterFallbackContentView(
+                    title: nil,
+                    systemName: item.circlePoster.systemImage
+                )
+            }
             .frame(maxWidth: length, maxHeight: length)
         }
         .buttonStyle(.card)

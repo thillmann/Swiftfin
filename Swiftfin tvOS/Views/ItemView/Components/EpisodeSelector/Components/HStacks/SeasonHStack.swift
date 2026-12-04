@@ -15,16 +15,22 @@ extension SeriesEpisodeSelector {
         var body: some View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 20) {
-                    Button("Season 1") {}
-                        .buttonStyle(
-                            SeasonButtonStyle(
-                                isFocused: false,
-                                isSelected: true
-                            )
+                    // A redacted pill sized like a season name, rather than a
+                    // real-looking "Season 1" for shows that may not have one.
+                    Button {} label: {
+                        Text(verbatim: "XXXXXXXX")
+                            .redacted(reason: .placeholder)
+                    }
+                    .buttonStyle(
+                        SeasonButtonStyle(
+                            isFocused: false,
+                            isSelected: false
                         )
-                        .disabled(true)
-                        .focusable(false)
-                        .padding(.vertical)
+                    )
+                    .disabled(true)
+                    .focusable(false)
+                    .padding(.vertical)
+                    .accessibilityHidden(true)
                 }
                 .padding(.horizontal, EdgeInsets.edgePadding)
             }

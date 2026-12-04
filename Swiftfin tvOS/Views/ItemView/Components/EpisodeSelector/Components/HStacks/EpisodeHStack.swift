@@ -16,8 +16,8 @@ extension SeriesEpisodeSelector {
 
         var body: some View {
             EpisodeRow(scrollDisabled: true) {
-                ForEach(0 ..< 4, id: \.self) { _ in
-                    SeriesEpisodeSelector.LoadingCard()
+                ForEach(0 ..< 4, id: \.self) { index in
+                    SeriesEpisodeSelector.LoadingCard(index: index)
                         .disabled(true)
                         .focusable(false)
                         .episodeHStackItemFrame()
@@ -59,6 +59,17 @@ extension SeriesEpisodeSelector {
 
         @StateObject
         private var seasonObserver = SeasonChangeObserver()
+
+        private var isLoadingAnySeason: Bool {
+            viewModel.seasons.contains { seasonViewModel in
+                switch seasonViewModel.state {
+                case .initial, .refreshing:
+                    true
+                case .content, .error:
+                    false
+                }
+            }
+        }
 
         private var isWaitingForEpisodeRows: Bool {
             snapshot.rows.isEmpty && viewModel.seasons.contains { seasonViewModel in
@@ -105,6 +116,15 @@ extension SeriesEpisodeSelector {
                 DispatchQueue.main.async {
                     scrollToSeasonRequest(proxy: proxy)
                 }
+            }
+            .onChange(of: focusedRegion) { _, newRegion in
+                // Once the viewer moves into the selector, stop repositioning it.
+                guard newRegion != nil,
+                      let seasonScrollRequest,
+                      case .initialPlayButtonItem = seasonScrollRequest.reason
+                else { return }
+
+                self.seasonScrollRequest = nil
             }
         }
 
@@ -236,6 +256,16 @@ extension SeriesEpisodeSelector {
                 }
             } else {
                 proxy.scrollTo(target, anchor: seasonScrollRequest.reason.anchor)
+            }
+
+            // Seasons load concurrently. Earlier seasons that finish after the
+            // play-button item's season insert rows before it and push it out of
+            // view, so keep re-applying the initial scroll until loading settles.
+            if case .initialPlayButtonItem = seasonScrollRequest.reason,
+               isLoadingAnySeason,
+               focusedRegion == nil
+            {
+                return
             }
 
             self.seasonScrollRequest = nil

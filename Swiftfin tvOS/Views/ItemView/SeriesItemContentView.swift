@@ -17,6 +17,15 @@ extension PlatformItemView {
         @ObservedObject
         var viewModel: SeriesItemViewModel
 
+        private var showsEpisodeSelector: Bool {
+            switch viewModel.seasonsState {
+            case .initial, .loading:
+                true
+            case .content, .error:
+                viewModel.seasons.isNotEmpty
+            }
+        }
+
         @ViewBuilder
         private var remainingSections: some View {
             if viewModel.additionalParts.isNotEmpty {
@@ -36,7 +45,11 @@ extension PlatformItemView {
 
         var body: some View {
             VStack(spacing: sectionSpacing) {
-                SeriesEpisodeSelector(viewModel: viewModel)
+                // Loading placeholders only while seasons are still on their way;
+                // a series without seasons has no episode selector at all.
+                if showsEpisodeSelector {
+                    SeriesEpisodeSelector(viewModel: viewModel)
+                }
 
                 if let castAndCrew = viewModel.item.people, castAndCrew.isNotEmpty {
                     VStack(spacing: castAndCrewSectionSpacing) {

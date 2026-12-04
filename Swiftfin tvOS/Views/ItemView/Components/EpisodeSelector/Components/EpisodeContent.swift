@@ -56,15 +56,17 @@ extension SeriesEpisodeSelector {
             let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
 
             ZStack {
-                if #available(tvOS 26.0, *) {
-                    shape
-                        .fill(.clear)
-                        .glassEffect(.regular.interactive(), in: shape)
-                        .opacity(isFocused ? 1 : 0)
-                } else {
-                    shape
-                        .fill(.regularMaterial)
-                        .opacity(isFocused ? 1 : 0)
+                // Only the focused card carries the glass surface; keeping a hidden
+                // glass layer on every visible card is costly while scrolling.
+                if isFocused {
+                    if #available(tvOS 26.0, *) {
+                        shape
+                            .fill(.clear)
+                            .glassEffect(.regular.interactive(), in: shape)
+                    } else {
+                        shape
+                            .fill(.regularMaterial)
+                    }
                 }
 
                 shape
