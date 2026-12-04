@@ -56,6 +56,11 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
             self._recordingViewModel = StateObject(wrappedValue: RecordingTimerViewModel(item: item))
         }
 
+        /// The large layout shows the episode locator as a caption above the title.
+        private var showsLocatorCaption: Bool {
+            viewLayout.isLarge && item.type == .episode && item.episodeLocator != nil
+        }
+
         private var accessoryView: some View {
             VStack(alignment: .leading) {
                 DotHStack {
@@ -64,7 +69,7 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
                             Text(premiereDateLabel)
                         }
 
-                        if let seasonEpisodeLocator = item.seasonEpisodeLabel {
+                        if !showsLocatorCaption, let seasonEpisodeLocator = item.seasonEpisodeLabel {
                             Text(seasonEpisodeLocator)
                         }
                     } else if let premiereYear = item.premiereDateYear {
@@ -218,7 +223,7 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
         }
 
         private var regularContent: some View {
-            HStack(alignment: .bottom, spacing: viewLayout.edgePadding) {
+            HStack(alignment: viewLayout.value(standard: .bottom, large: .center), spacing: viewLayout.edgePadding) {
                 // TODO: determine what to do with non-portrait (channel, home video) images
                 //       - use aspect ratio?
                 PosterImage(
@@ -230,6 +235,14 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
                 .withViewContext(.isOverComplexContent)
 
                 VStack(alignment: .leading, spacing: 5) {
+                    if showsLocatorCaption, let locator = item.episodeLocator {
+                        Text(locator)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .textCase(.uppercase)
+                            .lineLimit(1)
+                    }
+
                     Text(item.displayTitle)
                         .font(.callout)
                         .fontWeight(.semibold)
@@ -275,15 +288,36 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
             }
         }
 
+        private var panelShape: RoundedRectangle {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+        }
+
+        /// Matches the glass surfaces used by the series episode cards.
+        @ViewBuilder
+        private var panelBackground: some View {
+            #if os(tvOS)
+            if #available(tvOS 26.0, *) {
+                panelShape
+                    .fill(.clear)
+                    .glassEffect(.regular, in: panelShape)
+            } else {
+                panelShape
+                    .fill(.regularMaterial)
+            }
+            #else
+            panelShape
+                .fill(Material.thin)
+            #endif
+        }
+
         var largeView: some View {
             regularContent
                 .edgePadding(.horizontal)
                 .padding(.vertical, viewLayout.edgePadding / 2)
                 .background {
-                    RoundedRectangle(cornerRadius: 32)
-                        .fill(Material.thin)
+                    panelBackground
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 32))
+                .clipShape(panelShape)
                 .edgePadding()
                 .frame(maxWidth: .infinity, alignment: .topLeading)
                 .focusSection()

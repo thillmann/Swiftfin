@@ -82,17 +82,43 @@ struct MediaQueueView: @MainActor VideoPlayerSupplement {
                         .episodeHStackItemFrame()
                         .id(entry.id)
                     }
+
+                    // Room for the playing item to scroll to the leading edge
+                    // even when it is one of the last in the queue.
+                    ForEach(0 ..< trailingSpacerCount, id: \.self) { _ in
+                        Color.clear
+                            .episodeHStackItemFrame()
+                            .accessibilityHidden(true)
+                    }
                 }
-                .onAppear {
-                    scrollToCurrent(proxy: proxy)
-                }
-                .onChange(of: queue.currentEntryID) {
+                .task(id: scrollRequestID) {
+                    // The row lays out lazily, possibly while hidden: wait a frame
+                    // so the playing item exists before scrolling to it.
+                    await Task.yield()
                     scrollToCurrent(proxy: proxy)
                 }
             }
             .focusSection()
             .padding(.vertical, viewLayout.edgePadding)
         }
+    }
+
+    /// Visible columns after the first, matching the episode row's layout.
+    private static let trailingColumns = 3
+
+    private var trailingSpacerCount: Int {
+        guard let currentEntryID = queue.currentEntryID,
+              let index = queue.items.firstIndex(where: { $0.id == currentEntryID })
+        else { return 0 }
+
+        let itemsAfterCurrent = queue.items.count - 1 - index
+        return max(0, Self.trailingColumns - itemsAfterCurrent)
+    }
+
+    /// Changes whenever the queue is shown or its playing item changes.
+    private var scrollRequestID: String {
+        let isSelected = viewState.selectedSupplementID == id
+        return "\(isSelected)-\(queue.currentEntryID.map { "\($0)" } ?? "")-\(queue.items.count)"
     }
 
     private func scrollToCurrent(proxy: ScrollViewProxy) {
@@ -127,6 +153,9 @@ private struct QueueCard: View {
     let isCurrent: Bool
     let action: () -> Void
 
+    @FocusState
+    private var isPosterFocused: Bool
+
     private var item: BaseItemDto {
         entry.snapshot
     }
@@ -150,20 +179,27 @@ private struct QueueCard: View {
                 usesDelayedOverlayFocus: false,
                 action: action
             )
+            .focused($isPosterFocused)
             .padding(.bottom, 8)
 
-            if let caption {
-                Text(caption)
-                    .font(.caption)
-                    .foregroundStyle(isCurrent ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
-                    .lineLimit(1)
-                    .textCase(.uppercase)
-            }
+            VStack(alignment: .leading, spacing: 4) {
+                if let caption {
+                    Text(caption)
+                        .font(.caption)
+                        .foregroundStyle(isCurrent ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
+                        .lineLimit(1)
+                        .textCase(.uppercase)
+                }
 
-            Text(item.displayTitle)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.primary)
-                .lineLimit(1)
+                Text(item.displayTitle)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+            }
+            // The focused poster grows over its bottom edge; move the labels
+            // clear of it, as the series episode cards do.
+            .offset(y: isPosterFocused ? 18 : 0)
+            .animation(.easeOut(duration: 0.18), value: isPosterFocused)
         }
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }
