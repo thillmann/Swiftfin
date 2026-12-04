@@ -99,7 +99,7 @@ struct MediaQueueView: @MainActor VideoPlayerSupplement {
                 }
             }
             .focusSection()
-            .padding(.vertical, viewLayout.edgePadding)
+            .padding(.vertical, viewLayout.supplementVerticalInset)
         }
     }
 

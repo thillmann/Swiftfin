@@ -314,11 +314,15 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
             regularContent
                 .edgePadding(.horizontal)
                 .padding(.vertical, viewLayout.edgePadding / 2)
+                // Fill the supplement area so the panel's gaps to the tabs and
+                // the screen edge match the other supplements.
+                .frame(maxHeight: .infinity)
                 .background {
                     panelBackground
                 }
                 .clipShape(panelShape)
-                .edgePadding()
+                .edgePadding(.horizontal)
+                .padding(.vertical, viewLayout.supplementVerticalInset)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
                 .focusSection()
                 .task(id: item.currentProgram?.id) {

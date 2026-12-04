@@ -91,6 +91,12 @@ struct ViewLayout: Equatable {
         value(standard: 50, large: 80)
     }
 
+    /// Space above and below player supplement content (Info, Queue), so every
+    /// tab sits the same distance from the tab buttons and the screen edge.
+    var supplementVerticalInset: CGFloat {
+        value(standard: edgePadding, large: 50)
+    }
+
     var toolbarButtonSize: CGFloat {
         value(standard: 44, large: 56)
     }
