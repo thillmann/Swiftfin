@@ -62,7 +62,7 @@ extension PlatformItemView {
 
                         if let selectedMediaSource {
                             MediaSourcesCard(
-                                subtitle: mediaSourceCount > 1 ? selectedMediaSource.displayTitle : nil,
+                                subtitle: mediaSourceCount > 1 ? selectedMediaSource.versionTitle : nil,
                                 source: selectedMediaSource
                             )
                         }

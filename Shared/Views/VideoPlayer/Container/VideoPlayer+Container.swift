@@ -922,6 +922,14 @@ extension VideoPlayer {
         func didDismiss() {
             guard !viewState.isBeingDismissed else { return }
 
+            // Playback is still running when something other than the player's own Back
+            // handling dismissed it, such as the system handling a Back press itself.
+            if mediaSession.state == .stopped {
+                logger.debug("Player dismissed after stopping")
+            } else {
+                logger.debug("Player dismissed externally while playing")
+            }
+
             viewState.isBeingDismissed = true
             let pictureInPicture = mediaSession.player as? MediaPlayerPictureInPictureProviding
 
@@ -1052,6 +1060,10 @@ extension VideoPlayer {
 
         override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
             for press in presses {
+                // Visible in Settings › Logs, to diagnose remote input on a device.
+                // Back is handled only as `.menu`; other types fall through to the system.
+                logger.debug("Player press began: type \(press.type.rawValue)")
+
                 switch press.type {
                 case .playPause, .select, .menu:
                     continue
@@ -1175,17 +1187,25 @@ extension VideoPlayer {
             // SwiftUI focus alone is not a reliable signal: it can be momentarily empty while
             // the controls change, and ignoring Back then makes viewers press repeatedly,
             // which carries the extra presses past the player once it finally closes.
-            guard presentedViewController == nil, !viewState.isBeingDismissed else { return }
+            guard presentedViewController == nil, !viewState.isBeingDismissed else {
+                logger.debug("Player Back: deferred to presented UI or dismissal in progress")
+                return
+            }
 
             if viewState.isScrubbing {
+                logger.debug("Player Back: cancel scrub")
                 viewState.cancelScrub()
             } else if viewState.isPresentingSupplement {
+                logger.debug("Player Back: close supplement")
                 viewState.selectedSupplementID = nil
             } else if viewState.presentation != .hidden {
+                logger.debug("Player Back: hide controls")
                 viewState.hideControls()
             } else if Defaults[.confirmClose] {
+                logger.debug("Player Back: confirm close")
                 viewState.isPresentingCloseConfirmation = true
             } else {
+                logger.debug("Player Back: stop playback")
                 mediaSession.stop()
             }
         }

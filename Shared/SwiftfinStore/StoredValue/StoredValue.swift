@@ -84,9 +84,11 @@ enum StoredValues {
                 "\(field!)-\(name)"
             }
 
+            // Reuse the owner's suite; creating one per read is costly for values,
+            // such as user data, that views read on every redraw.
             return Defaults.Key(
                 resolvedName,
-                suite: UserDefaults(suiteName: ownerID)!,
+                suite: UserDefaults.userSuite(id: ownerID),
                 default: defaultValue
             )
         }
