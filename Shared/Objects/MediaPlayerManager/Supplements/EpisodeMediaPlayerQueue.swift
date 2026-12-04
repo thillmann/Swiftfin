@@ -135,40 +135,23 @@ final class EpisodeMediaPlayerQueue: MediaPlayerQueue {
             throw UserSessionError.missingCurrentSession
         }
 
+        // Jellyfin narrows `adjacentTo` to [previous, current, next]. Some compatible
+        // servers ignore it and return the series' episodes from the start, so no
+        // `limit` is sent and the current episode is located by ID in either result.
         let parameters = Paths.GetEpisodesParameters(
             userID: session.user.id,
-            adjacentTo: item.id!,
-            limit: 3
+            adjacentTo: item.id!
         )
 
         let request = Paths.getEpisodes(seriesID: seriesID, parameters: parameters)
         let response = try await session.send(request)
 
-        // 4 possible states:
-        //  1 - only current episode
-        //  2 - two episodes with next episode
-        //  3 - two episodes with previous episode
-        //  4 - three episodes with current in middle
+        guard let items = response.value.items,
+              let currentIndex = items.firstIndex(where: { $0.id == item.id })
+        else { return }
 
-        // 1
-        guard let items = response.value.items, items.count > 1 else { return }
-
-        var previousItem: BaseItemDto?
-        var nextItem: BaseItemDto?
-
-        if items.count == 2 {
-            if items[0].id == item.id {
-                // 2
-                nextItem = items[1]
-
-            } else {
-                // 3
-                previousItem = items[0]
-            }
-        } else {
-            nextItem = items[2]
-            previousItem = items[0]
-        }
+        let previousItem = items[safe: currentIndex - 1]
+        let nextItem = items[safe: currentIndex + 1]
 
         let bitrate = mediaSession?.playbackBitrate ?? Defaults[.VideoPlayer.Playback.appMaximumBitrate]
 
