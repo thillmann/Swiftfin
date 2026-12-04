@@ -168,6 +168,54 @@ struct MediaSourceSelector: View {
     }
 
     var body: some View {
+        #if os(tvOS)
+        tvBody
+        #else
+        standardBody
+        #endif
+    }
+
+    #if os(tvOS)
+    /// tvOS sheets have no room for a navigation bar alongside a search field: its
+    /// keyboard row overlaps the title and the list scrolls beneath both. Back
+    /// dismisses the sheet, so a plain title and the list are enough.
+    private var tvBody: some View {
+        ScrollViewReader { scrollProxy in
+            VStack(alignment: .leading, spacing: 24) {
+                Text(navigationTitle)
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+
+                if isLoading {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    optionList
+                        .defaultFocus($focusedOptionID, selectedOptionID)
+                }
+            }
+            .padding(.vertical, 40)
+            // tvOS sizes sheets to their content, and a list has no ideal height.
+            .frame(width: 1000, height: 820)
+            .task(id: playbackItemID) {
+                await loadOptions(scrollProxy: scrollProxy)
+            }
+            .onChange(of: isLoading) { _, isLoading in
+                guard !isLoading, let selectedOptionID else { return }
+
+                // The list exists only once loading ends; scroll to the current
+                // version after it lays out.
+                Task { @MainActor in
+                    await Task.yield()
+                    scrollProxy.scrollTo(selectedOptionID, anchor: .center)
+                    focusedOptionID = selectedOptionID
+                }
+            }
+        }
+    }
+    #endif
+
+    private var standardBody: some View {
         NavigationStack {
             ScrollViewReader { scrollProxy in
                 Group {
@@ -359,10 +407,29 @@ private struct MediaSourceOptionRow: View, Equatable {
                 .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
                 .accessibilityHidden(true)
 
+            #if os(tvOS)
+            // Multi-line server names make each row several screens tall on tvOS;
+            // lead with the details that tell versions apart.
+            VStack(alignment: .leading, spacing: 6) {
+                Text(option.source.versionSummary ?? option.source.versionTitle)
+                    .font(.callout.weight(.semibold))
+                    .lineLimit(2)
+
+                if option.source.versionSummary != nil {
+                    Text(option.source.versionTitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            #else
             Text(option.title)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            #endif
 
             if let downloadSystemImage {
                 Image(systemName: downloadSystemImage)
