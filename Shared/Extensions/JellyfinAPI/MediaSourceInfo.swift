@@ -47,6 +47,66 @@ extension MediaSourceInfo {
     }
 }
 
+// MARK: - Version labels
+
+extension MediaSourceInfo {
+
+    /// The source name on one line. Servers may decorate version names with
+    /// several lines and invisible joiners, which compact menus truncate to
+    /// the same leading text for every version.
+    var versionTitle: String {
+        guard let name else { return .emptyDash }
+
+        let invisible: Set<Character> = ["\u{200B}", "\u{200C}", "\u{200D}", "\u{2060}", "\u{FEFF}"]
+        let lines = name
+            .filter { !invisible.contains($0) }
+            .split(whereSeparator: \.isNewline)
+            .map { $0.split(whereSeparator: \.isWhitespace).joined(separator: " ") }
+            .filter(\.isNotEmpty)
+
+        return lines.isEmpty ? .emptyDash : lines.joined(separator: " · ")
+    }
+
+    /// Technical details that tell otherwise similarly named versions apart.
+    var versionSummary: String? {
+        var parts: [String] = []
+
+        if let video = videoStreams?.first {
+            if let height = video.height {
+                parts.append("\(height)p")
+            }
+            if let codec = video.codec?.nilIfBlank {
+                parts.append(codec.uppercased())
+            }
+        }
+
+        if let audio = audioStreams?.first {
+            let audioParts = [audio.codec?.nilIfBlank?.uppercased(), audio.channelLayout?.nilIfBlank]
+                .compactMap(\.self)
+            if audioParts.isNotEmpty {
+                parts.append(audioParts.joined(separator: " "))
+            }
+        }
+
+        if let size, size > 0 {
+            parts.append(ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file))
+        }
+
+        if let bitrate, bitrate > 0 {
+            let megabits = (Double(bitrate) / 1_000_000).formatted(.number.precision(.fractionLength(1)))
+            // swiftlint:disable:next hard_coded_display_string
+            parts.append("\(megabits) Mbps")
+        }
+
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// The summary, then the name, on separate lines for compact menus.
+    var versionMenuTitle: String {
+        [versionSummary, versionTitle].compactMap(\.self).joined(separator: "\n")
+    }
+}
+
 extension MediaSourceInfo: @retroactive Transferable, TextTransferable {
 
     typealias Property = MediaStream.Property

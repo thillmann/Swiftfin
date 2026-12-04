@@ -1286,6 +1286,8 @@ internal enum L10n {
   internal static let newUser = L10n.tr("Localizable", "newUser", fallback: "New user")
   /// Next
   internal static let next = L10n.tr("Localizable", "next", fallback: "Next")
+  /// Next episode
+  internal static let nextEpisode = L10n.tr("Localizable", "nextEpisode", fallback: "Next episode")
   /// Next item
   internal static let nextItem = L10n.tr("Localizable", "nextItem", fallback: "Next item")
   /// Next Up
@@ -1338,6 +1340,8 @@ internal enum L10n {
   internal static let notSupported = L10n.tr("Localizable", "notSupported", fallback: "Not supported")
   /// No upcoming titles
   internal static let noUpcomingTitles = L10n.tr("Localizable", "noUpcomingTitles", fallback: "No upcoming titles")
+  /// Now playing
+  internal static let nowPlaying = L10n.tr("Localizable", "nowPlaying", fallback: "Now playing")
   /// Off
   internal static let off = L10n.tr("Localizable", "off", fallback: "Off")
   /// Official rating

@@ -54,12 +54,14 @@ extension VideoPlayer.PlaybackControls.Toolbar.ActionButtons {
                             )
                         ) {
                             ForEach(versions) { version in
-                                Text(version.displayTitle)
+                                // Menu rows show a single, wrapping title: lead with the details
+                                // that tell versions apart, followed by the server's name.
+                                Text(version.versionMenuTitle)
                                     .tag(version.id)
                             }
                         } label: {
                             Text(L10n.version)
-                            Text(playbackItem.mediaSource.displayTitle)
+                            Text(playbackItem.mediaSource.versionSummary ?? playbackItem.mediaSource.versionTitle)
                         }
                         .pickerStyle(.menu)
                     }

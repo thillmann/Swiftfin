@@ -50,8 +50,32 @@ private struct TextSubtitleOverlayContent: View {
     @Default(.VideoPlayer.Subtitle.captionProfileID)
     private var profileID
 
+    // Absent outside the player, such as in the Picture in Picture overlay.
+    @Environment(VideoPlayer.ViewState.self)
+    private var viewState: VideoPlayer.ViewState?
+
     let snapshot: TextSubtitleSnapshot
     let videoLayout: VideoPlayer.VideoLayout
+
+    /// The share of the viewport covered by player UI along the bottom edge,
+    /// so automatically placed captions sit above it rather than behind it.
+    private var bottomInsetFraction: CGFloat {
+        #if os(tvOS)
+        guard let viewState else { return 0 }
+
+        let elements = viewState.visibleElements
+
+        if elements.contains(.toolbar) {
+            return 0.3
+        }
+
+        if elements.contains(.progress) || elements.contains(.overlayActions) {
+            return 0.18
+        }
+        #endif
+
+        return 0
+    }
 
     private var regions: [TextSubtitleRegion] {
         snapshot.regions.map { region in
@@ -76,7 +100,12 @@ private struct TextSubtitleOverlayContent: View {
         let captionStyle = selectedCaptionStyle
         let pointSize = basePointSize * captionStyle.text.sizeScale.resolved(contentValue: nil)
 
-        SubtitleRegionsLayout(regions: regions, pointSize: pointSize, videoLayout: videoLayout) {
+        SubtitleRegionsLayout(
+            regions: regions,
+            pointSize: pointSize,
+            videoLayout: videoLayout,
+            bottomInsetFraction: bottomInsetFraction
+        ) {
             ForEach(Array(regions.enumerated()), id: \.offset) { _, region in
                 switch region.placement {
                 case .automatic:
@@ -109,6 +138,7 @@ private struct TextSubtitleOverlayContent: View {
         Color.clear
             .overlay {
                 subtitleRegions(regions)
+                    .animation(.easeInOut(duration: 0.25), value: bottomInsetFraction)
             }
             .clipped()
             .task(id: scenePhase) {
@@ -127,6 +157,7 @@ private struct SubtitleRegionsLayout: Layout {
     let regions: [TextSubtitleRegion]
     let pointSize: CGFloat
     let videoLayout: VideoPlayer.VideoLayout
+    var bottomInsetFraction: CGFloat = 0
 
     func sizeThatFits(
         proposal: ProposedViewSize,
@@ -179,7 +210,7 @@ private struct SubtitleRegionsLayout: Layout {
     ) {
         guard indices.isNotEmpty else { return }
 
-        let automaticBottom = bounds.maxY - max(24, bounds.height * 0.08)
+        let automaticBottom = bounds.maxY - max(24, bounds.height * max(0.08, bottomInsetFraction))
         let horizontalPadding = max(24, bounds.width * 0.08)
 
         let regionProposal = ProposedViewSize(

@@ -1171,8 +1171,11 @@ extension VideoPlayer {
 
         @objc
         private func handleMenuEnded() {
-            // Let a system menu or alert consume Back before dismissing player UI.
-            guard !viewState.isFocusOutsidePlayer || viewState.presentation == .hidden else { return }
+            // Let a presented system menu or alert consume Back before dismissing player UI.
+            // SwiftUI focus alone is not a reliable signal: it can be momentarily empty while
+            // the controls change, and ignoring Back then makes viewers press repeatedly,
+            // which carries the extra presses past the player once it finally closes.
+            guard presentedViewController == nil, !viewState.isBeingDismissed else { return }
 
             if viewState.isScrubbing {
                 viewState.cancelScrub()

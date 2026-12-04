@@ -33,3 +33,37 @@ struct VideoPlayerOverlayAction: Identifiable {
         self.action = action
     }
 }
+
+/// Offers the queue's next item during the final seconds of the current one,
+/// so viewers can skip the credits without opening the playback controls.
+@MainActor
+struct PlayNextItemOverlayActionProvider: VideoPlayerOverlayActionProviding {
+
+    static let remainingThreshold: Duration = .seconds(30)
+
+    let id = "playNextItem"
+    let mediaSession: MediaSession
+
+    var overlayActions: [VideoPlayerOverlayAction] {
+        guard let queue = mediaSession.queue,
+              let nextItem = queue.nextItem,
+              mediaSession.state == .playback,
+              mediaSession.canControlPlayback,
+              !mediaSession.isSeeking,
+              !mediaSession.item.isLiveStream,
+              let duration = mediaSession.playbackState.duration ?? mediaSession.item.runtime,
+              duration > .zero
+        else { return [] }
+
+        let remaining = duration - mediaSession.seconds
+        guard remaining > .zero, remaining <= Self.remainingThreshold else { return [] }
+
+        let title = nextItem.item.type == .episode ? L10n.nextEpisode : L10n.nextItem
+
+        return [VideoPlayerOverlayAction(id: "next", title: title, systemImage: "forward.end.fill") { [weak mediaSession] in
+            guard let mediaSession, mediaSession.state == .playback, let nextItem = mediaSession.queue?.nextItem else { return }
+
+            mediaSession.playNewItem(intent: nextItem)
+        }]
+    }
+}

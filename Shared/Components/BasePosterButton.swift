@@ -675,6 +675,10 @@ struct PosterButtonDefaultOverlay<Item: PlatformPoster>: View {
                         trailingOverlay
                     }
                     .padding(bottomContentInsets)
+                    #if os(tvOS)
+                        // Unfocused overlays have no backdrop; keep them legible on bright artwork.
+                            .shadow(color: .black.opacity(isBottomContentVisible ? 0 : 0.7), radius: 4)
+                    #endif
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }

@@ -69,7 +69,7 @@ enum VideoPlayerActionButton: String, CaseIterable, Displayable, Equatable, Iden
         case .aspectFill: "arrow.up.left.and.arrow.down.right"
         case .audio: "speaker.wave.2"
         case .audioOffset: "waveform.path"
-        case .autoPlay: "play.fill"
+        case .autoPlay: "infinity.circle.fill"
         case .pictureInPicture: "pip.enter"
         case .playbackSpeed: "speedometer"
         case .playbackSettings: "tv"
@@ -84,7 +84,7 @@ enum VideoPlayerActionButton: String, CaseIterable, Displayable, Equatable, Iden
         switch self {
         case .aspectFill: "arrow.down.right.and.arrow.up.left"
         case .audio: "speaker.wave.2"
-        case .autoPlay: "stop.fill"
+        case .autoPlay: "infinity.circle"
         case .pictureInPicture: "pip.exit"
         case .subtitles: "captions.bubble"
         default:

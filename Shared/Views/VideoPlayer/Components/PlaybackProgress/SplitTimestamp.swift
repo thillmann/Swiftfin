@@ -39,10 +39,16 @@ extension VideoPlayer.PlaybackControls {
             return scrubbedSeconds / runtime
         }
 
+        private let timestampSpacing: CGFloat = 24
+
         private var previewXOffset: CGFloat {
             let p = contentSize.width * scrubbedProgress - (leadingTimestampSize.width / 2)
 
-            return clamp(p, min: 0, max: contentSize.width - leadingTimestampSize.width)
+            // Stop following the playhead before reaching the trailing timestamp, so the
+            // remaining time stays readable through the end of playback.
+            let maxOffset = contentSize.width - leadingTimestampSize.width - trailingTimestampSize.width - timestampSpacing
+
+            return clamp(p, min: 0, max: max(0, maxOffset))
         }
 
         private var shouldHideTrailingTimestamp: Bool {

@@ -62,9 +62,9 @@ extension VideoPlayer.PlaybackControls.Toolbar.ActionButtons {
                 viewModel.updateConfiguration(userConfiguration)
 
                 if newValue {
-                    toaster.present("Auto Play on", systemName: "play.circle.fill")
+                    toaster.present("Auto Play on", systemName: VideoPlayerActionButton.autoPlay.systemImage)
                 } else {
-                    toaster.present("Auto Play off", systemName: "stop.circle")
+                    toaster.present("Auto Play off", systemName: VideoPlayerActionButton.autoPlay.secondarySystemImage)
                 }
             } label: {
                 Label(

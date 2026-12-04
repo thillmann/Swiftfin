@@ -100,7 +100,10 @@ extension VideoPlayer {
         }
 
         var overlayActions: [OverlayAction] {
-            let providers: [any VideoPlayerOverlayActionProviding] = (mediaSession?.playbackItem?
+            let playNextItem: [any VideoPlayerOverlayActionProviding] = mediaSession
+                .map { [PlayNextItemOverlayActionProvider(mediaSession: $0)] } ?? []
+
+            let providers: [any VideoPlayerOverlayActionProviding] = playNextItem + (mediaSession?.playbackItem?
                 .segments
                 .map { [$0 as any VideoPlayerOverlayActionProviding] } ?? []) +
                 supplements
