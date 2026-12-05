@@ -93,48 +93,54 @@ final class GenreMediaSource {
         return appendedItems.map(UnifiedMediaResult.seerr)
     }
 
+    /// All library items in the genre.
+    ///
+    /// Jellyfin ignores a genre filter it doesn't know and returns the whole library
+    /// (asking for the "Animated" alias paged through every series), so only the
+    /// aliases the server actually has are queried, and each item's genres are
+    /// checked as well.
     private func fetchAllJellyfinItems() async throws -> [BaseItemDto] {
+        let wantedNames = Set(genre.jellyfinGenres.map { $0.value.lowercased() })
+
+        var genresParameters = Paths.GetGenresParameters()
+        genresParameters.includeItemTypes = itemTypes
+        genresParameters.enableImages = false
+        let serverGenres = try await viewModel.send(Paths.getGenres(parameters: genresParameters)).value.items ?? []
+        let genreNames = serverGenres
+            .compactMap(\.name)
+            .filter { wantedNames.contains($0.lowercased()) }
+
         var fetchedItems: [BaseItemDto] = []
 
-        for jellyfinGenre in genre.jellyfinGenres {
-            let viewModel = jellyfinViewModel(genres: [jellyfinGenre], pageSize: pageSize)
-            var page = 0
+        for genreName in genreNames {
+            var startIndex = 0
 
             while true {
                 try Task.checkCancellation()
 
-                let items = try await viewModel.get(page: page)
-                fetchedItems.append(contentsOf: items)
+                var parameters = Paths.GetItemsParameters()
+                parameters.enableUserData = true
+                parameters.fields = .MinimumFields + [.genres]
+                parameters.genres = [genreName]
+                parameters.includeItemTypes = itemTypes
+                parameters.isRecursive = true
+                parameters.limit = 100
+                parameters.sortBy = [ItemSortBy.sortName]
+                parameters.sortOrder = [.ascending]
+                parameters.startIndex = startIndex
 
-                guard items.count >= pageSize else { break }
+                let items = try await viewModel.send(Paths.getItems(parameters: parameters)).value.items ?? []
+                startIndex += items.count
 
-                page += 1
+                fetchedItems += items.filter { item in
+                    (item.genres ?? []).contains { wantedNames.contains($0.lowercased()) }
+                }
+
+                guard items.count >= 100 else { break }
             }
         }
 
-        return fetchedItems
-    }
-
-    private func jellyfinViewModel(
-        genres: [ItemGenre],
-        sortBy: [ItemSortBy] = [ItemSortBy.sortName],
-        pageSize: Int
-    ) -> ItemLibraryViewModel {
-        let parent = TitledLibraryParent(
-            displayTitle: genre.displayTitle,
-            id: nil
-        )
-        let filters = ItemFilterCollection(
-            genres: genres,
-            itemTypes: itemTypes,
-            sortBy: sortBy
-        )
-
-        return ItemLibraryViewModel(
-            parent: parent,
-            filters: filters,
-            pageSize: pageSize
-        )
+        return fetchedItems.sorted { ($0.sortName ?? $0.displayTitle) < ($1.sortName ?? $1.displayTitle) }
     }
 
     private func availableSeerrItems(from items: [SeerrClient.MediaResult]) async -> [SeerrClient.MediaResult] {
