@@ -386,7 +386,10 @@ enum SeerrClient {
     static func discoverMovies(
         page: Int = 1,
         language: String? = nil,
-        genreID: Int? = nil
+        genreID: Int? = nil,
+        studioID: Int? = nil,
+        sortBy: String? = nil,
+        releasedBefore: String? = nil
     ) async -> Result<Page<MediaResult>, ProbeError> {
         await decode(
             path: "discover/movies",
@@ -394,6 +397,9 @@ enum SeerrClient {
                 URLQueryItem(name: "page", value: String(page)),
                 URLQueryItem(name: "language", value: language),
                 URLQueryItem(name: "genre", value: genreID.map(String.init)),
+                URLQueryItem(name: "studio", value: studioID.map(String.init)),
+                URLQueryItem(name: "sortBy", value: sortBy),
+                URLQueryItem(name: "primaryReleaseDateLte", value: releasedBefore),
             ],
             failurePrefix: "Seerr discover movies failed"
         )
@@ -417,7 +423,10 @@ enum SeerrClient {
     static func discoverTV(
         page: Int = 1,
         language: String? = nil,
-        genreID: Int? = nil
+        genreID: Int? = nil,
+        networkID: Int? = nil,
+        sortBy: String? = nil,
+        firstAiredBefore: String? = nil
     ) async -> Result<Page<MediaResult>, ProbeError> {
         await decode(
             path: "discover/tv",
@@ -425,6 +434,9 @@ enum SeerrClient {
                 URLQueryItem(name: "page", value: String(page)),
                 URLQueryItem(name: "language", value: language),
                 URLQueryItem(name: "genre", value: genreID.map(String.init)),
+                URLQueryItem(name: "network", value: networkID.map(String.init)),
+                URLQueryItem(name: "sortBy", value: sortBy),
+                URLQueryItem(name: "firstAirDateLte", value: firstAiredBefore),
             ],
             failurePrefix: "Seerr discover TV failed"
         )

@@ -38,13 +38,38 @@ struct BrowseByOption: Hashable, Identifiable {
             page: Int,
             language: String?
         ) async -> Result<SeerrClient.Page<SeerrClient.MediaResult>, SeerrClient.ProbeError> {
-            switch self {
+            // Newest releases first, capped at today so unreleased titles don't fill the
+            // first pages. The studio/network-specific endpoints can't be sorted.
+            let today = Self.releaseDateFormatter.string(from: .now)
+
+            return switch self {
             case .movieStudio:
-                await SeerrClient.discoverStudioMovies(studioID: optionID, page: page, language: language)
+                await SeerrClient.discoverMovies(
+                    page: page,
+                    language: language,
+                    studioID: optionID,
+                    sortBy: "primary_release_date.desc",
+                    releasedBefore: today
+                )
+
             case .tvNetwork:
-                await SeerrClient.discoverNetworkTV(networkID: optionID, page: page, language: language)
+                await SeerrClient.discoverTV(
+                    page: page,
+                    language: language,
+                    networkID: optionID,
+                    sortBy: "first_air_date.desc",
+                    firstAiredBefore: today
+                )
             }
         }
+
+        private static let releaseDateFormatter: DateFormatter = {
+            let formatter = DateFormatter()
+            formatter.calendar = Calendar(identifier: .gregorian)
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.dateFormat = "yyyy-MM-dd"
+            return formatter
+        }()
     }
 
     enum LogoRenderingMode: Hashable {
