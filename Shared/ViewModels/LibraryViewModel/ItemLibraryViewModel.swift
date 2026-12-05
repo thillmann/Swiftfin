@@ -31,7 +31,10 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
             id: id,
             filters: .init(
                 genres: genres,
-                itemTypes: itemTypes
+                itemTypes: itemTypes,
+                // Genre pages show the newest releases first.
+                sortBy: [ItemSortBy.premiereDate],
+                sortOrder: [ItemSortOrder.descending]
             )
         )
         self.matchesAnyGenre = true

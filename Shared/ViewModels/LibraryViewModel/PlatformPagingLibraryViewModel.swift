@@ -206,9 +206,14 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Platfo
                 //       on remembering other filters
 
                 let storedFilters = StoredValues[.User.libraryFilters(parentID: id)]
+                let defaultFilters = ItemFilterCollection.default
 
-                filters.sortBy = storedFilters.sortBy
-                filters.sortOrder = storedFilters.sortOrder
+                // An unsaved sort reads back as the default, which would replace
+                // a caller-provided sort (e.g. genre pages sorting newest first).
+                if storedFilters.sortBy != defaultFilters.sortBy || storedFilters.sortOrder != defaultFilters.sortOrder {
+                    filters.sortBy = storedFilters.sortBy
+                    filters.sortOrder = storedFilters.sortOrder
+                }
             }
 
             self.filterViewModel = .init(
