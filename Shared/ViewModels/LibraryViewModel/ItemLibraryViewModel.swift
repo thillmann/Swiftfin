@@ -16,8 +16,11 @@ import SwiftUI
 @MainActor
 final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
 
-    private var pendingGenreConjunctionItems: [BaseItemDto] = []
-    private var genreConjunctionStartIndex = 0
+    /// Items fetched past the end of the last page, held for the next one.
+    private var pendingItems: [BaseItemDto] = []
+    /// Server offset of the next unfetched item. Pages are filled on the client,
+    /// so this drifts from `page * pageSize` once items are filtered out.
+    private var serverStartIndex = 0
     private var matchesAnyGenre = false
 
     convenience init(
@@ -46,59 +49,62 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
 
         // Jellyfin treats multiple genre values as alternatives. Preserve that
         // behavior for taxonomy aliases, while normal user-selected filters
-        // continue through the conjunction path below.
-        guard let filters = filterViewModel?.currentFilters,
-              filters.genres.count > 1,
-              !matchesAnyGenre
-        else {
-            return try await getItems(parameters: itemParameters(for: page))
+        // must match every selected genre, which is checked on the client.
+        let requiredGenres: Set<String>
+        var fields = ItemFields.MinimumFields
+
+        if let filters = filterViewModel?.currentFilters,
+           filters.genres.count > 1,
+           !matchesAnyGenre
+        {
+            requiredGenres = Set(filters.genres.map { $0.value.lowercased() })
+            fields += [.genres]
+        } else {
+            requiredGenres = []
         }
 
         if page == 0 {
-            pendingGenreConjunctionItems = []
-            genreConjunctionStartIndex = 0
+            pendingItems = []
+            serverStartIndex = 0
         }
 
-        var items = pendingGenreConjunctionItems
-        pendingGenreConjunctionItems = []
+        var items = pendingItems
+        pendingItems = []
 
+        // Keep fetching until the page is full, so client-side filtering
+        // doesn't end paging early with a short page.
         while items.count < pageSize {
             var parameters = itemParameters(for: nil)
-            parameters.fields = .MinimumFields + [.genres]
+            parameters.fields = fields
             parameters.limit = pageSize
-            parameters.startIndex = genreConjunctionStartIndex
+            parameters.startIndex = serverStartIndex
 
             let response = try await send(Paths.getItems(parameters: parameters))
             let candidates = response.value.items ?? []
-            genreConjunctionStartIndex += candidates.count
+            serverStartIndex += candidates.count
 
-            let matchingItems = candidates.filter { item in
+            let matchingItems = processedItems(candidates).filter { item in
+                guard requiredGenres.isNotEmpty else { return true }
+
                 let itemGenres = Set((item.genres ?? []).map { $0.lowercased() })
-                return filters.genres.allSatisfy { itemGenres.contains($0.value.lowercased()) }
+                return requiredGenres.isSubset(of: itemGenres)
             }
             let availableSlots = pageSize - items.count
 
             items.append(contentsOf: matchingItems.prefix(availableSlots))
-            pendingGenreConjunctionItems.append(contentsOf: matchingItems.dropFirst(availableSlots))
+            pendingItems.append(contentsOf: matchingItems.dropFirst(availableSlots))
 
             guard candidates.count >= pageSize else { break }
         }
 
-        return processedItems(items)
-    }
-
-    private func getItems(parameters: Paths.GetItemsParameters) async throws -> [BaseItemDto] {
-
-        let request = Paths.getItems(parameters: parameters)
-        let response = try await send(request)
-
-        return processedItems(response.value.items ?? [])
+        return items
     }
 
     private func processedItems(_ items: [BaseItemDto]) -> [BaseItemDto] {
 
         // 1 - only care to keep collections that hold valid items
-        // 2 - if parent is type `folder`, then we are in a folder-view
+        // 2 - drop series Jellyfin made from downloads it could not match
+        // 3 - if parent is type `folder`, then we are in a folder-view
         //     context so change `collectionFolder` types to `folder`
         //     for better view handling
         items
@@ -107,7 +113,7 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
                     return CollectionType.supportedCases.contains(collectionType)
                 }
 
-                return true
+                return !item.isUnmatchedSeriesPlaceholder
             }
             .map { item in
                 if parent?.libraryType == .folder, item.type == .collectionFolder {
@@ -194,12 +200,12 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
         guard userSession != nil else { return nil }
 
         var parameters = itemParameters(for: nil)
-        parameters.limit = 1
+        parameters.limit = 5
         parameters.sortBy = [ItemSortBy.random]
 
         let request = Paths.getItems(parameters: parameters)
         let response = try? await send(request)
 
-        return response?.value.items?.first
+        return response?.value.items?.first { !$0.isUnmatchedSeriesPlaceholder }
     }
 }
