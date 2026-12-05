@@ -411,9 +411,13 @@ struct SeriesDownloadButton: View {
         .accessibilityLabel(L10n.download)
         .accessibilityValue(summary.progress.formatted(.percent.precision(.fractionLength(0))))
         .sheet(isPresented: $isPickerPresented) {
-            SeriesDownloadPickerView(viewModel: viewModel)
-                .presentationDetents([.large])
-                .presentationDragIndicator(.hidden)
+            // Present playback from inside the sheet; routing through the screen
+            // underneath would dismiss the sheet to show the player.
+            NavigationInjectionView(coordinator: .init(), usesNavigationStack: false) {
+                SeriesDownloadPickerView(viewModel: viewModel)
+            }
+            .presentationDetents([.large])
+            .presentationDragIndicator(.hidden)
         }
         .onReceive(downloadManager.aggregateUpdates) {
             aggregateRevision &+= 1

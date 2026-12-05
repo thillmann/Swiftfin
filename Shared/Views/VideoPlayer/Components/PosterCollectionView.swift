@@ -87,17 +87,26 @@ extension VideoPlayer {
 
         var standardView: some View {
             CompactOrRegularView(isCompact: isCompact) {
-                CollectionVGrid(
-                    uniqueElements: data,
-                    id: \.id,
-                    layout: .columns(
-                        1,
-                        insets: viewLayout.edgeInsets,
-                        itemSpacing: viewLayout.itemSpacing,
-                        lineSpacing: viewLayout.itemSpacing
-                    ),
-                    viewProvider: elementRow
-                )
+                // A lazy stack instead of `CollectionVGrid`, whose proxy cannot scroll to an
+                // item: the list opens at the current element, like the regular layout does.
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(spacing: viewLayout.itemSpacing) {
+                            ForEach(data) { element in
+                                elementRow(element)
+                                    .id(element.id)
+                            }
+                        }
+                        .padding(viewLayout.edgeInsets)
+                    }
+                    .task {
+                        // Wait a frame so the lazy rows exist before scrolling to one.
+                        await Task.yield()
+                        guard let initialElementID else { return }
+
+                        proxy.scrollTo(initialElementID, anchor: .top)
+                    }
+                }
                 .padding(.leading, viewState.supplementInsets.leading)
                 .padding(.trailing, viewState.supplementInsets.trailing)
             } regularView: {

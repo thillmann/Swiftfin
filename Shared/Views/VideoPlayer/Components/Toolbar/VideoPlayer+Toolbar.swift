@@ -30,9 +30,12 @@ extension VideoPlayer.PlaybackControls {
             Button {
                 if viewState.isPresentingSupplement {
                     viewState.selectedSupplementID = nil
-                } else {
-                    mediaSession.stop()
+                } else if mediaSession.state == .stopped {
                     router.dismiss()
+                } else {
+                    // Stopping dismisses the player through the state observer in `VideoPlayer`.
+                    // Dismissing here as well also dismissed the presenting sheet, e.g. Downloads.
+                    mediaSession.stop()
                 }
             } label: {
                 Label(

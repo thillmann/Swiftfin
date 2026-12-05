@@ -45,7 +45,20 @@ struct Router: DynamicProperty {
     @MainActor
     struct Wrapper {
         let router: NavigationCoordinator.Router
-        let dismiss: DismissAction
+        let dismissAction: DismissAction
+        let dismissPresentedRoute: (@MainActor () -> Void)?
+
+        /// Dismisses the presentation this view is in. Routes shown with the custom
+        /// full-screen presentation dismiss through their coordinator: SwiftUI's
+        /// `dismiss` there refers to the nearest SwiftUI presentation, which can be
+        /// the sheet underneath, closing it together with the full-screen route.
+        func dismiss() {
+            if let dismissPresentedRoute {
+                dismissPresentedRoute()
+            } else {
+                dismissAction()
+            }
+        }
 
         var isRootOfPath: Bool {
             router.isRootOfPath
@@ -106,7 +119,8 @@ struct Router: DynamicProperty {
 
         let value = Wrapper(
             router: environment.router,
-            dismiss: environment.dismiss
+            dismissAction: environment.dismiss,
+            dismissPresentedRoute: environment.dismissPresentedRoute
         )
         wrapperBox.value = value
         return value
@@ -114,6 +128,10 @@ struct Router: DynamicProperty {
 }
 
 extension EnvironmentValues {
+
+    /// Set by `NavigationInjectionView` for content of a custom full-screen presentation.
+    @Entry
+    var dismissPresentedRoute: (@MainActor () -> Void)? = nil
 
     @Entry
     var router: NavigationCoordinator.Router = .init(

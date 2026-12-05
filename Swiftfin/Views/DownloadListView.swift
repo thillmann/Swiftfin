@@ -98,11 +98,15 @@ struct DownloadListView: View {
         .navigationTitle(L10n.downloads)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $selectedSeries) { item in
-            DownloadedSeriesView(
-                seriesKey: item.seriesKey,
-                seriesID: item.tasks.first?.item.seriesID,
-                title: item.title
-            )
+            // Present playback from inside the sheet; routing through the screen
+            // underneath would dismiss the sheet to show the player.
+            NavigationInjectionView(coordinator: .init(), usesNavigationStack: false) {
+                DownloadedSeriesView(
+                    seriesKey: item.seriesKey,
+                    seriesID: item.tasks.first?.item.seriesID,
+                    title: item.title
+                )
+            }
             .presentationDetents([.large])
             .presentationDragIndicator(.hidden)
         }

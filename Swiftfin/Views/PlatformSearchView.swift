@@ -518,18 +518,7 @@ struct PlatformSearchView: View {
                     ErrorView(error: $0)
                 }
 
-            case .initial:
-                if viewModel.hasNoResults {
-                    if viewModel.canSearch {
-                        ContentUnavailableView.search
-                    } else {
-                        genreBrowseView
-                    }
-                } else {
-                    resultsView
-                }
-
-            case .searching:
+            case .initial where viewModel.isSearchPending, .searching:
                 if viewModel.hasNoResults {
                     ProgressView()
                         .allowsHitTesting(false)
@@ -540,6 +529,17 @@ struct PlatformSearchView: View {
                         .padding(14)
                         .background(.regularMaterial, in: Circle())
                         .allowsHitTesting(false)
+                }
+
+            case .initial:
+                if viewModel.hasNoResults {
+                    if viewModel.canSearch {
+                        ContentUnavailableView.search
+                    } else {
+                        genreBrowseView
+                    }
+                } else {
+                    resultsView
                 }
             }
         }

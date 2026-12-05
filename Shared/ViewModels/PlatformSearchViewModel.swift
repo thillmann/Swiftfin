@@ -47,6 +47,10 @@ final class PlatformSearchViewModel: ViewModel {
     private(set) var unifiedItems: [BaseItemKind: [UnifiedMediaResult]] = [:]
     @Published
     private(set) var suggestions: [BaseItemDto] = []
+    /// A query changed and its debounced search has not started yet. Views treat this
+    /// like `.searching` so they don't briefly show "No results" or stale results.
+    @Published
+    private(set) var isSearchPending = false
 
     private var searchQuery: CurrentValueSubject<String, Never> = .init("")
 
@@ -83,6 +87,7 @@ final class PlatformSearchViewModel: ViewModel {
         guard searchQuery.value != query else { return }
 
         searchQuery.value = query
+        isSearchPending = canSearch
 
         await cancel()
     }
@@ -169,6 +174,8 @@ final class PlatformSearchViewModel: ViewModel {
     }
 
     private func searchIfNeeded(query: String) {
+        isSearchPending = false
+
         guard canSearch else {
             resetSearchResults()
             return
