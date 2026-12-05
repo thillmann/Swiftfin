@@ -512,6 +512,7 @@ extension VideoPlayer {
         #if os(tvOS)
         private var supplementHeightAnchor: NSLayoutConstraint?
         private var supplementBottomAnchor: NSLayoutConstraint?
+        private var playbackControlsBottomAnchor: NSLayoutConstraint?
         #endif
 
         private var supplementHeight: CGFloat = 0 {
@@ -956,11 +957,19 @@ extension VideoPlayer {
 
             // Overlay prompts ("Next episode", "Skip") sit inside the controls,
             // above the toolbar.
+            // `LayoutView` starts with zero bounds, so this offset is refreshed in
+            // `adjustConstraints` once the view has its real size.
+            let controlsBottomAnchor = playbackControlsView.bottomAnchor.constraint(
+                equalTo: view.bottomAnchor,
+                constant: -dismissedSupplementContainerOffset
+            )
+            playbackControlsBottomAnchor = controlsBottomAnchor
+
             NSLayoutConstraint.activate([
                 playbackControlsView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
                 playbackControlsView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
                 playbackControlsView.topAnchor.constraint(equalTo: view.topAnchor),
-                playbackControlsView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -dismissedSupplementContainerOffset),
+                controlsBottomAnchor,
             ])
             #else
             let topAnchor = playbackControlsView.topAnchor.constraint(equalTo: view.topAnchor)
@@ -1038,6 +1047,10 @@ extension VideoPlayer {
             let isCompact = isCompact && tabletop == nil
             viewState.isCompact = isCompact
             viewState.isTabletop = tabletop != nil
+
+            #if os(tvOS)
+            playbackControlsBottomAnchor?.constant = -dismissedSupplementContainerOffset
+            #endif
 
             guard let playerCompactBottomAnchor
             else { return }
