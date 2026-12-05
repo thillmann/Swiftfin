@@ -90,6 +90,13 @@ private struct TextSubtitleOverlayContent: View {
         )
     }
 
+    /// MPVUI applies `insets` only to automatically placed captions, and server
+    /// WebVTT cues usually carry an authored position. While player UI covers the
+    /// bottom edge, place primary captions by role so the lift takes effect.
+    private var placementPolicy: MPVSubtitlePlacementPolicy {
+        bottomInsetFraction > 0 ? .roles : .primaryAuthored
+    }
+
     private var basePointSize: CGFloat {
         viewLayout.value(standard: 21, large: 36)
     }
@@ -113,7 +120,7 @@ private struct TextSubtitleOverlayContent: View {
         MPVTextSubtitleOverlay(
             snapshot: snapshot,
             videoFrame: videoLayout.videoFrame(in:),
-            placementPolicy: .primaryAuthored,
+            placementPolicy: placementPolicy,
             automaticPlacement: .container,
             insets: captionInsets,
             spacing: pointSize * 0.25
