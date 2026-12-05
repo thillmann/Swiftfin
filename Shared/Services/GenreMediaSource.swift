@@ -184,10 +184,21 @@ final class GenreMediaSource {
 
         return (
             deduplicatedSeerrItems(results.filter { item in
-                item.originalLanguage == "en" && SeerrLibraryMatcher.jellyfinItemType(for: item) != nil
+                item.originalLanguage == "en" &&
+                    SeerrLibraryMatcher.jellyfinItemType(for: item) != nil &&
+                    matchesGenre(item)
             }),
             hasNextPage
         )
+    }
+
+    /// Seerr's discover results drift away from the requested genre on later pages,
+    /// so check each result's own TMDB genres. Results without genre data are kept.
+    private func matchesGenre(_ item: SeerrClient.MediaResult) -> Bool {
+        guard let genreIDs = item.genreIds, genreIDs.isNotEmpty else { return true }
+
+        let wantedIDs = item.mediaType == .tv ? genre.seerrTVGenreIDs : genre.seerrMovieGenreIDs
+        return genreIDs.contains(where: wantedIDs.contains)
     }
 
     private func libraryMatch(for result: SeerrClient.MediaResult) async -> BaseItemDto? {

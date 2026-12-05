@@ -57,6 +57,11 @@ extension SeriesEpisodeSelector {
         @State
         private var snapshotUpdateTask: Task<Void, Never>?
 
+        /// The leading visible card. Bound so the row keeps it in place when
+        /// seasons that load later insert their episodes before it.
+        @State
+        private var scrollPosition: EpisodeScrollTarget?
+
         @StateObject
         private var seasonObserver = SeasonChangeObserver()
 
@@ -109,6 +114,10 @@ extension SeriesEpisodeSelector {
                     }
                 }
             }
+            // Seasons load concurrently and their episodes are inserted in season
+            // order. Without a bound position, an earlier season finishing after
+            // a jump (or while browsing) pushes the visible cards out of view.
+            .scrollPosition(id: $scrollPosition, anchor: .leading)
             .onChange(of: seasonScrollRequest?.id) { _, _ in
                 scrollToSeasonRequest(proxy: proxy, animated: true)
             }

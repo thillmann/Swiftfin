@@ -6,6 +6,8 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+import JellyfinAPI
+
 @MainActor
 protocol VideoPlayerOverlayActionProviding {
 
@@ -34,15 +36,46 @@ struct VideoPlayerOverlayAction: Identifiable {
     }
 }
 
-/// Offers the queue's next item during the final seconds of the current one,
-/// so viewers can skip the credits without opening the playback controls.
+/// Offers the queue's next item once the credits of the current one start,
+/// so viewers can skip them without opening the playback controls.
 @MainActor
 struct PlayNextItemOverlayActionProvider: VideoPlayerOverlayActionProviding {
 
-    static let remainingThreshold: Duration = .seconds(30)
+    /// Used when neither an outro segment nor a credits chapter is known.
+    static let fallbackRemaining: Duration = .seconds(60)
+
+    /// Chapter titles that mark the credits, matched case-insensitively.
+    private static let creditsChapterKeywords = ["credit", "outro", "ending", "abspann", "générique"]
 
     let id = "playNextItem"
     let mediaSession: MediaSession
+
+    /// Where the prompt appears: the outro segment, else a credits chapter in the
+    /// second half, else shortly before the end.
+    static func promptStart(
+        duration: Duration,
+        segments: [MediaSegment],
+        chapters: [ChapterInfo.FullInfo]
+    ) -> Duration {
+        let secondHalf = duration / 2
+
+        if let outro = segments.last(where: { $0.type == .outro && $0.start >= secondHalf && $0.start < duration }) {
+            return outro.start
+        }
+
+        let creditsChapter = chapters.first { chapter in
+            guard let start = chapter.chapterInfo.startSeconds, start >= secondHalf, start < duration else { return false }
+
+            let title = chapter.displayTitle.lowercased()
+            return creditsChapterKeywords.contains { title.contains($0) }
+        }
+
+        if let start = creditsChapter?.chapterInfo.startSeconds {
+            return start
+        }
+
+        return max(.zero, duration - fallbackRemaining)
+    }
 
     var overlayActions: [VideoPlayerOverlayAction] {
         guard let queue = mediaSession.queue,
@@ -55,8 +88,13 @@ struct PlayNextItemOverlayActionProvider: VideoPlayerOverlayActionProviding {
               duration > .zero
         else { return [] }
 
-        let remaining = duration - mediaSession.seconds
-        guard remaining > .zero, remaining <= Self.remainingThreshold else { return [] }
+        let start = Self.promptStart(
+            duration: duration,
+            segments: mediaSession.playbackItem?.segments?.segments ?? [],
+            chapters: mediaSession.playbackItem?.chapters ?? []
+        )
+
+        guard mediaSession.seconds >= start, mediaSession.seconds < duration else { return [] }
 
         let title = nextItem.item.type == .episode ? L10n.nextEpisode : L10n.nextItem
 

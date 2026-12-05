@@ -77,41 +77,29 @@ extension VideoPlayer {
                             Text(action.button.title)
                         }
                     }
-                    .buttonStyle(OverlayActionButtonStyle())
+                    .overlayActionButtonStyle()
                     .coordinatedFocus(action.id.focusID, selection: $focusedAction)
                 }
             }
         }
     }
+}
 
-    private struct OverlayActionButtonStyle: ButtonStyle {
+private extension View {
 
-        @AdaptiveLayout
-        private var viewLayout
-
-        @Environment(\.isFocused)
-        private var isFocused
-        @Environment(\.isEnabled)
-        private var isEnabled
-        @Environment(\.accessibilityReduceMotion)
-        private var reduceMotion
-
-        func makeBody(configuration: Configuration) -> some View {
-            configuration.label
-                .font(.headline)
-                .fontWeight(.semibold)
-                .foregroundStyle(.black)
-                .symbolRenderingMode(.monochrome)
-                .padding(.horizontal, viewLayout.isLarge ? 28 : 20)
-                .padding(.vertical, viewLayout.isLarge ? 16 : 10)
-                .frame(minHeight: 44)
-                .background(.white, in: Capsule())
-                .contentShape(Capsule())
-                .scaleEffect(isFocused && !reduceMotion ? 1.08 : 1)
-                .shadow(color: .black.opacity(isFocused ? 0.5 : 0.2), radius: isFocused ? 12 : 4)
-                .opacity(isEnabled ? (configuration.isPressed ? 0.65 : 1) : 0.5)
-                .animation(.easeOut(duration: 0.15), value: isFocused)
-                .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
-        }
+    /// The player's own tab buttons (Info, Queue, …) in their selected state, so
+    /// prompts like "Next episode" read as part of the player rather than a
+    /// separate floating control.
+    @ViewBuilder
+    func overlayActionButtonStyle() -> some View {
+        #if os(tvOS)
+        buttonStyle(VideoPlayer.UIContainerViewController.SupplementContainerView.SupplementTitleButtonStyle())
+            .isSelected(true)
+        #else
+        buttonStyle(.capsule)
+            .controlSize(.large)
+            .foregroundStyle(.white)
+            .isSelected(true)
+        #endif
     }
 }

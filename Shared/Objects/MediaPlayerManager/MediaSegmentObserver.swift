@@ -74,6 +74,12 @@ final class MediaSegmentObserver: MediaSessionObserver, VideoPlayerOverlayAction
 
         guard let segment = segments.first(where: { $0.skipTarget(at: mediaSession.seconds, duration: duration) != nil }) else { return [] }
 
+        // With a next item queued, "Next episode" covers the outro; skipping it would
+        // only show a second button that ends up in the same place.
+        if segment.type == .outro, mediaSession.queue?.nextItem != nil, mediaSession.canControlPlayback {
+            return []
+        }
+
         return [VideoPlayerOverlayAction(id: segment.id, title: L10n.skip, systemImage: "forward.end.fill") { [
             weak self,
             weak item

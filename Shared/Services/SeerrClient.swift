@@ -74,6 +74,8 @@ enum SeerrClient {
         let firstAirDate: String?
         let originalLanguage: String?
         let voteAverage: Double?
+        /// TMDB genre IDs, present on discover and search results.
+        let genreIds: [Int]?
         let mediaInfo: MediaInfo?
 
         var posterImageSource: ImageSource {
@@ -97,6 +99,7 @@ enum SeerrClient {
                 firstAirDate: firstAirDate,
                 originalLanguage: originalLanguage,
                 voteAverage: voteAverage,
+                genreIds: genreIds,
                 mediaInfo: .init(status: status.rawValue)
             )
         }

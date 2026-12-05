@@ -147,6 +147,10 @@ extension VideoPlayer {
                 if !isOverlayActionFocused, let first = overlayActions.first {
                     focusCoordinator.focus(first.id.focusID)
                 }
+            } else if presentation == .controls, previousIDs.isEmpty, isOverlayActionFocused {
+                // The prompt held focus while the controls were hidden. When they appear,
+                // focus playback so Select pauses instead of starting the next item.
+                focusPlaybackControls()
             } else if isPresentingProgress,
                       previousIDs.contains(where: {
                           focusCoordinator.focusedIDs.contains($0.focusID) ||
@@ -314,11 +318,10 @@ extension VideoPlayer {
             case .controls:
                 var elements: Set<Element> = [.progress, .toolbar, .playbackButtons, .dimming]
 
-                #if os(iOS)
+                // Keep prompts like "Next episode" on screen with the rest of the controls.
                 if overlayActions.isNotEmpty {
                     elements.insert(.overlayActions)
                 }
-                #endif
 
                 if supplements.isNotEmpty {
                     elements.insert(.supplements)
