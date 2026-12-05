@@ -43,10 +43,21 @@ struct HomeView: View {
     private var heroPresentation: HeroScrollPresentation = .hero
 
     @State
+    private var heroScrollRequest: HeroScrollRequest?
+
+    @State
+    private var belowHeroScrollTask: Task<Void, Never>?
+
+    @State
     private var focusExitResetTask: Task<Void, Never>?
 
     @State
     private var suppressFocusExitReset = false
+
+    /// The section that last held focus, to tell leaving Home (up into the tab bar)
+    /// apart from focus briefly dropping while moving quickly through the rows.
+    @State
+    private var lastFocusedSection: HomeFocusSection?
 
     @StateObject
     private var viewModel = HomeViewModel()
@@ -92,7 +103,7 @@ struct HomeView: View {
     @ViewBuilder
     private var contentView: some View {
         HeroScrollView(
-            presentation: $heroPresentation,
+            scrollRequest: heroScrollRequest,
             belowHeroAnchor: UnitPoint(x: 0.5, y: 0.4)
         ) {
             LazyVStack(alignment: .leading, spacing: sectionSpacing) {
@@ -217,8 +228,12 @@ struct HomeView: View {
             }
         }
         .animation(.linear(duration: 0.1), value: viewModel.state)
-        .onChange(of: focusedSection) { _, section in
+        .onChange(of: focusedSection) { oldSection, section in
             focusExitResetTask?.cancel()
+
+            if let oldSection {
+                lastFocusedSection = oldSection
+            }
 
             switch section {
             case .cinematicResume, .cinematicRecentlyAdded:
@@ -232,7 +247,15 @@ struct HomeView: View {
             case nil:
                 guard !suppressFocusExitReset else { return }
 
-                scheduleFocusExitReset()
+                // Focus only leaves Home upward from the top rows. Further down, a nil
+                // focus is a momentary gap while scrolling fast (e.g. a lazy row still
+                // being built); resetting then scrolled the page back to the top.
+                switch lastFocusedSection {
+                case .cinematicResume, .cinematicRecentlyAdded, .nextUp, nil:
+                    scheduleFocusExitReset()
+                default:
+                    break
+                }
             }
         }
         .refreshable {
@@ -243,14 +266,44 @@ struct HomeView: View {
         }
         .onDisappear {
             focusExitResetTask?.cancel()
+            belowHeroScrollTask?.cancel()
             suppressFocusExitReset = false
         }
         .ignoresSafeArea()
     }
 
     private func updateHeroPresentation(_ presentation: HeroScrollPresentation) {
+        let previousPresentation = heroPresentation
+
         withAnimation(.easeOut(duration: 0.6)) {
             heroPresentation = presentation
+        }
+
+        belowHeroScrollTask?.cancel()
+
+        switch presentation {
+        case .hero:
+            if previousPresentation != .hero {
+                heroScrollRequest = HeroScrollRequest(target: .hero)
+            }
+
+        case .belowHero:
+            guard previousPresentation == .hero else { return }
+
+            // Leaving the hero positions Next Up with a 0.6 s animated scroll. Started
+            // right away, it kept pulling the page back up while focus was already
+            // moving further down, so only position it once focus rests on Next Up.
+            belowHeroScrollTask = Task { @MainActor in
+                do {
+                    try await Task.sleep(for: .milliseconds(300))
+                } catch {
+                    return
+                }
+
+                guard !Task.isCancelled, focusedSection == .nextUp else { return }
+
+                heroScrollRequest = HeroScrollRequest(target: .belowHero)
+            }
         }
     }
 

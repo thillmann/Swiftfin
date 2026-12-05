@@ -13,22 +13,27 @@ enum HeroScrollPresentation: Hashable {
     case belowHero
 }
 
+/// A request to scroll to one of the hero positions. Each request is new, so asking
+/// for the same position again scrolls again.
+struct HeroScrollRequest: Equatable {
+    let target: HeroScrollPresentation
+    let id = UUID()
+}
+
 struct HeroScrollView<Content: View>: View {
 
-    @Binding
-    private var presentation: HeroScrollPresentation
-
+    private let scrollRequest: HeroScrollRequest?
     private let heroAnchor: UnitPoint
     private let belowHeroAnchor: UnitPoint
     private let content: Content
 
     init(
-        presentation: Binding<HeroScrollPresentation>,
+        scrollRequest: HeroScrollRequest?,
         heroAnchor: UnitPoint = .top,
         belowHeroAnchor: UnitPoint = .top,
         @ViewBuilder content: () -> Content
     ) {
-        _presentation = presentation
+        self.scrollRequest = scrollRequest
         self.heroAnchor = heroAnchor
         self.belowHeroAnchor = belowHeroAnchor
         self.content = content()
@@ -39,9 +44,11 @@ struct HeroScrollView<Content: View>: View {
             ScrollView(.vertical, showsIndicators: false) {
                 content
             }
-            .onChange(of: presentation) { _, newValue in
+            .onChange(of: scrollRequest) { _, request in
+                guard let request else { return }
+
                 withAnimation(.easeOut(duration: 0.6)) {
-                    proxy.scrollTo(newValue, anchor: anchor(for: newValue))
+                    proxy.scrollTo(request.target, anchor: anchor(for: request.target))
                 }
             }
         }
