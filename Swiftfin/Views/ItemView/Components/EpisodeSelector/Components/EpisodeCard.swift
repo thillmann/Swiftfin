@@ -61,15 +61,20 @@ extension SeriesEpisodeSelector {
         let episode: BaseItemDto
         let action: ((BaseItemDto) -> Void)?
         let isCurrent: Bool
+        /// Shows an accent "Now playing" badge instead of the card's
+        /// episode number, as the player queue does.
+        let isPlaying: Bool
 
         init(
             episode: BaseItemDto,
             action: ((BaseItemDto) -> Void)? = nil,
-            isCurrent: Bool = false
+            isCurrent: Bool = false,
+            isPlaying: Bool = false
         ) {
             self.episode = episode
             self.action = action
             self.isCurrent = isCurrent
+            self.isPlaying = isPlaying
         }
 
         private var posterOverlay: some View {
@@ -79,8 +84,9 @@ extension SeriesEpisodeSelector {
                 leadingBottomContent: AnyView(
                     SeriesEpisodeSelector.EpisodeContent(
                         header: episode.displayTitle,
-                        subHeader: episode.episodeLocator ?? .emptyDash,
-                        content: episodeContent
+                        subHeader: isPlaying ? L10n.nowPlaying : episode.episodeLocator ?? .emptyDash,
+                        content: episodeContent,
+                        subHeaderBadgeColor: isPlaying ? accentColor : nil
                     )
                     .padding(.top, 8)
                     .padding(.horizontal, 16)

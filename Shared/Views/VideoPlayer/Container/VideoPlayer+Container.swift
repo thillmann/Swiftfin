@@ -374,13 +374,26 @@ extension VideoPlayer {
             }
 
             if !isCompact, !viewLayout.isLarge {
-                return min(availableHeight, 200 + viewLayout.edgePadding * 2)
+                // Tall enough for the series episode cards the queue uses.
+                return min(availableHeight, 268 + viewLayout.edgePadding * 2)
             }
 
             let bottomInset = min(view.safeAreaInsets.bottom, availableHeight)
             let contentHeight = availableHeight - bottomInset
-            let fraction: CGFloat = isCompact ? 0.6 : 1.0 / 3.0
-            let preferredHeight = contentHeight * fraction + bottomInset + viewLayout.edgePadding * 2
+            // Compact: at least room for the queue's episode card rail.
+            let fraction: CGFloat = isCompact ? 0.4 : 1.0 / 3.0
+            var preferredHeight = contentHeight * fraction + bottomInset + viewLayout.edgePadding * 2
+
+            #if os(iOS)
+            if isCompact {
+                // Start the panel right below the video, which sits right below the
+                // toolbar (see `compactPlayerTopOffset`), so no gap opens between them.
+                let videoAspectRatio = videoSize().aspectRatio ?? 16 / 9
+                let videoHeight = view.bounds.width / max(videoAspectRatio, 0.1)
+
+                preferredHeight = max(preferredHeight, view.bounds.height - compactToolbarHeight - videoHeight)
+            }
+            #endif
 
             return min(availableHeight, max(dismissedSupplementContainerOffset, preferredHeight))
         }
@@ -396,6 +409,7 @@ extension VideoPlayer {
 
         private var playerCompactBottomAnchor: NSLayoutConstraint?
         private var playerRegularBottomAnchor: NSLayoutConstraint?
+        private var playerTopAnchor: NSLayoutConstraint?
         #if os(tvOS)
         private var supplementHeightAnchor: NSLayoutConstraint?
         private var supplementBottomAnchor: NSLayoutConstraint?
@@ -431,13 +445,40 @@ extension VideoPlayer {
             let bottomInset = -supplementOffset - centerOffset
 
             viewState.playbackButtonsInsets = EdgeInsets(
-                top: max(0, -bottomInset),
+                // The video moves below the toolbar while a panel is open; follow it.
+                top: max(0, -bottomInset) + compactPlayerTopOffset,
                 leading: 0,
                 bottom: max(0, bottomInset),
                 trailing: 0
             )
         }
         #endif
+
+        /// Height of the toolbar area above the video in the compact layout.
+        private var compactToolbarHeight: CGFloat {
+            view.safeAreaInsets.top + viewLayout.toolbarButtonSize + viewLayout.edgePadding
+        }
+
+        /// While a supplement is presented in the compact layout, the video sits below
+        /// the toolbar instead of under it, so it meets the panel without a gap.
+        private var compactPlayerTopOffset: CGFloat {
+            #if os(iOS)
+            guard viewState.isCompact else { return 0 }
+
+            // 0 with the panel dismissed, 1 with it fully presented.
+            let travel = supplementHeight - dismissedSupplementContainerOffset
+            guard travel > 0 else { return 0 }
+
+            let presentedFraction = clamp(
+                (supplementOffset.magnitude - dismissedSupplementContainerOffset) / travel,
+                min: 0,
+                max: 1
+            )
+            return compactToolbarHeight * presentedFraction
+            #else
+            0
+            #endif
+        }
 
         private var compactPlayerAnchorOffset: CGFloat {
             #if os(tvOS)
@@ -615,6 +656,7 @@ extension VideoPlayer {
             }
 
             playerCompactBottomAnchor.constant = compactPlayerAnchorOffset
+            playerTopAnchor?.constant = viewState.isCompact ? compactPlayerTopOffset : 0
         }
 
         func cancelSupplementPan() {
@@ -649,6 +691,7 @@ extension VideoPlayer {
             #endif
 
             playerCompactBottomAnchor.constant = compactPlayerAnchorOffset
+            playerTopAnchor?.constant = viewState.isCompact ? compactPlayerTopOffset : 0
 
             let completion: (Bool) -> Void
 
@@ -754,8 +797,14 @@ extension VideoPlayer {
             NSLayoutConstraint.activate([
                 playerView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
                 playerView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-                playerView.topAnchor.constraint(equalTo: view.topAnchor),
             ])
+
+            let topAnchor = playerView.topAnchor.constraint(
+                equalTo: view.topAnchor,
+                constant: viewState.isCompact ? compactPlayerTopOffset : 0
+            )
+            topAnchor.isActive = true
+            playerTopAnchor = topAnchor
 
             playerCompactBottomAnchor?.isActive = viewState.isCompact
             playerRegularBottomAnchor?.isActive = !viewState.isCompact
@@ -897,6 +946,7 @@ extension VideoPlayer {
             supplementHeight = presentedOffset
 
             playerCompactBottomAnchor.constant = compactPlayerAnchorOffset
+            playerTopAnchor?.constant = viewState.isCompact ? compactPlayerTopOffset : 0
         }
 
         override func viewWillAppear(_ animated: Bool) {

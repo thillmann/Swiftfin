@@ -15,14 +15,29 @@ extension SeriesEpisodeSelector {
         let header: String
         let subHeader: String
         let content: String
+        /// Shows the sub-header as a badge in this color, e.g. the accent color
+        /// for the playing episode in the player queue. Plain colored text over
+        /// the artwork would not contrast reliably.
+        var subHeaderBadgeColor: Color?
 
         @ViewBuilder
         private var subHeaderView: some View {
-            Text(subHeader)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.72))
-                .lineLimit(1)
-                .textCase(.uppercase)
+            if let subHeaderBadgeColor {
+                Text(subHeader)
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .textCase(.uppercase)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(subHeaderBadgeColor, in: Capsule())
+            } else {
+                Text(subHeader)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.72))
+                    .lineLimit(1)
+                    .textCase(.uppercase)
+            }
         }
 
         @ViewBuilder

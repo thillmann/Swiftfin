@@ -97,7 +97,22 @@ extension VideoPlayer {
                                     .id(element.id)
                             }
                         }
-                        .padding(viewLayout.edgeInsets)
+                    }
+                    // Rows already inset their content horizontally and pad the poster
+                    // by 8pt, so these margins line the first row up with the Info
+                    // panel and the tab buttons. Margins (not padding) keep that gap
+                    // when the list is scrolled to the current element.
+                    .contentMargins(.top, viewLayout.edgePadding / 2, for: .scrollContent)
+                    .contentMargins(.bottom, viewLayout.edgePadding, for: .scrollContent)
+                    // Fade rows out under the tab buttons instead of cutting them off.
+                    // At rest this covers only the empty top margin and row padding.
+                    .mask {
+                        VStack(spacing: 0) {
+                            LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                                .frame(height: viewLayout.edgePadding)
+
+                            Color.black
+                        }
                     }
                     .task {
                         // Wait a frame so the lazy rows exist before scrolling to one.

@@ -15,9 +15,12 @@ struct MediaQueueView: @MainActor VideoPlayerSupplement {
     @Environment(VideoPlayer.ViewState.self)
     private var viewState
 
-    #if os(tvOS)
     @AdaptiveLayout
     private var viewLayout
+
+    #if os(iOS)
+    @State
+    private var railSize: CGSize = .zero
     #endif
 
     let queue: any MediaPlayerQueue
@@ -29,40 +32,6 @@ struct MediaQueueView: @MainActor VideoPlayerSupplement {
 
     var displayTitle: String {
         L10n.queue
-    }
-
-    @ViewBuilder
-    private var itemsView: some View {
-        if queue.items.isNotEmpty {
-            VideoPlayer.PosterCollectionView(
-                data: queue.items,
-                currentElementID: queue.currentEntryID,
-                isCompact: viewState.isCompact,
-                displayType: displayType,
-                action: queue.select
-            ) { item in
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(item.displayTitle)
-                        .font(.subheadline)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(.primary)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-
-                    DotHStack {
-                        if let subtitle = item.subtitle {
-                            Text(subtitle)
-                        }
-
-                        if let runtime = item.snapshot.runTimeLabel {
-                            Text(runtime)
-                        }
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                }
-            }
-        }
     }
 
     #if os(tvOS)
@@ -114,11 +83,67 @@ struct MediaQueueView: @MainActor VideoPlayerSupplement {
         let itemsAfterCurrent = queue.items.count - 1 - index
         return max(0, Self.trailingColumns - itemsAfterCurrent)
     }
+    #endif
+
+    #if os(iOS)
+    /// Card width: portrait shows 1.5 cards like the series page; landscape fits
+    /// the card's fixed-height footer into the short supplement area.
+    private var cardWidth: CGFloat {
+        if viewState.isCompact {
+            return EpisodeCardLayout.itemWidth(
+                for: railSize.width > 0 ? railSize.width : UIScreen.main.bounds.width,
+                columns: 1.5
+            )
+        }
+
+        // The supplement area runs to the bottom edge; keep the cards clear of it.
+        let railHeight = railSize.height - max(viewState.supplementInsets.bottom, viewLayout.edgePadding)
+        let fittingWidth = (railHeight - EpisodeCardLayout.footerHeight + EpisodeCardLayout.fadeOverlap)
+            * EpisodeCardLayout.artworkAspectRatio
+        return max(120, fittingWidth)
+    }
+
+    /// The series page's episode cards, with the playing episode labelled
+    /// "Now playing" in the accent color, as on tvOS.
+    private var cardsView: some View {
+        let width = cardWidth
+
+        return ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: EpisodeCardLayout.itemSpacing) {
+                    ForEach(queue.items) { entry in
+                        SeriesEpisodeSelector.EpisodeCard(
+                            episode: entry.snapshot,
+                            action: { _ in queue.select(entry) },
+                            isPlaying: entry.id == queue.currentEntryID
+                        )
+                        .frame(width: width, height: EpisodeCardLayout.height(for: width), alignment: .top)
+                        .id(entry.id)
+                    }
+                }
+                .scrollTargetLayout()
+            }
+            .contentMargins(.leading, max(viewState.supplementInsets.leading, viewLayout.edgePadding), for: .scrollContent)
+            .contentMargins(.trailing, max(viewState.supplementInsets.trailing, viewLayout.edgePadding), for: .scrollContent)
+            // Otherwise the scroll view takes the full supplement height and centers the rail.
+            .frame(height: EpisodeCardLayout.height(for: width))
+            .scrollClipDisabled()
+            .scrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne))
+            .task(id: scrollRequestID) {
+                await Task.yield()
+                scrollToCurrent(proxy: proxy)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { railSize = $0 }
+        .padding(.top, viewLayout.edgePadding / 2)
+    }
+    #endif
 
     /// Changes whenever the queue is shown or its playing item changes.
     private var scrollRequestID: String {
         let isSelected = viewState.selectedSupplementID == id
-        return "\(isSelected)-\(queue.currentEntryID.map { "\($0)" } ?? "")-\(queue.items.count)"
+        return "\(isSelected)-\(viewState.isCompact)-\(queue.currentEntryID.map { "\($0)" } ?? "")-\(queue.items.count)"
     }
 
     private func scrollToCurrent(proxy: ScrollViewProxy) {
@@ -126,7 +151,6 @@ struct MediaQueueView: @MainActor VideoPlayerSupplement {
 
         proxy.scrollTo(currentEntryID, anchor: .leading)
     }
-    #endif
 
     var body: some View {
         switch queue.state {
@@ -134,7 +158,9 @@ struct MediaQueueView: @MainActor VideoPlayerSupplement {
             #if os(tvOS)
             cardsView
             #else
-            itemsView
+            if queue.items.isNotEmpty {
+                cardsView
+            }
             #endif
 
         case .initial, .loading:
