@@ -80,7 +80,9 @@ final class MediaSegmentObserver: MediaSessionObserver, VideoPlayerOverlayAction
             return []
         }
 
-        return [VideoPlayerOverlayAction(id: segment.id, title: L10n.skip, systemImage: "forward.end.fill") { [
+        let title = segment.type == .intro ? L10n.skipIntro : L10n.skip
+
+        return [VideoPlayerOverlayAction(id: segment.id, title: title, systemImage: "forward.end.fill") { [
             weak self,
             weak item
         ] in

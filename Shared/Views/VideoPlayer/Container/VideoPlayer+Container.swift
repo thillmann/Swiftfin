@@ -316,22 +316,6 @@ extension VideoPlayer {
             return controller
         }()
 
-        private lazy var overlayActionsViewController: HostingController<AnyView> = {
-            let controller = HostingController(
-                content: OverlayActions()
-                    .modifier(LayoutEnvironment())
-                    .environment(viewState)
-                    .environmentObject(viewState.focusCoordinator)
-                    .eraseToAnyView()
-            )
-
-            controller.disableSafeArea = true
-            controller.sizingOptions = .intrinsicContentSize
-            controller.view.translatesAutoresizingMaskIntoConstraints = false
-
-            return controller
-        }()
-
         #endif
 
         private var playerView: UIView {
@@ -349,10 +333,6 @@ extension VideoPlayer {
         #if os(tvOS)
         private var supplementContainerView: UIView {
             supplementContainerViewController.view
-        }
-
-        private var overlayActionsView: UIView {
-            overlayActionsViewController.view
         }
 
         #endif
@@ -822,10 +802,6 @@ extension VideoPlayer {
             supplementContainerViewController.didMove(toParent: self)
             supplementContainerView.backgroundColor = .clear
 
-            addChild(overlayActionsViewController)
-            view.addSubview(overlayActionsView)
-            overlayActionsViewController.didMove(toParent: self)
-            overlayActionsView.backgroundColor = .clear
             #endif
 
             view.addSubview(initialHitBlockView)
@@ -850,24 +826,13 @@ extension VideoPlayer {
                 heightAnchor,
             ])
 
-            let playbackControlsBottomAnchor = playbackControlsView.bottomAnchor.constraint(
-                equalTo: view.bottomAnchor,
-                constant: -dismissedSupplementContainerOffset
-            )
-            playbackControlsBottomAnchor.priority = .defaultHigh
-
+            // Overlay prompts ("Next episode", "Skip") sit inside the controls,
+            // above the toolbar.
             NSLayoutConstraint.activate([
                 playbackControlsView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
                 playbackControlsView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
                 playbackControlsView.topAnchor.constraint(equalTo: view.topAnchor),
-                playbackControlsBottomAnchor,
-                playbackControlsView.bottomAnchor.constraint(
-                    lessThanOrEqualTo: overlayActionsView.topAnchor,
-                    constant: -viewLayout.edgePadding
-                ),
-                overlayActionsView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: viewLayout.edgePadding),
-                overlayActionsView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -viewLayout.edgePadding),
-                overlayActionsView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -viewLayout.edgePadding),
+                playbackControlsView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -dismissedSupplementContainerOffset),
             ])
             #else
             NSLayoutConstraint.activate([

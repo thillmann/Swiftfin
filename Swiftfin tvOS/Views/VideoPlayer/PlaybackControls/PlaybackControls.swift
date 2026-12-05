@@ -34,6 +34,26 @@ extension VideoPlayer {
         var speedBoostTimer: Timer?
         @State
         var isSpeedBoosting: Bool = false
+        @State
+        private var toolbarHeight: CGFloat = 0
+        @State
+        private var progressHeight: CGFloat = 0
+
+        /// Overlay prompts ("Next episode", "Skip Intro") rest at the bottom while the
+        /// controls are hidden and move up above whatever controls are showing.
+        private var overlayActionsLift: CGFloat {
+            var lift: CGFloat = 0
+
+            if viewState.isPresentingProgress {
+                lift += progressHeight + 30
+            }
+
+            if viewState.visibleElements.contains(.toolbar) {
+                lift += toolbarHeight
+            }
+
+            return lift
+        }
 
         @Toaster
         var toaster: ToastProxy
@@ -42,17 +62,23 @@ extension VideoPlayer {
             @Bindable
             var viewState = viewState
 
-            VStack(spacing: 0) {
+            ZStack(alignment: .bottomTrailing) {
+                VStack(spacing: 0) {
+                    Toolbar()
+                        .isVisible(viewState.visibleElements.contains(.toolbar))
+                        .enabled(viewState.visibleElements.contains(.toolbar))
+                        .padding(.bottom, 30)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { toolbarHeight = $0 }
 
-                Toolbar()
-                    .isVisible(viewState.visibleElements.contains(.toolbar))
-                    .enabled(viewState.visibleElements.contains(.toolbar))
-                    .padding(.bottom, 30)
+                    PlaybackProgress()
+                        .fixedSize(horizontal: false, vertical: true)
+                        .isVisible(viewState.isPresentingProgress)
+                        .enabled(viewState.isPresentingProgress)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { progressHeight = $0 }
+                }
 
-                PlaybackProgress()
-                    .fixedSize(horizontal: false, vertical: true)
-                    .isVisible(viewState.isPresentingProgress)
-                    .enabled(viewState.isPresentingProgress)
+                OverlayActions()
+                    .padding(.bottom, overlayActionsLift)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             .edgePadding(.horizontal)

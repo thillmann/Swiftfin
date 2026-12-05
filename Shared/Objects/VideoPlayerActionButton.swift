@@ -69,7 +69,8 @@ enum VideoPlayerActionButton: String, CaseIterable, Displayable, Equatable, Iden
         case .aspectFill: "arrow.up.left.and.arrow.down.right"
         case .audio: "speaker.wave.2"
         case .audioOffset: "waveform.path"
-        case .autoPlay: "infinity.circle.fill"
+        // A queue playing on, filled when on and outlined when off, like Subtitles.
+        case .autoPlay: "play.square.stack.fill"
         case .pictureInPicture: "pip.enter"
         case .playbackSpeed: "speedometer"
         case .playbackSettings: "tv"
@@ -84,7 +85,7 @@ enum VideoPlayerActionButton: String, CaseIterable, Displayable, Equatable, Iden
         switch self {
         case .aspectFill: "arrow.down.right.and.arrow.up.left"
         case .audio: "speaker.wave.2"
-        case .autoPlay: "infinity.circle"
+        case .autoPlay: "play.square.stack"
         case .pictureInPicture: "pip.exit"
         case .subtitles: "captions.bubble"
         default:
@@ -103,7 +104,9 @@ enum VideoPlayerActionButton: String, CaseIterable, Displayable, Equatable, Iden
         case .aspectFill: "arrow.up.left.and.arrow.down.right"
         case .audio: "speaker.wave.2.fill"
         case .audioOffset: "waveform.path"
-        case .autoPlay: usesLiquidGlassSymbols ? "play.fill" : "play.circle.fill"
+        // A queue playing on, filled when on and outlined when off, like Subtitles.
+        // A plain "play" read as a second play button next to Previous/Next.
+        case .autoPlay: "play.square.stack.fill"
         case .playbackDestination: "airplayvideo"
         case .gestureLock: usesLiquidGlassSymbols ? "lock.fill" : "lock.circle.fill"
         case .pictureInPicture: "pip.enter"
@@ -122,12 +125,7 @@ enum VideoPlayerActionButton: String, CaseIterable, Displayable, Equatable, Iden
 
         case .audio: "speaker.wave.2"
 
-        case .autoPlay:
-            if #available(iOS 26.0, *) {
-                "stop"
-            } else {
-                "stop.circle"
-            }
+        case .autoPlay: "play.square.stack"
 
         case .gestureLock: "lock.open.fill"
 
