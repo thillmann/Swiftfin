@@ -71,6 +71,9 @@ extension SelectUserView {
         @ViewBuilder
         private var compactView: some View {
             if !isEditing {
+                // Both menus draw their own glass background. A material button style
+                // would add a second, flexible background that fills the whole bottom
+                // inset, so the bar keeps its intrinsic height instead.
                 HStack(spacing: 16) {
                     ServerMenu(servers: servers)
                         .frame(minHeight: buttonHeight)
@@ -79,7 +82,8 @@ extension SelectUserView {
                     AddUserMenu(servers: servers)
                         .frame(width: buttonHeight, height: buttonHeight)
                 }
-                .modifier(BottomBarButtonStyle())
+                .buttonStyle(.plain)
+                .fixedSize(horizontal: false, vertical: true)
                 .edgePadding([.bottom, .horizontal])
             }
         }

@@ -692,7 +692,23 @@ extension VideoPlayer {
                 initialHitBlockView.removeFromSuperview()
                 didInitiallyAppear = true
             }
+
+            #if os(iOS)
+            // The app is portrait-only on iPhone; let the player rotate now that it is on screen.
+            view.window?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+            setNeedsUpdateOfSupportedInterfaceOrientations()
+            #endif
         }
+
+        #if os(iOS)
+
+        // MARK: - Orientation
+
+        // `AppDelegate` reads this for the presentation that contains the player.
+        override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
+            .allButUpsideDown
+        }
+        #endif
 
         // MARK: - viewDidLoad
 

@@ -60,6 +60,15 @@ extension VideoPlayer.PlaybackControls {
                 )
                 .frame(maxWidth: .infinity, alignment: .leading)
 
+                #if os(iOS)
+                // iPhone UI is portrait-only outside the player; offer rotation here.
+                if UIDevice.isPhone, !mediaSession.isRemotePlayback {
+                    ActionButtons.FullScreen()
+                        .frame(width: viewLayout.toolbarButtonSize, height: viewLayout.toolbarButtonSize)
+                        .modifier(OverlayBarButtonStyleModifier())
+                }
+                #endif
+
                 ActionButtons()
                     .frame(height: viewLayout.toolbarButtonSize)
                     .padding(.horizontal)

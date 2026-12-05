@@ -816,6 +816,8 @@ internal enum L10n {
   internal static let existingItems = L10n.tr("Localizable", "existingItems", fallback: "Existing items")
   /// This item exists on your Jellyfin Server.
   internal static let existsOnServer = L10n.tr("Localizable", "existsOnServer", fallback: "This item exists on your Jellyfin Server.")
+  /// Exit full screen
+  internal static let exitFullScreen = L10n.tr("Localizable", "exitFullScreen", fallback: "Exit full screen")
   /// Experimental
   internal static let experimental = L10n.tr("Localizable", "experimental", fallback: "Experimental")
   /// External
@@ -870,6 +872,8 @@ internal enum L10n {
   internal static let framerate = L10n.tr("Localizable", "framerate", fallback: "Framerate")
   /// From beginning
   internal static let fromBeginning = L10n.tr("Localizable", "fromBeginning", fallback: "From beginning")
+  /// Full screen
+  internal static let fullScreen = L10n.tr("Localizable", "fullScreen", fallback: "Full screen")
   /// Full side-by-side
   internal static let fullSideBySide = L10n.tr("Localizable", "fullSideBySide", fallback: "Full side-by-side")
   /// Full top and bottom
