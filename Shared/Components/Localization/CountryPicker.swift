@@ -11,7 +11,7 @@ import SwiftUI
 
 struct CountryPicker: View {
 
-    @StateObject
+    @State
     private var viewModel: PagingLibraryViewModel<CountryLibrary>
 
     private let selection: Binding<String?>
@@ -20,13 +20,14 @@ struct CountryPicker: View {
     init(_ title: String, twoLetterISORegion: Binding<String?>) {
         self.selection = twoLetterISORegion
         self.title = title
-        self._viewModel = .init(wrappedValue: .init(library: .init()))
+        self._viewModel = .init(initialValue: .init(library: .init()))
     }
 
     private var currentCountry: CountryInfo? {
         viewModel.elements.first(property: \.twoLetterISORegionName, equalTo: selection.wrappedValue)
     }
 
+    @ContentBuilder
     private var picker: some View {
         Picker(
             title,
@@ -38,6 +39,7 @@ struct CountryPicker: View {
         )
     }
 
+    @ContentBuilder
     var body: some View {
         Group {
             #if os(tvOS)

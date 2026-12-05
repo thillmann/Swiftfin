@@ -6,7 +6,6 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
-import Defaults
 import SwiftUI
 
 struct ProgressIndicator: View {
@@ -14,8 +13,8 @@ struct ProgressIndicator: View {
     @AdaptiveLayout
     private var viewLayout
 
-    @Default(.accentColor)
-    private var accentColor
+    @AppTheme
+    private var theme
 
     let title: String
     let progress: Double
@@ -43,25 +42,28 @@ struct ProgressIndicator: View {
         progress.isFinite ? clamp(progress, min: 0, max: 1) : 0
     }
 
+    @ContentBuilder
     private var progressBar: some View {
         ProgressView(value: normalizedProgress)
             .progressViewStyle(.playback)
-            .foregroundStyle(accentColor)
+            .foregroundStyle(theme.accentColor)
             .frame(height: 6)
             .padding(.horizontal, 5)
             .padding(.bottom, 5)
             .accessibilityHidden(true)
     }
 
+    @ContentBuilder
     private var compactProgressBar: some View {
         Rectangle()
-            .fill(accentColor)
+            .fill(theme.accentColor)
             .scaleEffect(x: normalizedProgress, y: 1, anchor: .leading)
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(height: 6)
             .accessibilityHidden(true)
     }
 
+    @ContentBuilder
     private var runtime: some View {
         Text(title)
             .font(.system(.footnote, design: .rounded, weight: .semibold))
@@ -76,12 +78,14 @@ struct ProgressIndicator: View {
             }
     }
 
+    @ContentBuilder
     private var indicatorTrack: some View {
         Quadrant(.bottomTrailing, isFloating: true) {
             indicators
         }
     }
 
+    @ContentBuilder
     private func landscapeView(showsIndicators: Bool) -> some View {
         VStack(spacing: inset) {
             HStack(spacing: inset) {
@@ -99,6 +103,7 @@ struct ProgressIndicator: View {
         }
     }
 
+    @ContentBuilder
     private func compactView(showsIndicators: Bool) -> some View {
         VStack(alignment: .trailing, spacing: inset) {
             if showsIndicators {
@@ -111,6 +116,7 @@ struct ProgressIndicator: View {
         }
     }
 
+    @ContentBuilder
     var body: some View {
         Group {
             if posterDisplayType == .landscape {

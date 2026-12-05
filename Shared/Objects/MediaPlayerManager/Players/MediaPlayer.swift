@@ -8,7 +8,6 @@
 
 import Foundation
 import JellyfinAPI
-import Observation
 import SwiftUI
 
 // TODO: Maybe clean up Providing protocols
@@ -36,6 +35,7 @@ protocol MediaPlayer: AnyObject, Observable {
 }
 
 enum MediaPlaybackLocation {
+
     case local
     case remote
 }
@@ -62,7 +62,7 @@ protocol VideoMediaPlayer: MediaPlayer, MediaPlayerTrackProviding {
 
     var videoState: VideoPlaybackState { get }
 
-    @ViewBuilder
+    @ContentBuilder
     @MainActor
     func videoPlayerBody(layout: VideoPlayer.VideoLayout) -> Self.VideoPlayerBody
 }
@@ -71,6 +71,13 @@ protocol VideoMediaPlayer: MediaPlayer, MediaPlayerTrackProviding {
 protocol MediaPlayerTrackProviding {
 
     func setStream(_ stream: MediaStream)
+}
+
+@MainActor
+protocol MediaPlayerExternalSubtitleProviding: AnyObject {
+
+    /// Imports a negotiated sidecar without changing the user's subtitle selections.
+    func prepareSubtitle(_ stream: MediaStream) async -> Bool
 }
 
 @MainActor

@@ -28,9 +28,23 @@ extension NavigationRoute {
             style: .sheet
         ) {
             FilterView(
-                viewModel: viewModel,
-                type: type
+                type: type,
+                viewModel: viewModel
             )
+        }
+    }
+
+    @MainActor
+    static func editFilters(
+        filters: ItemFilterCollection,
+        savedFilter: StoredItemFilter? = nil,
+        onSave: ((StoredItemFilter) -> Void)? = nil
+    ) -> NavigationRoute {
+        NavigationRoute(
+            id: "edit-filters",
+            style: .sheet
+        ) {
+            EditFiltersView(filters: filters, savedFilter: savedFilter, onSave: onSave)
         }
     }
 

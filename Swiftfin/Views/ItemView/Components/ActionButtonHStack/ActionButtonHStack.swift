@@ -73,8 +73,12 @@ extension PlatformItemView {
 
     struct ActionButtonHStack: View {
 
-        @Default(.accentColor)
-        private var accentColor
+        @AppTheme
+        private var theme
+
+        private var accentColor: Color {
+            theme.accentColor
+        }
 
         @StoredValue(.User.enabledTrailers)
         private var enabledTrailers: TrailerSelection

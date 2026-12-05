@@ -9,7 +9,7 @@
 import Combine
 import Defaults
 import Foundation
-import Observation
+import IdentifiedCollections
 import SwiftUI
 
 extension VideoPlayer {
@@ -45,7 +45,6 @@ extension VideoPlayer {
 
         enum Element {
 
-            case overlayActions
             case progress
             case toolbar
             case playbackButtons
@@ -83,54 +82,45 @@ extension VideoPlayer {
             }
         }
 
-        struct OverlayAction: Identifiable {
+        private var overlayActionStore: VideoPlayerOverlayActionStore? {
+            guard !isGestureLocked, !isScrubbing else { return nil }
 
-            struct ID: Hashable {
-
-                let providerID: String
-                let actionID: String
-
-                var focusID: String {
-                    "player.overlayAction.\(providerID.count):\(providerID)\(actionID)"
-                }
-            }
-
-            let id: ID
-            let button: VideoPlayerOverlayAction
+            return mediaSession?.playbackItem?.overlayActions
         }
 
-        var overlayActions: [OverlayAction] {
-            let playNextItem: [any VideoPlayerOverlayActionProviding] = mediaSession
-                .map { [PlayNextItemOverlayActionProvider(mediaSession: $0)] } ?? []
+        /// Overlay actions show while the controls are hidden. Fork: on tvOS the prompts
+        /// stay on screen with the controls and are lifted above them (see tvOS
+        /// `PlaybackControls`); on iOS only actions that ask for it (the "Next episode"
+        /// prompt) stay visible with the controls.
+        var overlayActions: IdentifiedArrayOf<VideoPlayerOverlayAction> {
+            guard let actions = overlayActionStore?.actions else { return [] }
 
-            let providers: [any VideoPlayerOverlayActionProviding] = playNextItem + (mediaSession?.playbackItem?
-                .segments
-                .map { [$0 as any VideoPlayerOverlayActionProviding] } ?? []) +
-                supplements
-                .compactMap { $0 as? any VideoPlayerOverlayActionProviding }
-
-            return providers.flatMap { provider in
-                provider.overlayActions.map {
-                    OverlayAction(id: .init(providerID: provider.id, actionID: $0.id), button: $0)
-                }
+            switch presentation {
+            case .hidden:
+                return actions
+            case .progress, .controls:
+                #if os(tvOS)
+                return actions
+                #else
+                return actions.filter(\.staysVisibleWithControls)
+                #endif
+            case .supplement:
+                return []
             }
-        }
-
-        var isPresentingOverlayActions: Bool {
-            visibleElements.contains(.overlayActions)
         }
 
         var isOverlayActionFocused: Bool {
-            isPresentingOverlayActions && overlayActions.contains { focusCoordinator.focusedIDs.contains($0.id.focusID) }
+            overlayActions.contains { focusCoordinator.focusedIDs.contains($0.focusID) }
         }
 
-        func performOverlayAction(_ id: OverlayAction.ID) {
-            guard isPresentingOverlayActions,
-                  let action = overlayActions.first(where: { $0.id == id })
-            else { return }
+        func performOverlayAction(_ id: UUID) {
+            overlayActions[id: id]?.action()
+        }
 
-            action.button.action()
-            refreshAutoDismiss()
+        func dismissOverlayAction(_ id: UUID) {
+            guard overlayActions[id: id] != nil else { return }
+
+            overlayActionStore?.dismiss(id)
         }
 
         #if os(tvOS)
@@ -138,26 +128,24 @@ extension VideoPlayer {
             focusCoordinator.focus(mediaSession?.item.isLiveStream == true ? Focus.controls : Focus.progress)
         }
 
-        func updateOverlayActionFocus(previousIDs: [OverlayAction.ID] = []) {
+        func updateOverlayActionFocus(previousIDs: [String] = []) {
             guard !isPresentingCloseConfirmation,
                   containerView?.presentedViewController == nil
             else { return }
 
-            if presentation == .hidden, isPresentingOverlayActions {
-                if !isOverlayActionFocused, let first = overlayActions.first {
-                    focusCoordinator.focus(first.id.focusID)
+            if presentation == .hidden, let first = overlayActions.first {
+                if !isOverlayActionFocused {
+                    focusCoordinator.focus(first.focusID)
                 }
             } else if presentation == .controls, previousIDs.isEmpty, isOverlayActionFocused {
-                // The prompt held focus while the controls were hidden. When they appear,
-                // focus playback so Select pauses instead of starting the next item.
+                // Fork: prompts stay visible with the controls on tvOS. A prompt that held
+                // focus while the controls were hidden gives it up when they appear, so
+                // Select pauses instead of starting the next item.
                 focusPlaybackControls()
             } else if isPresentingProgress,
-                      previousIDs.contains(where: {
-                          focusCoordinator.focusedIDs.contains($0.focusID) ||
-                              focusCoordinator.lastFocusedIDs.contains($0.focusID)
-                      }),
-                      !isOverlayActionFocused
-            {
+                      !isOverlayActionFocused,
+                      !focusCoordinator.focusedIDs.isDisjoint(with: previousIDs) ||
+                      !focusCoordinator.lastFocusedIDs.isDisjoint(with: previousIDs) {
                 focusPlaybackControls()
             }
         }
@@ -196,6 +184,18 @@ extension VideoPlayer {
 
         var isBeingDismissed = false
         var isCompact: Bool = false
+
+        var isTabletop: Bool = false {
+            didSet {
+                guard isTabletop != oldValue else { return }
+
+                if isTabletop {
+                    showControls()
+                } else {
+                    refreshAutoDismiss()
+                }
+            }
+        }
 
         var isScrubbing: Bool {
             scrubPosition != nil
@@ -260,11 +260,12 @@ extension VideoPlayer {
             pendingSupplementFocusID != nil
         }
 
-        // The host fade and container slide can finish in either order. Keep the request
-        // pending until the preferred control receives focus after these transitions.
+        /// The host fade and container slide can finish in either order. Keep the request
+        /// pending until the preferred control receives focus after these transitions.
         func focusSupplementIfNeeded(_ id: String) {
             guard pendingSupplementFocusID == id,
-                  let selectedSupplement, selectedSupplement.id == id
+                  let selectedSupplement,
+                  selectedSupplement.id == id
             else { return }
 
             containerView?.focusSupplementContent()
@@ -285,7 +286,11 @@ extension VideoPlayer {
         }
 
         var isPresentingProgress: Bool {
-            visibleElements.contains(.progress)
+            guard !isGestureLocked else {
+                return false
+            }
+
+            return isScrubbing || presentation == .progress || presentation == .controls
         }
 
         var isProgressBarFocused: Bool {
@@ -310,18 +315,13 @@ extension VideoPlayer {
 
             switch presentation {
             case .hidden:
-                return overlayActions.isEmpty ? [] : [.overlayActions]
+                return []
 
             case .progress:
-                return overlayActions.isEmpty ? [.progress] : [.progress, .overlayActions]
+                return [.progress]
 
             case .controls:
                 var elements: Set<Element> = [.progress, .toolbar, .playbackButtons, .dimming]
-
-                // Keep prompts like "Next episode" on screen with the rest of the controls.
-                if overlayActions.isNotEmpty {
-                    elements.insert(.overlayActions)
-                }
 
                 if supplements.isNotEmpty {
                     elements.insert(.supplements)
@@ -354,14 +354,23 @@ extension VideoPlayer {
         private var scrubPosition: Duration? {
             didSet {
                 if (oldValue == nil) != (scrubPosition == nil) {
+                    freezePlaybackTimeIfHidden()
                     refreshAutoDismiss()
                 }
             }
         }
 
+        private var hiddenPlaybackSeconds: Duration = .zero
+
+        /// Keep hidden progress mounted without observing the live timeline.
+        /// Playback actions and new scrubs must still use the session's time.
+        var playbackSeconds: Duration {
+            isPresentingProgress ? mediaSession?.seconds ?? .zero : hiddenPlaybackSeconds
+        }
+
         var scrubbedSeconds: Duration {
             get {
-                scrubPosition ?? mediaSession?.seconds ?? .zero
+                scrubPosition ?? playbackSeconds
             }
             set {
                 guard isScrubbing else { return }
@@ -387,6 +396,10 @@ extension VideoPlayer {
         var panHandlingAction: any _PanHandlingAction?
         var didSwipe: Bool = false
         var lastTapLocation: CGPoint?
+
+        var isAccessibilityFocusOnVideo: Bool = false {
+            didSet { refreshAutoDismiss() }
+        }
 
         func cancelTapGesture() {
             lastTapLocation = nil
@@ -461,8 +474,7 @@ extension VideoPlayer {
                     #if os(tvOS)
                     if let supplement = self.selectedSupplement,
                        self.pendingSupplementFocusID == supplement.id,
-                       focusedIDs.contains(supplement.preferredFocusID)
-                    {
+                       focusedIDs.contains(supplement.preferredFocusID) {
                         self.pendingSupplementFocusID = nil
                     }
                     #endif
@@ -485,75 +497,112 @@ extension VideoPlayer {
         func connect(mediaSession: MediaSession) {
             sessionObservations.removeAll()
             self.mediaSession = mediaSession
-            var previousActivity: (MediaSession.Activity?, Bool)?
+            freezePlaybackTimeIfHidden()
 
-            let observations = [
-                ObservationToken { [weak mediaSession] in
+            var previousItem = mediaSession.playbackItem
+            playbackItemDidChange()
+
+            Task { [weak self, weak mediaSession] in
+                let items = ObservableValues { [weak mediaSession] in
                     mediaSession?.playbackItem
-                } onChange: { [weak self] _ in
-                    guard let self else { return }
+                }
 
-                    if let selectedSupplementID {
-                        if supplements.contains(where: { $0.id == selectedSupplementID }) {
-                            transition(to: presentation)
-                        } else {
-                            self.selectedSupplementID = nil
-                        }
-                    }
+                for await item in items {
+                    guard !Task.isCancelled else { return }
+                    guard item === mediaSession?.playbackItem, item !== previousItem else { continue }
 
-                    if supplements.isEmpty {
-                        containerView?.cancelSupplementPan()
-                    }
+                    previousItem = item
+                    self?.playbackItemDidChange()
+                }
+            }
+            .store(in: &sessionObservations)
 
-                    cancelScrub()
+            var previousStatus = mediaSession.playbackRequestStatus
+            playbackRequestStatusDidChange(previousStatus)
 
-                    if let rate = originalPlaybackRate {
-                        self.mediaSession?.rate = rate
-                        originalPlaybackRate = nil
-                    }
-
-                    setInteraction(.speedBoost, active: false)
-
-                    #if os(iOS)
-                    cancelTapGesture()
-                    panHandlingAction = nil
-                    #endif
-
-                    fitVideo()
-                },
-                ObservationToken { [weak mediaSession] in
+            Task { [weak self, weak mediaSession] in
+                let statuses = ObservableValues { [weak mediaSession] in
                     mediaSession?.playbackRequestStatus
-                } onChange: { [weak self] status in
-                    guard let self else { return }
+                }
 
-                    #if os(tvOS)
-                    if status == .paused, presentation == .hidden {
-                        showControls()
-                    }
-                    #endif
+                for await status in statuses {
+                    guard !Task.isCancelled else { return }
+                    guard status == mediaSession?.playbackRequestStatus, let status, status != previousStatus else { continue }
 
-                    refreshAutoDismiss()
-                },
-                ObservationToken { [weak mediaSession] in
+                    previousStatus = status
+                    self?.playbackRequestStatusDidChange(status)
+                }
+            }
+            .store(in: &sessionObservations)
+
+            var previousActivity = (mediaSession.activity, mediaSession.canSeek)
+            playbackActivityDidChange(canSeek: previousActivity.1)
+
+            Task { [weak self, weak mediaSession] in
+                let activities = ObservableValues { [weak mediaSession] in
                     (mediaSession?.activity, mediaSession?.canSeek == true)
-                } onChange: { [weak self] activity in
-                    guard let self else { return }
+                }
 
-                    if let previousActivity, previousActivity == activity {
-                        return
-                    }
+                for await activity in activities {
+                    guard !Task.isCancelled else { return }
+                    guard let mediaSession,
+                          activity == (mediaSession.activity, mediaSession.canSeek),
+                          previousActivity != activity else { continue }
 
                     previousActivity = activity
+                    self?.playbackActivityDidChange(canSeek: activity.1)
+                }
+            }
+            .store(in: &sessionObservations)
+        }
 
-                    if !activity.1 {
-                        cancelScrub()
-                    }
+        private func playbackItemDidChange() {
+            if let selectedSupplementID {
+                if supplements.contains(where: { $0.id == selectedSupplementID }) {
+                    transition(to: presentation)
+                } else {
+                    self.selectedSupplementID = nil
+                }
+            }
 
-                    refreshAutoDismiss()
-                },
-            ]
+            if supplements.isEmpty {
+                containerView?.cancelSupplementPan()
+            }
 
-            observations.forEach { $0.store(in: &sessionObservations) }
+            cancelScrub()
+            freezePlaybackTimeIfHidden()
+
+            if let rate = originalPlaybackRate {
+                mediaSession?.rate = rate
+                originalPlaybackRate = nil
+            }
+
+            setInteraction(.speedBoost, active: false)
+
+            #if os(iOS)
+            cancelTapGesture()
+            panHandlingAction = nil
+            #endif
+
+            fitVideo()
+        }
+
+        private func playbackRequestStatusDidChange(_ status: MediaSession.PlaybackRequestStatus) {
+            #if os(tvOS)
+            if status == .paused, presentation == .hidden {
+                showControls()
+            }
+            #endif
+
+            refreshAutoDismiss()
+        }
+
+        private func playbackActivityDidChange(canSeek: Bool) {
+            if !canSeek {
+                cancelScrub()
+            }
+
+            refreshAutoDismiss()
         }
 
         func disconnect() {
@@ -567,6 +616,7 @@ extension VideoPlayer {
             #endif
 
             mediaSession = nil
+            hiddenPlaybackSeconds = .zero
         }
 
         func fillVideo() {
@@ -642,11 +692,20 @@ extension VideoPlayer {
 
         private var canAutoDismiss: Bool {
             guard presentation != .hidden,
+                  !isTabletop,
                   !isScrubbing,
                   !isPresentingSupplement,
                   interactions.isEmpty,
                   mediaSession?.activity == nil,
                   mediaSession?.playbackRequestStatus != .paused else { return false }
+
+            #if os(iOS)
+            // With an assistive technology, the controls are dismissed by
+            // resting focus on the video, so they must not fade while being read.
+            let isAssistiveTechnologyRunning = UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning
+            guard !isAssistiveTechnologyRunning || isAccessibilityFocusOnVideo else { return false }
+
+            #endif
 
             #if os(tvOS)
             // Menus take focus out of the player, including nested system menus.
@@ -692,7 +751,9 @@ extension VideoPlayer {
             let wasPresentingSupplement = isPresentingSupplement
             let wasPresentingProgress = isPresentingProgress
             let previousSupplementID = selectedSupplementID
+
             self.presentation = presentation
+            freezePlaybackTimeIfHidden()
 
             if selectedSupplementID != guestSupplement?.id {
                 guestSupplement = nil
@@ -715,6 +776,14 @@ extension VideoPlayer {
             #endif
 
             refreshAutoDismiss()
+        }
+
+        private func freezePlaybackTimeIfHidden() {
+            guard !isPresentingProgress else {
+                return
+            }
+
+            hiddenPlaybackSeconds = mediaSession?.seconds ?? .zero
         }
     }
 }

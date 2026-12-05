@@ -6,36 +6,34 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
-import Defaults
 import SwiftUI
 
 struct LetterPickerBar: PresentationView {
 
+    private enum Row: Hashable {
+
+        case letter(ItemLetter)
+        case dot
+    }
+
     @AdaptiveLayout
     private var viewLayout
 
-    @Default(.accentColor)
-    private var accentColor
+    @AppTheme
+    private var theme
 
     @FocusState
     private var focusedLetter: ItemLetter?
 
-    @ObservedObject
-    var viewModel: FilterViewModel
-
     @State
-    private var letterSize: CGSize = .zero
+    private var activeLetter: ItemLetter?
     @State
     private var barHeight: CGFloat = 0
     @State
-    private var activeLetter: ItemLetter?
+    private var letterSize: CGSize = .zero
 
     private let letters = ItemLetter.allCases
-
-    private enum Row: Hashable {
-        case letter(ItemLetter)
-        case dot
-    }
+    let viewModel: FilterViewModel
 
     private var dimension: CGFloat {
         max(letterSize.width, letterSize.height) + 2
@@ -95,6 +93,7 @@ struct LetterPickerBar: PresentationView {
         }
     }
 
+    @ContentBuilder
     private var letterBar: some View {
         VStack(spacing: viewLayout.value(standard: 0, large: dimension * 0.1)) {
             ForEach(rows) { row in
@@ -110,7 +109,7 @@ struct LetterPickerBar: PresentationView {
 
                 case .dot:
                     Circle()
-                        .fill(accentColor.opacity(0.5))
+                        .fill(theme.accentColor.opacity(0.5))
                         .frame(width: 3, height: 3)
                         .frame(width: dimension, height: dimension)
                 }
@@ -130,6 +129,7 @@ struct LetterPickerBar: PresentationView {
         .font(viewLayout.value(standard: .footnote, large: .system(size: 22, weight: .semibold)))
     }
 
+    @ContentBuilder
     var standardView: some View {
         letterBar
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -176,6 +176,7 @@ struct LetterPickerBar: PresentationView {
             .preference(key: LetterPickerActiveLetterKey.self, value: activeLetter)
     }
 
+    @ContentBuilder
     var largeView: some View {
         letterBar
             .scrollIfLargerThanContainer()

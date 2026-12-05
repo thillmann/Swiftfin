@@ -72,7 +72,7 @@ final class PlatformSearchViewModel: ViewModel {
         super.init()
 
         searchQuery
-            .combineLatest(filterViewModel.$currentFilters)
+            .combineLatest(filterViewModel.currentFiltersPublisher)
             .debounce(for: 0.5, scheduler: RunLoop.main)
             .sink { [weak self] query, _ in
                 guard let self else { return }

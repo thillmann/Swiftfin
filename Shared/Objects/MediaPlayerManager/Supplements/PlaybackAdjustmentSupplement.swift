@@ -27,6 +27,7 @@ struct PlaybackAdjustmentSupplement {
 
 extension PlaybackAdjustmentSupplement: VideoPlayerSupplement {
 
+    @ContentBuilder
     var body: some View {
         AdjustmentView(supplement: self)
     }
@@ -44,6 +45,7 @@ extension PlaybackAdjustmentSupplement: VideoPlayerSupplement {
 
         let supplement: PlaybackAdjustmentSupplement
 
+        @ContentBuilder
         private var content: some View {
             PlaybackAdjustmentSlider(
                 value: supplement.value(mediaSession),
@@ -65,10 +67,12 @@ extension PlaybackAdjustmentSupplement: VideoPlayerSupplement {
             .padding(.bottom, viewState.supplementInsets.bottom)
         }
 
+        @ContentBuilder
         var standardView: some View {
             content
         }
 
+        @ContentBuilder
         var largeView: some View {
             content
                 .focusSection()
@@ -114,6 +118,32 @@ extension PlaybackAdjustmentSupplement {
             presets: [0.5, 0.75, 1, 1.25, 1.5, 2],
             resetValue: 1,
             formatValue: { $0.formatted(.playbackRate(precision: 2)) }
+        )
+    }
+
+    static func sleepTimer(_ sleepTimer: DeadlineTimer) -> Self {
+        let start = Date(timeIntervalSinceReferenceDate: (Date.now.timeIntervalSinceReferenceDate / 60).rounded(.up) * 60)
+
+        if sleepTimer.deadline == nil {
+            sleepTimer.start(until: start.addingTimeInterval(30 * 60))
+        }
+
+        return Self(
+            id: "PlaybackAdjustment-sleepTimer",
+            displayTitle: L10n.sleepTimer,
+            value: { _ in
+                Binding(
+                    get: { (sleepTimer.deadline?.timeIntervalSince(start) ?? 0) / 60 },
+                    set: { sleepTimer.start(until: start.addingTimeInterval($0 * 60)) }
+                )
+            },
+            range: 0 ... 1440,
+            step: 1,
+            presets: [15, 30, 60, 120, 240, 360],
+            resetValue: 1,
+            formatValue: { minutes in
+                start.addingTimeInterval(minutes * 60).formatted(date: .omitted, time: .shortened)
+            }
         )
     }
 

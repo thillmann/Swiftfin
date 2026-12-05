@@ -14,7 +14,7 @@ import Transmission
 
 struct PresentationControllerShouldDismissPreferenceKey: PreferenceKey {
 
-    static var defaultValue: Bool = true
+    static let defaultValue: Bool = true
 
     static func reduce(value: inout Bool, nextValue: () -> Bool) {
         value = nextValue()
@@ -39,14 +39,14 @@ struct NavigationInjectionView: View {
     init(
         coordinator: @autoclosure @escaping () -> NavigationCoordinator,
         usesNavigationStack: Bool = true,
-        @ViewBuilder content: @escaping () -> some View
+        @ContentBuilder content: @escaping () -> some View
     ) {
         _coordinator = StateObject(wrappedValue: coordinator())
         self.usesNavigationStack = usesNavigationStack
         self.content = AnyView(content())
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var stackContent: some View {
         if usesNavigationStack {
             NavigationStack(path: $coordinator.path) {
@@ -55,6 +55,7 @@ struct NavigationInjectionView: View {
                     .navigationDestination(for: NavigationRoute.self) { route in
                         route.destination
                             .trackingFrame(for: .layoutContainer)
+                            .removingViewContext(.isTabRoot)
                             .environment(
                                 \.router,
                                 .init(
@@ -70,6 +71,7 @@ struct NavigationInjectionView: View {
         }
     }
 
+    @ContentBuilder
     var body: some View {
         stackContent
             .environment(
@@ -87,7 +89,9 @@ struct NavigationInjectionView: View {
                 coordinator.presentedSheet = nil
             } content: { presentedRoute in
                 NavigationInjectionView(coordinator: presentedRoute.coordinator) {
-                    presentedRoute.route.destination
+                    presentedRoute.route
+                        .destination
+                        .removingViewContext(.isTabRoot)
                 }
                 .transformEnvironment(\.frameForParentView) { $0[.tabView] = nil }
                 .background(.regularMaterial)
@@ -96,7 +100,9 @@ struct NavigationInjectionView: View {
                 item: $coordinator.presentedFullScreen
             ) { presentedRoute in
                 NavigationInjectionView(coordinator: presentedRoute.coordinator) {
-                    presentedRoute.route.destination
+                    presentedRoute.route
+                        .destination
+                        .removingViewContext(.isTabRoot)
                 }
                 .transformEnvironment(\.frameForParentView) { $0[.tabView] = nil }
             }
@@ -107,7 +113,9 @@ struct NavigationInjectionView: View {
                 coordinator.presentedSheet = nil
             } content: { presentedRoute in
                 NavigationInjectionView(coordinator: presentedRoute.coordinator) {
-                    presentedRoute.route.destination
+                    presentedRoute.route
+                        .destination
+                        .removingViewContext(.isTabRoot)
                 }
                 // Sheets inherit the environment; their own `dismiss` applies here.
                 .environment(\.dismissPresentedRoute, nil)
@@ -132,12 +140,13 @@ struct NavigationInjectionView: View {
                         )
                     )
                 )
-            ) { presentedRouteBinding, _ in
-                let vc = UIPreferencesHostingController {
+            ) { presentedRouteBinding in
+                PreferencesView {
                     NavigationInjectionView(coordinator: presentedRouteBinding.wrappedValue.coordinator) {
                         presentedRouteBinding.wrappedValue
                             .route
                             .destination
+                            .removingViewContext(.isTabRoot)
                             .onPreferenceChange(PresentationControllerShouldDismissPreferenceKey.self) { newValue in
                                 isPresentationInteractive = newValue
                             }
@@ -148,10 +157,7 @@ struct NavigationInjectionView: View {
                         }
                     }
                 }
-
-                vc.view.backgroundColor = .black
-
-                return vc
+                .background(.black)
             }
         #endif
     }

@@ -7,13 +7,12 @@
 //
 
 import Combine
-import Defaults
 import SwiftUI
 
 struct ConnectToServerView: View {
 
-    @Default(.accentColor)
-    private var accentColor
+    @AppTheme
+    private var theme
 
     @FocusState
     private var isURLFocused: Bool
@@ -23,11 +22,9 @@ struct ConnectToServerView: View {
 
     @State
     private var duplicateServer: ServerState? = nil
-
     @State
     private var url: String = ""
-
-    @StateObject
+    @State
     private var viewModel = ConnectToServerViewModel()
 
     private let timer = Timer.publish(every: 12, on: .main, in: .common).autoconnect()
@@ -44,12 +41,11 @@ struct ConnectToServerView: View {
             duplicateServer = server
 
         case .error:
-            UIDevice.feedback(.error)
             isURLFocused = true
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var connectSection: some View {
         Section(L10n.connectToServer) {
             TextField(L10n.url, text: $url)
@@ -91,10 +87,10 @@ struct ConnectToServerView: View {
             #if os(iOS)
                 .listRowSeparator(.hidden)
             #endif
-                .fontWeight(.semibold)
-                .backport
-                .buttonStyle(.glassProminent.shadow(false))
-                .tint(accentColor)
+            .fontWeight(.semibold)
+            .backport
+            .buttonStyle(.glassProminent.shadow(false))
+            .tint(theme.accentColor)
             #if os(iOS)
                 .controlSize(.large)
             #endif
@@ -105,6 +101,7 @@ struct ConnectToServerView: View {
 
     // MARK: - Local Servers Section
 
+    @ContentBuilder
     private var localServersSection: some View {
         Section(L10n.localServers) {
             if viewModel.localServers.isEmpty {
@@ -123,6 +120,7 @@ struct ConnectToServerView: View {
         }
     }
 
+    @ContentBuilder
     private var contentView: some View {
         #if os(iOS)
         List {
@@ -147,6 +145,7 @@ struct ConnectToServerView: View {
 
     // MARK: - Body
 
+    @ContentBuilder
     var body: some View {
         contentView
             .navigationTitle(L10n.connect)
@@ -159,6 +158,9 @@ struct ConnectToServerView: View {
                 guard viewModel.state != .connecting else { return }
 
                 viewModel.searchForServers()
+            }
+            .onDisappear {
+                viewModel.cancel()
             }
             .onReceive(viewModel.events, perform: onEvent)
             .topBarTrailing {
@@ -173,6 +175,6 @@ struct ConnectToServerView: View {
                     router.dismiss()
                 }
             }
-            .errorMessage($viewModel.error)
+            .errorAlert(viewModel.events)
     }
 }

@@ -22,7 +22,6 @@ extension SessionInfoDto: @retroactive Comparable {
         guard nowPlayingItem != nil, let playState, let playMethod = playState.playMethod else { return nil }
 
         if let transcodingInfo {
-
             let isVideoDirect = transcodingInfo.isVideoDirect ?? false
             let isAudioOnly = transcodingInfo.videoCodec == nil
             let isAudioDirect = transcodingInfo.isAudioDirect ?? false
@@ -40,6 +39,15 @@ extension SessionInfoDto: @retroactive Comparable {
         case .directPlay, .directStream:
             return PlayMethod.directPlay.displayTitle
         }
+    }
+
+    func canControlPlayback(by user: UserDto?) -> Bool {
+        guard let user, isSupportsMediaControl == true, nowPlayingItem != nil else { return false }
+
+        return user.policy?.enableRemoteControlOfOtherUsers == true
+            || userID == nil
+            || userID == user.id
+            || additionalUsers?.contains { $0.userID == user.id } == true
     }
 
     /// Orders by:

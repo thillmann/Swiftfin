@@ -14,9 +14,10 @@ import SwiftUI
 
 struct SeriesEpisodeContentGroup: ContentGroup, Identifiable {
 
-    let id: String
     @OptionalSharedBaseItem
     var playButtonItem: BaseItemDto?
+
+    let id: String
     let viewModel: PagingLibraryViewModel<SeasonViewModelLibrary>
 
     var _shouldBeResolved: Bool {
@@ -34,15 +35,12 @@ struct SeriesEpisodeContentGroup: ContentGroup, Identifiable {
 
     func body(with viewModel: PagingLibraryViewModel<SeasonViewModelLibrary>) -> Body {
         Body(
-            viewModel: viewModel,
-            playButtonItem: playButtonItem
+            playButtonItem: playButtonItem,
+            viewModel: viewModel
         )
     }
 
     struct Body: View {
-
-        @ObservedObject
-        var viewModel: PagingLibraryViewModel<SeasonViewModelLibrary>
 
         @OptionalSharedBaseItem
         var playButtonItem: BaseItemDto?
@@ -50,10 +48,13 @@ struct SeriesEpisodeContentGroup: ContentGroup, Identifiable {
         @State
         private var selection: PagingLibraryViewModel<EpisodeLibrary>.ID?
 
+        let viewModel: PagingLibraryViewModel<SeasonViewModelLibrary>
+
         private var selectedSeasonViewModel: PagingLibraryViewModel<EpisodeLibrary>? {
             viewModel.elements.first { $0.id == selection }
         }
 
+        @ContentBuilder
         private var seasonSelectorView: some View {
             SeasonSelector(
                 selection: $selection,
@@ -64,8 +65,7 @@ struct SeriesEpisodeContentGroup: ContentGroup, Identifiable {
 
         private func preferredSeasonSelection() -> PagingLibraryViewModel<EpisodeLibrary>.ID? {
             if let playButtonSeasonID = playButtonItem?.seasonID,
-               viewModel.elements.contains(where: { $0.id == playButtonSeasonID })
-            {
+               viewModel.elements.contains(where: { $0.id == playButtonSeasonID }) {
                 return playButtonSeasonID
             }
 
@@ -84,12 +84,13 @@ struct SeriesEpisodeContentGroup: ContentGroup, Identifiable {
             selectedSeasonViewModel.refresh()
         }
 
+        @ContentBuilder
         var body: some View {
             Group {
                 if let selectedSeasonViewModel {
                     SeasonEpisodesView(
-                        seasonViewModel: selectedSeasonViewModel,
-                        playButtonItem: playButtonItem
+                        playButtonItem: playButtonItem,
+                        seasonViewModel: selectedSeasonViewModel
                     ) {
                         seasonSelectorView
                     }

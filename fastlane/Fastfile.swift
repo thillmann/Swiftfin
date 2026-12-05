@@ -12,7 +12,7 @@ class Fastfile: LaneFile {
 
     // MARK: - Version
     
-    private struct Version: CustomStringConvertible, Equatable {
+    private struct Version: CustomStringConvertible, Comparable {
 
         enum BumpType {
             case major
@@ -66,6 +66,10 @@ class Fastfile: LaneFile {
                 "\(major).\(minor).\(patch)"
             }
         }
+
+        static func < (lhs: Self, rhs: Self) -> Bool {
+            (lhs.major, lhs.minor, lhs.patch) < (rhs.major, rhs.minor, rhs.patch)
+        }
     }
     
     // MARK: - Configuration
@@ -105,7 +109,6 @@ class Fastfile: LaneFile {
         let requiredKeys = [
             "keyID",
             "issuerID",
-            "keyContents",
             "scheme",
             "codeSign64",
             "profileName64"
@@ -126,12 +129,17 @@ class Fastfile: LaneFile {
         guard
               let keyID = requiredOptions["keyID"],
               let issuerID = requiredOptions["issuerID"],
-              let keyContents = requiredOptions["keyContents"],
               let scheme = requiredOptions["scheme"],
               let codeSign64 = requiredOptions["codeSign64"],
               let profileName64 = requiredOptions["profileName64"] else {
             fail("internal validation error")
         }
+
+        guard let keyContents = ProcessInfo.processInfo.environment["FL_KEY_CONTENTS"]?.trimOption() else {
+            fail("missing or empty environment variable: FL_KEY_CONTENTS")
+        }
+
+        let normalizedKeyContents = keyContents.components(separatedBy: .whitespacesAndNewlines).joined()
 
         let sdk = sdk(forScheme: scheme)
         let appPlatform = appPlatform(forSDK: sdk)
@@ -151,7 +159,7 @@ class Fastfile: LaneFile {
         appStoreConnectApiKey(
             keyId: keyID,
             issuerId: .userDefined(issuerID),
-            keyContent: .userDefined(keyContents),
+            keyContent: .userDefined(normalizedKeyContents),
             isKeyContentBase64: true,
             duration: 1200,
             inHouse: false
@@ -172,7 +180,7 @@ class Fastfile: LaneFile {
                 fail("invalid provided version '\(providedVersion)'")
             }
             
-            resolvedVersion = providedVersion
+            resolvedVersion = version.description
             
             incrementVersionNumber(
                 versionNumber: .userDefined(version.description),
@@ -205,7 +213,8 @@ class Fastfile: LaneFile {
                 fail("invalid version '\(testFlightVersion)'")
             }
             
-            if let liveVersion, Version(string: liveVersion) == version {
+            if let liveVersion = liveVersion.flatMap(Version.init(string:)), liveVersion >= version {
+                version = liveVersion
                 version.bump(.minor)
             }
             
@@ -227,11 +236,16 @@ class Fastfile: LaneFile {
                 xcodeproj: .userDefined(xcodeProject)
             )
         } else {
-            let testFlightBuild: Int = laneContextValue(for: "LATEST_TESTFLIGHT_BUILD_NUMBER") ?? 0
-            resolvedBuild = "\(testFlightBuild)"
+            let testFlightBuild = latestTestflightBuildNumber(
+                appIdentifier: bundleIdentifier,
+                version: .userDefined(resolvedVersion),
+                platform: appPlatform,
+                initialBuildNumber: 0
+            )
+            resolvedBuild = "\(testFlightBuild + 1)"
 
             incrementBuildNumber(
-                buildNumber: .userDefined("\(testFlightBuild + 1)"),
+                buildNumber: .userDefined(resolvedBuild),
                 xcodeproj: .userDefined(xcodeProject)
             )
         }
@@ -246,6 +260,7 @@ class Fastfile: LaneFile {
             skipArchive: .userDefined(false),
             sdk: .userDefined(sdk),
             xcargs: .userDefined("-skipMacroValidation"),
+            buildTimingSummary: true,
             skipProfileDetection: false,
             clonedSourcePackagesPath: .userDefined(sourcePackagesPath),
             disablePackageAutomaticUpdates: true
@@ -261,6 +276,11 @@ class Fastfile: LaneFile {
         let ipa = "\(outputDirectory)/\(sanitizedName(for: scheme)).ipa"
         guard FileManager.default.fileExists(atPath: ipa) else {
             fail("couldn't find ipa file")
+        }
+
+        if options["skipUpload"]?.trimOption()?.lowercased() == "true" {
+            puts(message: "Built \(scheme) \(resolvedVersion) (\(resolvedBuild)). Skipping TestFlight upload.")
+            return
         }
         
         puts(message: "Uploading \(scheme) \(resolvedVersion) (\(resolvedBuild))")
@@ -296,6 +316,7 @@ class Fastfile: LaneFile {
             archivePath: .userDefined("fastlane/build/\(sanitizedName(for: scheme)).xcarchive"),
             sdk: .userDefined(sdk(forScheme: scheme)),
             xcargs: .userDefined("-skipMacroValidation"),
+            buildTimingSummary: true,
             skipProfileDetection: true,
             clonedSourcePackagesPath: .userDefined(sourcePackagesPath),
             disablePackageAutomaticUpdates: true

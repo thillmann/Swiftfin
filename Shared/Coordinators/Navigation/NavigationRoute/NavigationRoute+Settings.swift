@@ -208,6 +208,12 @@ extension NavigationRoute {
         }
     }
 
+    static var savedFilters: NavigationRoute {
+        NavigationRoute(id: "savedFilters") {
+            SavedFiltersView()
+        }
+    }
+
     static var posterSettings: NavigationRoute {
         NavigationRoute(
             id: "posterSettings"
@@ -242,9 +248,8 @@ extension NavigationRoute {
         NavigationRoute(
             id: "localUserSecurity"
         ) {
-            WithLocalUserAuthentication {
-                LocalUserSecurityView()
-            }
+            LocalUserSecurityView()
+                .modifier(LocalUserAuthenticationModifier())
         }
     }
 
@@ -259,6 +264,14 @@ extension NavigationRoute {
             id: "log"
         ) {
             ConsoleView()
+        }
+    }
+
+    static var mediaSegmentSettings: NavigationRoute {
+        NavigationRoute(
+            id: "mediaSegmentSettings"
+        ) {
+            MediaSegmentSettingsView()
         }
     }
 

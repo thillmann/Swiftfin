@@ -33,6 +33,7 @@ extension SeriesEpisodeContentGroup {
             }
         }
 
+        @ContentBuilder
         var body: some View {
             EpisodeCardLayout(
                 header: episode.displayTitle,
@@ -80,6 +81,7 @@ extension SeriesEpisodeContentGroup {
         let systemImage: String?
         let action: () -> Void
 
+        @ContentBuilder
         var body: some View {
             EpisodeCardLayout(
                 header: title,
@@ -149,7 +151,7 @@ extension SeriesEpisodeContentGroup {
             artworkAction: @escaping () -> Void,
             contentAction: @escaping () -> Void,
             contextMenuItem: BaseItemDto? = nil,
-            @ViewBuilder artwork: () -> Artwork
+            @ContentBuilder artwork: () -> Artwork
         ) {
             self.header = header
             self.subHeader = subHeader
@@ -160,6 +162,7 @@ extension SeriesEpisodeContentGroup {
             self.artwork = artwork()
         }
 
+        @ContentBuilder
         private func contextMenuPreview(for item: BaseItemDto) -> some View {
             VStack(alignment: .leading) {
                 PosterImage(
@@ -182,7 +185,7 @@ extension SeriesEpisodeContentGroup {
             .glassEffect(in: .rect(cornerRadius: 10))
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var artworkButton: some View {
             let button = Button(action: artworkAction) {
                 if let contextMenuItem {
@@ -211,6 +214,7 @@ extension SeriesEpisodeContentGroup {
             }
         }
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading) {
                 artworkButton
@@ -253,6 +257,7 @@ extension SeriesEpisodeContentGroup {
         let subHeader: String
         let content: String
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(subHeader)
@@ -282,6 +287,7 @@ extension SeriesEpisodeContentGroup {
 
         private let cornerRadius: CGFloat = 20
 
+        @ContentBuilder
         func makeBody(configuration: Configuration) -> some View {
             configuration.label
                 .padding(28)
@@ -291,14 +297,14 @@ extension SeriesEpisodeContentGroup {
                     alignment: .topLeading
                 )
                 .frame(minHeight: 200)
-                .backport
-                .glassEffect(
-                    showsMaterial ? .regular : .identity,
-                    in: .rect(
+                .background {
+                    RoundedRectangle(
                         cornerRadius: cornerRadius,
                         style: .continuous
                     )
-                )
+                    .fill(.regularMaterial)
+                    .opacity(showsMaterial ? 1 : 0)
+                }
                 .scaleEffect(isFocused ? 1.05 : 1)
                 .scaleEffect(configuration.isPressed ? 0.97 : 1)
                 .brightness(isFocused ? 0.04 : 0)

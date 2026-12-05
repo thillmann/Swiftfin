@@ -28,7 +28,7 @@ struct TabItem: Displayable, Identifiable, Hashable {
         title: String,
         systemImage: String,
         labelStyle: some LabelStyle = .titleAndIcon,
-        @ViewBuilder content: () -> some View
+        @ContentBuilder content: () -> some View
     ) {
         self.content = AnyView(content())
         self.id = id

@@ -19,10 +19,12 @@ struct ContentGroupVStack: View {
         viewLayout.value(standard: 20, large: 60)
     }
 
+    @ContentBuilder
     private func makeGroupBody(_ group: some ContentGroup) -> some View {
         group.body(with: group.viewModel)
     }
 
+    @ContentBuilder
     var body: some View {
         VStack(alignment: .leading, spacing: spacing) {
             ForEach(groups, id: \.id) { group in

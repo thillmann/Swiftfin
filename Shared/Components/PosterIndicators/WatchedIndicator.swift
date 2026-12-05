@@ -11,8 +11,12 @@ import SwiftUI
 
 struct WatchedIndicator: View {
 
-    @Default(.accentColor)
-    private var accentColor
+    @AppTheme
+    private var theme
+
+    private var accentColor: Color {
+        theme.accentColor
+    }
 
     let size: CGFloat
 

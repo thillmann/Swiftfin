@@ -11,7 +11,6 @@ import AVKit
 import Combine
 import Foundation
 @preconcurrency import JellyfinAPI
-import Observation
 import SwiftUI
 
 @MainActor
@@ -360,23 +359,6 @@ extension AVMediaPlayer {
 
             .store(in: &playbackObservations)
 
-        NotificationCenter.default
-            .publisher(for: AVPlayerItem.newAccessLogEntryNotification, object: playerItem)
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                MainActor.assumeIsolated {
-                    guard let self, self.isCurrent(playerItem, generation: generation),
-                          let event = playerItem.accessLog()?.events.last, event.numberOfDroppedVideoFrames >= 0
-                    else { return }
-
-                    if self.videoState.droppedFrames != event.numberOfDroppedVideoFrames {
-                        self.videoState.droppedFrames = event.numberOfDroppedVideoFrames
-                    }
-                }
-            }
-
-            .store(in: &playbackObservations)
-
         playerItem.publisher(for: \.status, options: [.initial, .new])
             .sink { [weak self] _ in
                 Task { @MainActor [weak self] in
@@ -475,8 +457,7 @@ extension AVMediaPlayer {
         from streams: [MediaStream]
     ) -> AVMediaSelectionOption? {
         if streams.count == group.options.count,
-           let position = streams.firstIndex(where: { $0.index == index })
-        {
+           let position = streams.firstIndex(where: { $0.index == index }) {
             return group.options[position]
         }
 
@@ -616,6 +597,7 @@ extension AVMediaPlayer: AVPictureInPictureControllerDelegate {
 
 extension AVMediaPlayer: VideoMediaPlayer {
 
+    @ContentBuilder
     func videoPlayerBody(layout: VideoPlayer.VideoLayout) -> some View {
         AVVideoPlayerView(player: self, layout: layout)
     }

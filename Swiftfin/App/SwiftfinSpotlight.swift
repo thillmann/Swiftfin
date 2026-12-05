@@ -9,21 +9,20 @@
 import CoreSpotlight
 import Foundation
 
-struct SwiftfinSpotlight {
-    private let mainIndex = CSSearchableIndex(name: "SwiftfinAppIndex")
+enum SwiftfinSpotlight {
 
-    func addSwiftfinToSpotlight() {
-        Task.detached {
-            let attributeSet = CSSearchableItemAttributeSet(contentType: UTType.application)
-            attributeSet.title = L10n.jellyfin
+    @concurrent
+    static func addSwiftfinToSpotlight() async {
+        let attributeSet = CSSearchableItemAttributeSet(contentType: UTType.application)
+        attributeSet.title = L10n.jellyfin
 
-            let searchableItem = CSSearchableItem(
-                uniqueIdentifier: "org.jellyfin.swiftfin",
-                domainIdentifier: nil,
-                attributeSet: attributeSet
-            )
+        let searchableItem = CSSearchableItem(
+            uniqueIdentifier: "org.jellyfin.swiftfin",
+            domainIdentifier: nil,
+            attributeSet: attributeSet
+        )
 
-            try? await mainIndex.indexSearchableItems([searchableItem])
-        }
+        let mainIndex = CSSearchableIndex(name: "SwiftfinAppIndex")
+        try? await mainIndex.indexSearchableItems([searchableItem])
     }
 }

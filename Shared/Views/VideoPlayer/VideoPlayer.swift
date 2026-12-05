@@ -12,6 +12,9 @@ import SwiftUI
 
 struct VideoPlayer: View {
 
+    @Injected(\.mediaPlayerManager)
+    private var mediaPlayerManager
+
     @Router
     private var router
 
@@ -38,6 +41,7 @@ struct VideoPlayer: View {
     #endif
 
     #if os(iOS)
+    @ContentBuilder
     private var remotePlaybackBody: some View {
         VStack(spacing: 16) {
             Image(systemName: "tv")
@@ -58,6 +62,7 @@ struct VideoPlayer: View {
     }
     #endif
 
+    @ContentBuilder
     var body: some View {
         Container(
             viewState: viewState,
@@ -65,7 +70,10 @@ struct VideoPlayer: View {
             videoSize: { (mediaSession.player as? any VideoMediaPlayer)?.videoState.videoSize ?? .zero }
         ) { videoLayout in
             if let player = mediaSession.player as? any VideoMediaPlayer {
-                return player.videoPlayerBody(layout: videoLayout).eraseToAnyView()
+                return player.videoPlayerBody(layout: videoLayout)
+                    .eraseToAnyView()
+                    .accessibilityHidden(true)
+                    .eraseToAnyView()
             }
 
             #if os(iOS)
@@ -98,6 +106,20 @@ struct VideoPlayer: View {
             guard let message else { return }
 
             viewState.toastProxy.present(message, systemName: "exclamationmark.triangle")
+        }
+        .onReceive(mediaSession.playbackItem?.didSkipMediaSegment ?? .init()) { type in
+            viewState.toastProxy.present(L10n.skippedSegment(type.displayTitle), systemName: "forward.end.fill")
+        }
+        .onChange(of: mediaPlayerManager.sleepTimer.deadline) { oldDeadline, newDeadline in
+            guard Defaults[.VideoPlayer.sleepTimerAction] == .pause && newDeadline == nil,
+                  let oldDeadline,
+                  oldDeadline <= .now
+            else { return }
+
+            viewState.toastProxy.present(
+                L10n.sleepTimer,
+                systemName: VideoPlayerActionButton.sleepTimer.secondarySystemImage
+            )
         }
         .preference(
             key: PresentationControllerShouldDismissPreferenceKey.self,

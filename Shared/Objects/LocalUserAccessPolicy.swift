@@ -44,9 +44,10 @@ enum LocalUserAccessPolicy: String, CaseIterable, Codable, Displayable {
     }
 }
 
-protocol EvaluatedLocalUserAccessPolicy {}
+protocol EvaluatedLocalUserAccessPolicy: Sendable {}
 
 struct PinEvaluatedUserAccessPolicy: EvaluatedLocalUserAccessPolicy {
+
     let pin: String
     let pinHint: String?
 }

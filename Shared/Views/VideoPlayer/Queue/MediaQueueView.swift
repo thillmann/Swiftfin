@@ -152,6 +152,7 @@ struct MediaQueueView: @MainActor VideoPlayerSupplement {
         proxy.scrollTo(currentEntryID, anchor: .leading)
     }
 
+    @ContentBuilder
     var body: some View {
         switch queue.state {
         case .content:

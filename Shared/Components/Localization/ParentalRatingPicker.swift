@@ -11,7 +11,7 @@ import SwiftUI
 
 struct ParentalRatingPicker: View {
 
-    @StateObject
+    @State
     private var viewModel: PagingLibraryViewModel<ParentalRatingLibrary>
 
     private let selection: Binding<String?>
@@ -20,13 +20,14 @@ struct ParentalRatingPicker: View {
     init(_ title: String, name: Binding<String?>) {
         self.selection = name
         self.title = title
-        self._viewModel = .init(wrappedValue: .init(library: .init()))
+        self._viewModel = .init(initialValue: .init(library: .init()))
     }
 
     private var currentParentalRating: ParentalRating? {
         viewModel.elements.first(property: \.name, equalTo: selection.wrappedValue)
     }
 
+    @ContentBuilder
     private var picker: some View {
         Picker(
             title,
@@ -38,6 +39,7 @@ struct ParentalRatingPicker: View {
         )
     }
 
+    @ContentBuilder
     var body: some View {
         Group {
             #if os(tvOS)

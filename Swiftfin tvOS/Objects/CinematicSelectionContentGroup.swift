@@ -6,7 +6,6 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
-import Combine
 import JellyfinAPI
 import SwiftUI
 
@@ -29,6 +28,7 @@ struct CinematicSelectionContentGroup: ContentGroup {
         )
     }
 
+    @ContentBuilder
     func body(with viewModel: CinematicSelectionContentGroupViewModel) -> some View {
         SelectionView(viewModel: viewModel)
     }
@@ -38,11 +38,10 @@ struct CinematicSelectionContentGroup: ContentGroup {
         @Environment(\.frameForParentView)
         private var frameForParentView
 
-        @ObservedObject
-        var viewModel: CinematicSelectionContentGroupViewModel
-
         @Router
         private var router
+
+        let viewModel: CinematicSelectionContentGroupViewModel
 
         private var parentFrame: CGRect {
             frameForParentView[.scrollView, default: .zero].frame
@@ -54,23 +53,18 @@ struct CinematicSelectionContentGroup: ContentGroup {
                     .logo,
                     itemID: item.parentLogoItemID,
                     tag: item.parentLogoImageTag,
-                    environment: ImageSourceOptions(
-                        maxWidth: CinematicSelectionLayout.logoMaxWidth,
-                        maxHeight: CinematicSelectionLayout.logoMaxHeight
-                    )
+                    environment: ImageSourceOptions(maxHeight: CinematicSelectionLayout.logoMaxHeight)
                 )
             } else {
                 item.imageSource(
                     .logo,
                     itemID: item.id,
-                    environment: ImageSourceOptions(
-                        maxWidth: CinematicSelectionLayout.logoMaxWidth,
-                        maxHeight: CinematicSelectionLayout.logoMaxHeight
-                    )
+                    environment: ImageSourceOptions(maxHeight: CinematicSelectionLayout.logoMaxHeight)
                 )
             }
         }
 
+        @ContentBuilder
         var body: some View {
             let items = viewModel.hasResumeItems ? viewModel.resumeViewModel.elements.elements : viewModel.recentlyAddedViewModel.elements
                 .elements
@@ -81,18 +75,25 @@ struct CinematicSelectionContentGroup: ContentGroup {
                 router.route(to: .item(item: item.snapshot))
             } topContent: { item in
                 ImageView(itemSelectorImageSource(for: item.snapshot))
+                    .image { image in
+                        image
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(height: CinematicSelectionLayout.logoMaxHeight)
+                    }
                     .placeholder { _ in
                         EmptyView()
                     }
                     .failure {
                         Text(item.displayTitle)
+                            .fixedSize(horizontal: false, vertical: true)
                             .font(.largeTitle)
                             .fontWeight(.semibold)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                            .foregroundStyle(.primary)
                     }
-                    .edgePadding(.leading)
-                    .aspectRatio(contentMode: .fit)
-                    .frame(height: CinematicSelectionLayout.logoMaxHeight, alignment: .bottomLeading)
-                    .frame(maxWidth: CinematicSelectionLayout.logoMaxWidth)
+                    .edgePadding(.horizontal)
             }
             .preference(
                 key: ContentGroupCustomizationKey.self,
@@ -111,14 +112,16 @@ struct CinematicRecentlyAddedContentGroup: ContentGroup {
         viewModel.hasResumeItems && viewModel.recentlyAddedViewModel.elements.isNotEmpty
     }
 
+    @ContentBuilder
     func body(with viewModel: CinematicSelectionContentGroupViewModel) -> some View {
         PosterHStackLibrarySection(
-            viewModel: viewModel.recentlyAddedViewModel,
-            group: viewModel.recentlyAddedGroup
+            group: viewModel.recentlyAddedGroup,
+            viewModel: viewModel.recentlyAddedViewModel
         )
     }
 }
 
+@Observable
 final class CinematicSelectionContentGroupViewModel: ViewModel, WithRefresh {
 
     struct Background: WithRefresh {
@@ -139,21 +142,20 @@ final class CinematicSelectionContentGroupViewModel: ViewModel, WithRefresh {
     let recentlyAddedGroup: PosterGroup<RecentlyAddedLibrary>
     let resumeViewModel: PagingLibraryViewModel<ResumeItemsLibrary>
 
-    var recentlyAddedViewModel: PagingLibraryViewModel<RecentlyAddedLibrary> {
-        recentlyAddedGroup.viewModel
+    var background: Background {
+        Background(viewModel: self)
     }
 
-    var background: Background {
-        get { Background(viewModel: self) }
-        set {}
+    var hasContent: Bool {
+        hasResumeItems || recentlyAddedViewModel.elements.isNotEmpty
     }
 
     var hasResumeItems: Bool {
         resumeViewModel.elements.isNotEmpty
     }
 
-    var hasContent: Bool {
-        hasResumeItems || recentlyAddedViewModel.elements.isNotEmpty
+    var recentlyAddedViewModel: PagingLibraryViewModel<RecentlyAddedLibrary> {
+        recentlyAddedGroup.viewModel
     }
 
     init(
@@ -164,13 +166,6 @@ final class CinematicSelectionContentGroupViewModel: ViewModel, WithRefresh {
         self.recentlyAddedGroup = PosterGroup(library: recentlyAddedLibrary)
 
         super.init()
-
-        resumeViewModel.objectWillChange
-            .merge(with: recentlyAddedViewModel.objectWillChange)
-            .sink { [weak self] _ in
-                self?.objectWillChange.send()
-            }
-            .store(in: &cancellables)
     }
 
     func refresh() {
@@ -190,5 +185,4 @@ final class CinematicSelectionContentGroupViewModel: ViewModel, WithRefresh {
 private enum CinematicSelectionLayout {
 
     static let logoMaxHeight: CGFloat = 100
-    static let logoMaxWidth: CGFloat = 450
 }

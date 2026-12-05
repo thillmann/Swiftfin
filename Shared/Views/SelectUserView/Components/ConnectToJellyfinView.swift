@@ -6,7 +6,6 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
-import Defaults
 import SwiftUI
 
 extension SelectUserView {
@@ -16,12 +15,13 @@ extension SelectUserView {
         @AdaptiveLayout
         private var viewLayout
 
-        @Default(.accentColor)
-        private var accentColor
+        @AppTheme
+        private var theme
 
         @Router
         private var router
 
+        @ContentBuilder
         var body: some View {
             #if os(iOS)
             ScrollView {
@@ -37,6 +37,7 @@ extension SelectUserView {
             #endif
         }
 
+        @ContentBuilder
         private var content: some View {
             VStack {
                 Text(L10n.connectToJellyfinServerStart)
@@ -54,7 +55,7 @@ extension SelectUserView {
                 .fontWeight(.semibold)
                 .backport
                 .buttonStyle(.glassProminent.shadow(false))
-                .tint(accentColor)
+                .tint(theme.accentColor)
                 #if os(iOS)
                     .controlSize(.large)
                     .frame(minHeight: viewLayout.controlHeight)

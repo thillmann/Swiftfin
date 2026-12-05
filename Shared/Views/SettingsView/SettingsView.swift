@@ -15,15 +15,18 @@ import SwiftUI
 struct SettingsView: View {
 
     #if os(iOS)
-    @Default(.userAppearance)
-    private var appearance
+    @Default
+    private var appearance: AppAppearance
     #endif
 
     @Default(.VideoPlayer.mediaPlayerType)
     private var videoPlayerType
 
-    @Default(.userAccentColor)
-    private var accentColor
+    @Default
+    private var accentColor: Color
+
+    @AppTheme
+    private var theme
 
     @InjectedObject(\.userSessionManager)
     private var userSessionManager: UserSessionManager
@@ -39,8 +42,17 @@ struct SettingsView: View {
     @Router
     private var router
 
+    init() {
+        let userID = Container.shared.userSessionManager().currentSession?.user.id ?? "default"
+        #if os(iOS)
+        _appearance = Default(.userAppearance(userID: userID))
+        #endif
+        _accentColor = Default(.userAccentColor(userID: userID))
+    }
+
     // MARK: - Body
 
+    @ContentBuilder
     var body: some View {
         Form(image: .jellyfinBlobBlue) {
             serverSection
@@ -61,12 +73,12 @@ struct SettingsView: View {
 
     // MARK: - Server Section
 
-    @ViewBuilder
+    @ContentBuilder
     private var serverSection: some View {
         if let userSession = userSessionManager.currentSession {
             Section {
-                UserProfileRow(user: userSession.user.data) {
-                    router.route(to: .localUserSettings(user: userSession.user.data))
+                UserProfileRow(user: userSession.userData) {
+                    router.route(to: .localUserSettings(user: userSession.userData))
                 }
 
                 ChevronButton(
@@ -86,7 +98,7 @@ struct SettingsView: View {
                 }
 
                 #if os(iOS)
-                if userSession.user.data.policy?.isAdministrator == true {
+                if userSession.userData.policy?.isAdministrator == true {
                     ChevronButton(L10n.dashboard) {
                         router.route(to: .adminDashboard)
                     }
@@ -116,10 +128,10 @@ struct SettingsView: View {
             #if os(iOS)
                 .listRowSeparator(.hidden)
             #endif
-                .fontWeight(.semibold)
-                .backport
-                .buttonStyle(.glassProminent.shadow(false))
-                .tint(accentColor)
+            .fontWeight(.semibold)
+            .backport
+            .buttonStyle(.glassProminent.shadow(false))
+            .tint(theme.accentColor)
             #if os(iOS)
                 .controlSize(.large)
             #endif
@@ -197,6 +209,7 @@ struct SettingsView: View {
 
     // MARK: - Customization Section
 
+    @ContentBuilder
     private var customizeSection: some View {
         Section {
             #if os(iOS)
@@ -217,9 +230,9 @@ struct SettingsView: View {
 
     // MARK: - Diagnostics Section
 
+    @ContentBuilder
     private var diagnosticsSection: some View {
         Section {
-
             if ExperimentalSettingsView.isEnabled {
                 ChevronButton(L10n.experimental) {
                     router.route(to: .experimentalSettings)

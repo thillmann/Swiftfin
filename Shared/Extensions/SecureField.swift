@@ -8,7 +8,8 @@
 
 import SwiftUI
 
-@ViewBuilder
+@ContentBuilder
+@MainActor
 func SecureField(
     _ title: String,
     text: Binding<String>,
@@ -44,6 +45,7 @@ func SecureField(
 extension SecureField {
 
     enum MaskToggleBehavior {
+
         case disabled
         case enabled
     }

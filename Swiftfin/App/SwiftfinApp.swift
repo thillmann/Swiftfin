@@ -23,28 +23,21 @@ struct SwiftfinApp: App {
         // Sometimes the tab bar won't appear properly on push, always have material background.
         UITabBar.appearance().scrollEdgeAppearance = UITabBarAppearance(idiom: .unspecified)
 
-        SwiftfinSpotlight().addSwiftfinToSpotlight()
+        Task {
+            await SwiftfinSpotlight.addSwiftfinToSpotlight()
+        }
     }
 
     var body: some Scene {
         WindowGroup {
-            OverlayToastView {
-                PreferencesView {
-                    WithLocalUserAuthentication {
-                        RootView()
-                            .supportedOrientations(UIDevice.isPhone ? .portrait : .all)
-                    }
-                }
-                .ignoresSafeArea(.container)
-            }
-            .trackingFrame(for: .layoutContainer)
+            RootView()
         }
     }
 }
 
 extension UINavigationController {
 
-    // Remove back button text
+    /// Remove back button text
     override open func viewWillLayoutSubviews() {
         navigationBar.topItem?.backButtonDisplayMode = .minimal
     }

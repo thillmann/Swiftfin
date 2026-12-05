@@ -26,21 +26,20 @@ struct SearchView: View {
     #endif
 
     @State
-    private var searchQuery = ""
+    private var viewModel = SearchViewModel()
 
     @StateObject
     private var focusCoordinator: FocusCoordinator = .init()
-    @StateObject
-    private var viewModel = SearchViewModel()
 
     @TabItemSelected
     private var tabItemSelected
 
+    @ContentBuilder
     private var suggestionsView: some View {
         VStack(spacing: 20) {
             ForEach(viewModel.suggestions) { item in
                 Button(item.displayTitle) {
-                    searchQuery = item.displayTitle
+                    viewModel.query = item.displayTitle
                 }
                 #if os(tvOS)
                 .buttonStyle(.plain)
@@ -51,49 +50,43 @@ struct SearchView: View {
         .multilineTextAlignment(.center)
     }
 
-    var body: some View {
+    @ContentBuilder
+    private var contentView: some View {
         ScrollView {
             VStack(spacing: 0) {
                 #if os(tvOS)
                 if enabledDrawerFilters.isNotEmpty {
+                    let availableTypes = viewModel.filterViewModel.availableFilterTypes(from: enabledDrawerFilters)
+
                     ScrollView(.horizontal) {
                         HStack(spacing: 20) {
-                            FilterTrack(viewModel: viewModel.filterViewModel, types: enabledDrawerFilters, focus: $focusedFilter)
+                            FilterTrack(focus: $focusedFilter, types: availableTypes, viewModel: viewModel.filterViewModel)
                         }
                     }
                     .scrollClipDisabled()
                     .scrollIndicators(.hidden)
-                    .frame(height: 64)
+                    .frame(height: FilterTrack.metrics(for: viewLayout).minimumHeight)
                     .coordinatedFocusScope(
                         $focusedFilter,
-                        values: enabledDrawerFilters.map(FilterTrack.FocusTarget.filter) +
-                            (viewModel.filterViewModel.hasActiveFilters ? [.reset] : [])
+                        values: availableTypes.map(FilterTrack.FocusTarget.filter)
+                            .appending(.options, if: viewModel.filterViewModel.hasFilterOptions)
                     )
                     .edgePadding(.horizontal)
                     .padding(.vertical, viewLayout.itemSpacing)
                 }
                 #endif
 
-                ZStack {
-                    switch viewModel.state {
-                    case .error:
-                        viewModel.error.map(ErrorView.init)
-
-                    case .initial:
-                        if viewModel.canSearch {
-                            if viewModel.isEmpty {
-                                Text(L10n.noResults)
-                            } else {
-                                ContentGroupVStack(
-                                    groups: viewModel.itemContentGroupViewModel.groups
-                                )
-                            }
+                Group {
+                    if viewModel.canSearch {
+                        if viewModel.isEmpty {
+                            Text(L10n.noResults)
                         } else {
-                            suggestionsView
+                            ContentGroupVStack(
+                                groups: viewModel.itemContentGroupViewModel.groups
+                            )
                         }
-
-                    case .searching:
-                        ProgressView()
+                    } else {
+                        suggestionsView
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -101,13 +94,29 @@ struct SearchView: View {
             }
         }
         .ignoresSafeArea(edges: viewLayout.scrollContentEdges(extendsTop: false))
-        .defaultScrollAnchor(viewModel.canSearch ? .top : .center, for: .alignment)
+        .defaultScrollAnchor(viewLayout.isLarge || viewModel.canSearch ? .top : .center, for: .alignment)
         .scrollIndicators(.hidden)
+    }
+
+    @ContentBuilder
+    var body: some View {
+        ZStack {
+            switch viewModel.state {
+            case .error:
+                viewModel.error.map(ErrorView.init)
+
+            case .initial:
+                contentView
+
+            case .searching:
+                ProgressView()
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .animation(.linear(duration: 0.2), value: viewModel.state)
         .ignoresSafeArea(.keyboard)
         .navigationTitle(L10n.search)
         .toolbarTitleDisplayMode(.inline)
-        .searchFocused($isSearchFocused)
         .onReceive(tabItemSelected) { event in
             if event.isRepeat, event.isRoot {
                 isSearchFocused = true
@@ -116,19 +125,14 @@ struct SearchView: View {
         .onFirstAppear {
             viewModel.getSuggestions()
         }
-        .onChange(of: searchQuery) {
-            viewModel.search(query: searchQuery)
-        }
         .searchable(
-            text: $searchQuery,
+            text: $viewModel.query,
             prompt: L10n.search
         )
+        .searchFocused($isSearchFocused)
         .environmentObject(focusCoordinator)
         #if os(tvOS)
-            .modifier(SearchSafeAreaModifier())
-            .onReceive(viewModel.filterViewModel.$currentFilters) { filters in
-                searchQuery = filters.query ?? ""
-            }
+        .modifier(SearchSafeAreaModifier())
         #endif
         #if os(iOS)
         .navigationBarFilterDrawer(

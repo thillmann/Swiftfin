@@ -37,18 +37,22 @@ struct PagingLibraryView<Library: PagingLibrary>: View where Library.Element: Li
     @Router
     private var router
 
+    @State
+    private var gridProxy = CollectionVGridProxy()
+    @State
+    private var viewModel: PagingLibraryViewModel<Library>
+
     @StateObject
     private var focusCoordinator = FocusCoordinator(waitingFor: Focus.firstElement.rawValue)
-    @StateObject
-    private var gridProxy = CollectionVGridProxy()
-    @StateObject
-    private var viewModel: PagingLibraryViewModel<Library>
 
     @StoredValue
     private var parentLibraryStyle: LibraryStyle
 
     @TabItemSelected
     private var tabItemSelected
+
+    @ViewContextContains(.isTabRoot)
+    private var isTabRoot
 
     private let displayTitle: String?
 
@@ -80,15 +84,14 @@ struct PagingLibraryView<Library: PagingLibrary>: View where Library.Element: Li
     init(library: Library, displayTitle: String? = nil) {
         self.displayTitle = displayTitle
         self._parentLibraryStyle = StoredValue(.User.libraryStyle(id: library.parent.pagingLibraryID))
-        self._viewModel = StateObject(wrappedValue: PagingLibraryViewModel(library: library))
+        self._viewModel = State(initialValue: PagingLibraryViewModel(library: library))
     }
 
     private func contentInsets(for frame: GeometryProxy) -> EdgeInsets {
         #if os(tvOS)
-        // The collection disables automatic adjustment, so include both the local
-        // safe area (including filter bars) and the tab's measured top inset.
+        // When the header is hidden, the grid accounts for the top safe area.
         var insets = frame.safeAreaInsets
-        insets.top = max(insets.top, frameForParentView[.tabView]?.safeAreaInsets.top ?? 0)
+        insets.top = isTabRoot ? max(insets.top, frameForParentView[.tabView]?.safeAreaInsets.top ?? 0) : 0
         return insets + viewLayout.itemSpacing
         #else
         let horizontalSpacing = libraryStyle.displayType == .list ? 0 : viewLayout.itemSpacing
@@ -101,9 +104,9 @@ struct PagingLibraryView<Library: PagingLibrary>: View where Library.Element: Li
         #endif
     }
 
+    @ContentBuilder
     private var elementsView: some View {
         GeometryReader { geometry in
-
             CollectionVGrid(
                 uniqueElements: viewModel.displayedElements,
                 layout: Element.layout(
@@ -122,12 +125,27 @@ struct PagingLibraryView<Library: PagingLibrary>: View where Library.Element: Li
                     }
                 #endif
             }
-            .onReachedBottomEdge(offset: .offset(300)) {
-                if viewModel.isSearchActive {
-                    viewModel.getNextSearchPage()
-                } else {
-                    viewModel.getNextPage()
+            #if os(tvOS)
+            .header(isVisible: !isTabRoot) {
+                    Text(displayTitle ?? viewModel.library.parent.displayTitle)
+                        .font(.largeTitle)
+                        .fontWeight(.bold)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.leading, contentInsets(for: geometry).leading)
+                        .padding(.trailing, contentInsets(for: geometry).trailing)
+                        .padding(
+                            .top,
+                            max(geometry.safeAreaInsets.top, frameForParentView[.tabView]?.safeAreaInsets.top ?? 0) + viewLayout.itemSpacing
+                        )
+                        .accessibilityAddTraits(.isHeader)
                 }
+            #endif
+                .onReachedBottomEdge(offset: .offset(300)) {
+                    if viewModel.isSearchActive {
+                        viewModel.getNextSearchPage()
+                    } else {
+                        viewModel.getNextPage()
+                    }
             }
             .proxy(gridProxy)
             .onRefresh {
@@ -150,7 +168,7 @@ struct PagingLibraryView<Library: PagingLibrary>: View where Library.Element: Li
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var menuContent: some View {
         if isLibraryStyleSectionVisible {
             LibraryStyleSection(
@@ -171,6 +189,7 @@ struct PagingLibraryView<Library: PagingLibrary>: View where Library.Element: Li
         }
     }
 
+    @ContentBuilder
     private var libraryContent: some View {
         viewModel.library.makeLibraryBody(viewModel: viewModel) {
             ZStack {
@@ -208,6 +227,7 @@ struct PagingLibraryView<Library: PagingLibrary>: View where Library.Element: Li
         }
     }
 
+    @ContentBuilder
     var body: some View {
         Group {
             #if os(tvOS)
@@ -239,24 +259,21 @@ struct PagingLibraryView<Library: PagingLibrary>: View where Library.Element: Li
         .animation(.linear(duration: 0.2), value: viewModel.elements)
         .animation(.linear(duration: 0.2), value: viewModel.searchElements)
         .navigationTitle(displayTitle ?? viewModel.library.parent.displayTitle)
-        .errorMessage($viewModel.error)
-        #if os(iOS)
-            .toolbarTitleDisplayMode(router.isRootOfPath ? .inlineLarge : .inline)
+        .errorAlert(viewModel.events)
+        #if os(tvOS)
+        .toolbarVisibility(.hidden, for: .navigationBar)
+        #else
+        .toolbarTitleDisplayMode(router.isRootOfPath ? .inlineLarge : .inline)
         #endif
-            .onChange(of: viewModel.environment) {
-                viewModel.refreshForEnvironmentChange()
-            }
-            .onChange(of: libraryStyle) {
-                gridProxy.redraw()
-            }
-            .onReceive(viewModel.events) { event in
-                switch event {
-                case let .gotRandomItem(element):
-                    element.libraryDidSelectElement(router: router, in: namespace)
-                }
-            }
-            .onFirstAppear {
-                viewModel.refresh()
+        .onChange(of: viewModel.environment) {
+            viewModel.refreshForEnvironmentChange()
+        }
+        .onChange(of: libraryStyle) {
+            gridProxy.redraw()
+        }
+        .onReceive(viewModel.events) { event in
+            if case let .gotRandomItem(element) = event {
+                element.libraryDidSelectElement(router: router, in: namespace)
             }
         #if os(tvOS)
             .environmentObject(focusCoordinator)

@@ -108,13 +108,11 @@ struct EditServerConnectionView: View {
     }
 
     #if os(iOS)
-    @ViewBuilder
+    @ContentBuilder
     private var locationPermissionWarning: some View {
-
         if draft.interface == .wifi,
            locationPermissionStatus != .authorized,
-           AppPermission.location.privacyDescription.isNotEmpty
-        {
+           AppPermission.location.privacyDescription.isNotEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Label(
                     AppPermission.location.privacyDescription,
@@ -177,6 +175,7 @@ struct EditServerConnectionView: View {
         }
     }
 
+    @ContentBuilder
     var body: some View {
         Form(systemImage: "network") {
             Section {
@@ -185,10 +184,9 @@ struct EditServerConnectionView: View {
             } header: {
                 Text(L10n.name)
             } footer: {
-                if isNameEmpty {
-                    Label(L10n.required, systemImage: "exclamationmark.circle.fill")
-                        .labelStyle(.sectionFooterWithImage(imageStyle: .orange))
-                }
+                Label(L10n.required, systemImage: "exclamationmark.circle.fill")
+                    .labelStyle(.sectionFooterWithImage(imageStyle: .orange))
+                    .isVisible(isNameEmpty)
             }
 
             Section {
@@ -201,10 +199,9 @@ struct EditServerConnectionView: View {
             } header: {
                 Text(L10n.url)
             } footer: {
-                if isDuplicateConnection {
-                    Label(L10n.connectionAlreadyExists, systemImage: "exclamationmark.circle.fill")
-                        .labelStyle(.sectionFooterWithImage(imageStyle: .orange))
-                }
+                Label(L10n.connectionAlreadyExists, systemImage: "exclamationmark.circle.fill")
+                    .labelStyle(.sectionFooterWithImage(imageStyle: .orange))
+                    .isVisible(isDuplicateConnection)
             }
 
             #if os(iOS)
@@ -365,8 +362,7 @@ private struct ServerConnectionDraft: Equatable {
 
         if interface == .wifi,
            useWifiName,
-           normalizedSSIDs.isEmpty
-        {
+           normalizedSSIDs.isEmpty {
             throw ErrorMessage(L10n.invalidWifiName)
         }
 

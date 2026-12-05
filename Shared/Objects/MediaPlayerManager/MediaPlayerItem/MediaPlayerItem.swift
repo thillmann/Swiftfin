@@ -8,7 +8,6 @@
 
 import Combine
 import JellyfinAPI
-import Observation
 import SwiftUI
 
 @MainActor
@@ -31,8 +30,8 @@ final class MediaPlayerItem {
                 mediaPreferences = nil
                 replaySubtitles = nil
                 temporarySubtitleTracks = nil
-                segmentObservation = nil
                 segments = nil
+                playNextItem = nil
                 temporaryFiles.remove()
             } else if oldValue == nil, let previewImageProvider {
                 temporaryFiles.download(for: previewImageProvider)
@@ -45,11 +44,13 @@ final class MediaPlayerItem {
     private let runtimeTicks: Int?
 
     var configuration: MediaPlaybackConfiguration
-    private(set) var segments: MediaSegmentObserver?
+    let didSkipMediaSegment = PassthroughSubject<MediaSegmentType, Never>()
+    let overlayActions: VideoPlayerOverlayActionStore
 
     @ObservationIgnored
-    private var segmentObservation: AnyCancellable?
-
+    private var segments: MediaSegmentObserver?
+    @ObservationIgnored
+    private var playNextItem: PlayNextItemObserver?
     @ObservationIgnored
     private(set) var mediaPreferences: MediaPlayerItemPreferences?
     @ObservationIgnored
@@ -89,12 +90,15 @@ final class MediaPlayerItem {
         (mediaSession?.player as? MediaPlayerSecondarySubtitleProviding)?.setSecondarySubtitle(
             indexMap.playerIndex(for: effectiveSecondarySubtitleStreamIndex).flatMap { $0 >= 0 ? $0 : nil }
         )
+        requestSubtitlePreparation(effectiveSecondarySubtitleStreamIndex)
     }
 
     /// Secondary subtitles must play locally without changing the server's burn-in selection.
     var secondarySubtitleStreams: [MediaStream] {
         subtitleStreams.filter {
-            guard let index = $0.index, index >= 0, index != selectedSubtitleStreamIndex,
+            guard let index = $0.index,
+                  index >= 0,
+                  index != selectedSubtitleStreamIndex,
                   $0.deliveryMethod != .encode else { return false }
 
             return !isRebuildRequired(type: .subtitle, from: -1, to: index)
@@ -128,13 +132,16 @@ final class MediaPlayerItem {
         thumbnailProvider: ThumbnailProvider? = nil
     ) {
         guard let audioStreamIndex = configuration.audioStreamIndex,
-              configuration.subtitleStreamIndex != nil, configuration.secondarySubtitleStreamIndex != nil,
-              configuration.startSeconds != nil, configuration.automaticTrackDefaults != nil
+              configuration.subtitleStreamIndex != nil,
+              configuration.secondarySubtitleStreamIndex != nil,
+              configuration.startSeconds != nil,
+              configuration.automaticTrackDefaults != nil
         else { preconditionFailure("MediaPlayerItem requires a resolved playback configuration") }
 
         self.sharedItem = SharedBaseItem(wrappedValue: baseItem).entry
         self.localItem = configuration.offlineRecordID == nil ? nil : baseItem
         self.configuration = configuration
+        self.overlayActions = VideoPlayerOverlayActionStore(itemID: baseItem.id, resuming: configuration.segmentHistory)
         self.runtimeTicks = mediaSource.runTimeTicks ?? baseItem.runTimeTicks
         self.mediaSource = mediaSource
         self.playSessionID = playSessionID
@@ -163,24 +170,22 @@ final class MediaPlayerItem {
             for: isTranscoding ? .transcode : .directPlay,
             selectedAudioStreamIndex: audioStreamIndex
         )
+        self.configuration.segmentHistory = overlayActions.segmentHistory
 
         if !secondarySubtitleStreams.contains(where: { $0.index == configuration.secondarySubtitleStreamIndex }) {
             self.configuration.selectTracks(secondary: -1, preservingPreferences: true)
         }
     }
 
-    // Observer cancellation must stay on the actor that owns playback.
+    /// Observer cancellation must stay on the actor that owns playback.
     isolated deinit {}
 
     /// Begin observations after the mediaSession has completed installation.
     func activate() {
         guard let mediaSession, mediaSession.playbackItem === self else { return }
 
-        if baseItem.mediaType != .audio {
-            let segments = MediaSegmentObserver()
-            self.segments = segments
-            segmentObservation = segments.observe(mediaSession)
-        }
+        segments = MediaSegmentObserver(item: self)
+        playNextItem = PlayNextItemObserver(item: self)
 
         if baseItem.mediaType != .audio, subtitleStreams.isNotEmpty {
             replaySubtitles = MediaPlayerItemReplaySubtitles(item: self, events: mediaSession.playbackEvents)
@@ -212,9 +217,9 @@ final class MediaPlayerItem {
         let isTranscoding = mediaSource.transcodingURL != nil
 
         // Removing a burned-in subtitle needs a new stream too.
-        if type == .subtitle, isTranscoding,
-           subtitleStreams.first(property: \.index, equalTo: oldIndex)?.deliveryMethod == .encode
-        {
+        if type == .subtitle,
+           isTranscoding,
+           subtitleStreams.first(property: \.index, equalTo: oldIndex)?.deliveryMethod == .encode {
             return true
         }
 
@@ -253,7 +258,6 @@ final class MediaPlayerItem {
             }
 
             if newStream.isExternal == true {
-
                 // External subtitles can only be loaded as sidecars when the profile allows external or HLS delivery for the format.
                 return !(deviceProfile.canPlay(subtitleFormat: newStream.codec, method: .external)
                     || deviceProfile.canPlay(subtitleFormat: newStream.codec, method: .hls))
@@ -269,23 +273,47 @@ final class MediaPlayerItem {
     }
 
     func switchTrack(type: MediaStreamType, index: Int?) {
-        guard let player = mediaSession?.player as? any MediaPlayerTrackProviding else { return }
+        guard let player = mediaSession?.player as? any MediaPlayerTrackProviding else {
+            return
+        }
 
         let playerIndex = indexMap.playerIndex(for: index)
 
         switch type {
         case .audio:
-            guard let playerIndex else { return }
+            guard let playerIndex else {
+                return
+            }
 
             player.setStream(.init(index: playerIndex, type: .audio))
 
         case .subtitle:
             // Disable subtitles until the requested track is available.
             player.setStream(.init(index: playerIndex ?? -1, type: .subtitle))
+            requestSubtitlePreparation(index)
 
         default:
             return
         }
+    }
+
+    /// Makes a requested sidecar available without changing persistent or temporary choices.
+    func prepareSubtitle(at index: Int) async -> Bool {
+        guard !Task.isCancelled, mediaSession?.playbackItem === self else {
+            return false
+        }
+
+        if let playerIndex = indexMap.playerIndex(for: index), playerIndex >= 0 {
+            return true
+        }
+
+        guard let stream = subtitleStreams.first(where: { $0.index == index && $0.isSidecarSubtitle }),
+              let provider = mediaSession?.player as? MediaPlayerExternalSubtitleProviding
+        else {
+            return false
+        }
+
+        return await provider.prepareSubtitle(stream)
     }
 
     /// Replaces estimated track indexes with those reported by the player.
@@ -293,5 +321,15 @@ final class MediaPlayerItem {
         self.indexMap = indexMap
         switchTrack(type: .audio, index: selectedAudioStreamIndex)
         applySelectedSubtitleTracks()
+    }
+
+    private func requestSubtitlePreparation(_ index: Int?) {
+        guard let index, index >= 0, indexMap.playerIndex(for: index) == nil else {
+            return
+        }
+
+        Task { [weak self] in
+            _ = await self?.prepareSubtitle(at: index)
+        }
     }
 }

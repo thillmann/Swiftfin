@@ -88,7 +88,8 @@ final class PreviewImageProvider {
     func image(for seconds: Duration) async -> UIImage? {
         switch source {
         case let .chapters(chapters):
-            guard let index = chapters.chapterIndex(at: seconds) else { return nil }
+            let started = chapters.split(after: seconds, sortedBy: \.startSeconds).atOrBefore
+            guard let index = started.indices.last ?? chapters.indices.first else { return nil }
 
             return await resolveImage(index)
 
@@ -109,12 +110,17 @@ final class PreviewImageProvider {
         guard let itemID = item.id, let mediaSourceID, let resolutions = item.trickplay?[mediaSourceID] else { return nil }
 
         for info in resolutions.values.sorted(by: { ($0.width ?? 0) < ($1.width ?? 0) }) {
-            guard let width = info.width, width > 0,
-                  let height = info.height, height > 0,
-                  let columns = info.tileWidth, columns > 0,
-                  let rows = info.tileHeight, rows > 0,
+            guard let width = info.width,
+                  width > 0,
+                  let height = info.height,
+                  height > 0,
+                  let columns = info.tileWidth,
+                  columns > 0,
+                  let rows = info.tileHeight,
+                  rows > 0,
                   !columns.multipliedReportingOverflow(by: rows).overflow,
-                  let milliseconds = info.interval, milliseconds > 0
+                  let milliseconds = info.interval,
+                  milliseconds > 0
             else { continue }
 
             return Trickplay(

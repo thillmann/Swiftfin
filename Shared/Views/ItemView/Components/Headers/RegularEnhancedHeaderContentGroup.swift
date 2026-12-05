@@ -47,18 +47,17 @@ extension ItemView {
                 artworkWidth / headerAspectRatio
             }
 
-            private var overlayLayout: AnyLayout {
+            private var detailsLayout: AnyLayout {
                 if !viewLayout.isLarge, viewLayout.usesCompactDetail {
                     AnyLayout(VStackLayout(alignment: .center, spacing: 10))
                 } else {
-                    AnyLayout(HStackLayout(alignment: .bottom, spacing: viewLayout.edgePadding))
+                    AnyLayout(HStackLayout(alignment: .top, spacing: viewLayout.edgePadding))
                 }
             }
 
             private var headerImageItem: BaseItemDto {
                 if provider.item.type == .person || provider.item.type == .musicArtist,
-                   let randomItem = provider.randomBackdropItem
-                {
+                   let randomItem = provider.randomBackdropItem {
                     randomItem
                 } else {
                     provider.item
@@ -84,6 +83,7 @@ extension ItemView {
                 return layoutDirection == .leftToRight ? offset : -offset
             }
 
+            @ContentBuilder
             private var logo: some View {
                 ImageView(
                     provider.item.imageSource(
@@ -114,21 +114,33 @@ extension ItemView {
                 .accessibilityRemoveTraits(.isImage)
             }
 
-            private var overlay: some View {
-                overlayLayout {
-                    VStack(alignment: .center, spacing: viewLayout.value(standard: 5, large: 30)) {
-                        VStack(alignment: .leading) {
-                            if let parentID = provider.item.parentRootID, let parentTitle = provider.item.parentTitle {
-                                ParentButton(title: parentTitle, id: parentID)
-                            }
-
-                            logo
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-
-                        ItemView.ActionBar(provider: provider)
+            @ContentBuilder
+            private var title: some View {
+                VStack(alignment: .leading) {
+                    if let parentID = provider.item.parentRootID, let parentTitle = provider.item.parentTitle {
+                        ParentButton(title: parentTitle, id: parentID)
                     }
-                    .frame(width: viewLayout.value(standard: 300, large: 450))
+
+                    logo
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            @ContentBuilder
+            private var overlay: some View {
+                VStack(alignment: .leading, spacing: viewLayout.value(standard: 5, large: 30)) {
+                    title
+
+                    detailsRow
+                }
+                .focusSection()
+            }
+
+            @ContentBuilder
+            private var detailsRow: some View {
+                detailsLayout {
+                    ItemView.ActionBar(provider: provider)
+                        .frame(width: viewLayout.value(standard: 300, large: 450))
 
                     VStack(alignment: .leading, spacing: 10) {
                         ItemView.Description(item: provider.item)
@@ -147,7 +159,6 @@ extension ItemView {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .focusSection()
                 .if(!viewLayout.isLarge) { content in
                     content
                         .edgePadding(.bottom)
@@ -176,6 +187,7 @@ extension ItemView {
                 }
             }
 
+            @ContentBuilder
             var body: some View {
                 if viewLayout.isLarge {
                     CinematicContentGroupContainer {

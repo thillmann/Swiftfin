@@ -10,12 +10,56 @@ import FactoryKit
 import JellyfinAPI
 import SwiftUI
 
+@MainActor
 extension BaseItemDto {
 
     /// Preserve the platform item's advanced menu visibility using current permissions.
     var showEditorMenu: Bool {
         canEditMetadata || canEditSubtitles
     }
+
+    /// Indicates whether the item's metadata can be edited by the current user
+    var canEditMetadata: Bool {
+        guard let userPolicy = Container.shared.currentUserSession()?.userData.policy else { return false }
+
+        switch type {
+        case .playlist:
+            return canDelete == true
+        case .boxSet:
+            return userPolicy.enableCollectionManagement == true || userPolicy.isAdministrator == true
+        default:
+            return userPolicy.isAdministrator == true
+        }
+    }
+
+    /// Indicates whether the item's lyrics can be edited by the current user
+    var canEditLyrics: Bool {
+        guard let userPolicy = Container.shared.currentUserSession()?.userData.policy else { return false }
+
+        switch type {
+        case .audio:
+            return userPolicy.enableLyricManagement == true || userPolicy.isAdministrator == true
+        default:
+            return false
+        }
+    }
+
+    /// Indicates whether the item's subtitles can be edited by the current user
+    var canEditSubtitles: Bool {
+        guard let userPolicy = Container.shared.currentUserSession()?.userData.policy else { return false }
+
+        switch type {
+        case .episode, .movie, .musicVideo, .trailer, .video:
+            return userPolicy.enableSubtitleManagement == true || userPolicy.isAdministrator == true
+        default:
+            return false
+        }
+    }
+}
+
+// Not main-actor isolated: `DownloadManager` evaluates sources outside the main actor.
+// Reads the persisted profile, which `UserSession` keeps in sync with `userData`.
+extension BaseItemDto {
 
     /// Indicates whether the item can be downloaded by the current user
     var canBeDownloaded: Bool {
@@ -38,44 +82,6 @@ extension BaseItemDto {
         case .finiteHTTP:
             return true
         case .disc, .hls, .live, .unsupported:
-            return false
-        }
-    }
-
-    /// Indicates whether the item's metadata can be edited by the current user
-    var canEditMetadata: Bool {
-        guard let userPolicy = Container.shared.currentUserSession()?.user.data.policy else { return false }
-
-        switch type {
-        case .playlist:
-            return canDelete == true
-        case .boxSet:
-            return userPolicy.enableCollectionManagement == true || userPolicy.isAdministrator == true
-        default:
-            return userPolicy.isAdministrator == true
-        }
-    }
-
-    /// Indicates whether the item's lyrics can be edited by the current user
-    var canEditLyrics: Bool {
-        guard let userPolicy = Container.shared.currentUserSession()?.user.data.policy else { return false }
-
-        switch type {
-        case .audio:
-            return userPolicy.enableLyricManagement == true || userPolicy.isAdministrator == true
-        default:
-            return false
-        }
-    }
-
-    /// Indicates whether the item's subtitles can be edited by the current user
-    var canEditSubtitles: Bool {
-        guard let userPolicy = Container.shared.currentUserSession()?.user.data.policy else { return false }
-
-        switch type {
-        case .episode, .movie, .musicVideo, .trailer, .video:
-            return userPolicy.enableSubtitleManagement == true || userPolicy.isAdministrator == true
-        default:
             return false
         }
     }

@@ -32,13 +32,22 @@ final class NowPlayableObserver: MediaSessionObserver {
     private var itemArtwork: UIImage?
     private var artworkSources: [ImageSource]?
     private var languageOptions = NowPlayableLanguageOptions()
+    private var publishedPositionSecond: Int64?
 
     private var registeredCommands: [NowPlayableCommand] {
         [
-            .play, .pause, .stop, .togglePausePlay,
-            .skipBackward, .skipForward, .changePlaybackPosition,
-            .nextTrack, .previousTrack, .changePlaybackRate,
-            .enableLanguageOption, .disableLanguageOption,
+            .play,
+            .pause,
+            .stop,
+            .togglePausePlay,
+            .skipBackward,
+            .skipForward,
+            .changePlaybackPosition,
+            .nextTrack,
+            .previousTrack,
+            .changePlaybackRate,
+            .enableLanguageOption,
+            .disableLanguageOption,
         ]
     }
 
@@ -73,48 +82,101 @@ final class NowPlayableObserver: MediaSessionObserver {
             }
         }
 
-        let observations = [
-            ObservationToken { [weak mediaSession] in
+        playbackItemDidChange(mediaSession?.playbackItem)
+
+        Task { [weak self, weak mediaSession] in
+            let items = ObservableValues { [weak mediaSession] in
                 mediaSession?.playbackItem
-            } onChange: { [weak self] item in
+            }
+
+            for await item in items {
+                guard !Task.isCancelled else { return }
+                guard item === mediaSession?.playbackItem else { continue }
+
                 self?.playbackItemDidChange(item)
-            },
-            ObservationToken { [weak mediaSession] in
+            }
+        }
+        .store(in: &cancellables)
+
+        Task { [weak self, weak mediaSession] in
+            let metadata = ObservableValues { [weak mediaSession] in
                 mediaSession?.playbackItem?.baseItem
-            } onChange: { [weak self] _ in
+            }
+
+            for await _ in metadata {
+                guard !Task.isCancelled else { return }
+
+                self?.playbackItemDidChange(mediaSession?.playbackItem)
                 self?.metadataDidChange()
-            },
-            ObservationToken { [weak mediaSession] in
+            }
+        }
+        .store(in: &cancellables)
+
+        Task { [weak self, weak mediaSession] in
+            let playback = ObservableValues { [weak mediaSession] in
                 (
-                    mediaSession?.state, mediaSession?.playbackRequestStatus, mediaSession?.playbackState,
-                    mediaSession?.isSeeking, mediaSession?.rate
+                    mediaSession?.state,
+                    mediaSession?.playbackRequestStatus,
+                    mediaSession?.playbackState,
+                    mediaSession?.isSeeking,
+                    mediaSession?.rate
                 )
-            } onChange: { [weak self] _ in
+            }
+
+            for await _ in playback {
+                guard !Task.isCancelled else { return }
+
                 self?.updatePlaybackInfo()
                 self?.updateRemoteCommands()
-            },
-            ObservationToken { [weak mediaSession] in
+            }
+        }
+        .store(in: &cancellables)
+
+        Task { [weak self, weak mediaSession] in
+            let languages = ObservableValues { [weak mediaSession] in
                 (
                     mediaSession?.playbackItem?.effectiveSubtitleStreamIndex,
                     mediaSession?.playbackItem?.effectiveSecondarySubtitleStreamIndex,
                     mediaSession?.playbackItem?.selectedAudioStreamIndex
                 )
-            } onChange: { [weak self] _ in
-                self?.updateLanguageOptions()
-            },
-            ObservationToken { [weak mediaSession] in
-                (mediaSession?.queue?.nextItem, mediaSession?.queue?.previousItem)
-            } onChange: { [weak self] _ in
-                self?.updateRemoteCommands()
-            },
-            ObservationToken { [weak mediaSession] in
-                mediaSession?.observedSeconds
-            } onChange: { [weak self] _ in
-                self?.updatePlaybackInfo()
-            },
-        ]
+            }
 
-        observations.forEach { $0.store(in: &cancellables) }
+            for await _ in languages {
+                guard !Task.isCancelled else { return }
+
+                self?.updateLanguageOptions()
+            }
+        }
+        .store(in: &cancellables)
+
+        Task { [weak self, weak mediaSession] in
+            let adjacentItems = ObservableValues { [weak mediaSession] in
+                (mediaSession?.queue?.nextItem, mediaSession?.queue?.previousItem)
+            }
+
+            for await _ in adjacentItems {
+                guard !Task.isCancelled else { return }
+
+                self?.updateRemoteCommands()
+            }
+        }
+        .store(in: &cancellables)
+
+        Task { [weak self, weak mediaSession] in
+            let seconds = ObservableValues { [weak mediaSession] in
+                mediaSession?.observedSeconds.components.seconds
+            }
+
+            for await second in seconds {
+                guard !Task.isCancelled, let self else { return }
+                guard second != publishedPositionSecond else { continue }
+
+                // Now Playing extrapolates between positions using the published rate.
+                // State, rate, and seek changes still publish immediately above.
+                updatePlaybackInfo()
+            }
+        }
+        .store(in: &cancellables)
 
         Defaults.publisher(.VideoPlayer.Playback.rates)
             .receive(on: DispatchQueue.main)
@@ -147,6 +209,7 @@ final class NowPlayableObserver: MediaSessionObserver {
         guard observedItem !== item else { return }
 
         observedItem = item
+        publishedPositionSecond = nil
         itemImageCancellable = nil
         programRefreshTask = nil
         programEndDate = nil
@@ -196,7 +259,10 @@ final class NowPlayableObserver: MediaSessionObserver {
                 guard let item else { return }
 
                 let image = await item.thumbnailProvider?()
-                guard !Task.isCancelled, let self, isActive, mediaSession?.playbackItem === item,
+                guard !Task.isCancelled,
+                      let self,
+                      isActive,
+                      mediaSession?.playbackItem === item,
                       item.baseItem.nowPlayingImageSources == sources else { return }
 
                 itemArtwork = image
@@ -276,6 +342,8 @@ final class NowPlayableObserver: MediaSessionObserver {
     private func updatePlaybackInfo() {
         guard isActive, let mediaSession, let item = mediaSession.playbackItem else { return }
 
+        publishedPositionSecond = mediaSession.observedSeconds.components.seconds
+
         let state = mediaSession.playbackState
         let isAdvancing = mediaSession.playbackRequestStatus == .playing && state.isPlaying
             && !mediaSession.isSeeking && !state.isSeeking && !state.isBuffering && !state.isWaitingForDisplay
@@ -318,7 +386,7 @@ final class NowPlayableObserver: MediaSessionObserver {
             .isEnabled(canSelectLanguage && languageOptions.current.contains { $0.languageOptionType == .legible })
     }
 
-    // Decode framework events at registration and keep transport decisions on the main actor.
+    /// Decode framework events at registration and keep transport decisions on the main actor.
     func handle(_ action: NowPlayableCommand.Action) -> MPRemoteCommandHandlerStatus {
         guard isActive, let mediaSession, mediaSession.canControlPlayback else { return .commandFailed }
 
@@ -362,7 +430,9 @@ final class NowPlayableObserver: MediaSessionObserver {
             guard mediaSession.seek(to: position) else { return .commandFailed }
 
         case let .rate(rate):
-            guard rate.isFinite, rate > 0, !mediaSession.item.isLiveStream,
+            guard rate.isFinite,
+                  rate > 0,
+                  !mediaSession.item.isLiveStream,
                   let supported = supportedRates.first(where: { abs($0 - rate) < 0.0001 }) else { return .commandFailed }
 
             mediaSession.rate = supported
@@ -399,6 +469,7 @@ final class NowPlayableObserver: MediaSessionObserver {
         itemArtwork = nil
         artworkSources = nil
         observedItem = nil
+        publishedPositionSecond = nil
         playbackRequestStateBeforeInterruption = nil
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
 

@@ -42,7 +42,9 @@ struct MediaPlaybackPreferences {
         return Selection(
             audio: audioIndex,
             subtitle: explicitSubtitle ?? preferredSubtitle(
-                in: subtitles, defaultIndex: source.defaultSubtitleStreamIndex, audioLanguage: audioLanguage
+                in: subtitles,
+                defaultIndex: source.defaultSubtitleStreamIndex,
+                audioLanguage: audioLanguage
             )
         )
     }
@@ -78,25 +80,29 @@ struct MediaPlaybackPreferences {
 
         let forcedIndex = best(
             in: forced.filter { languageRank($0.language, in: forcedLanguages) != nil },
-            languages: forcedLanguages, defaultIndex: defaultIndex
+            languages: forcedLanguages,
+            defaultIndex: defaultIndex
         )?.index ?? -1
 
         switch captions.displayType {
         case .forcedOnly:
-            return forcedIndex
+            return defaultIndex
 
         case .alwaysOn:
             return best(in: streams.filter { $0.isForced != true }, languages: preferredLanguages, defaultIndex: defaultIndex)?.index
                 ?? forcedIndex
 
         case .automatic:
-            // Honor the account's subtitle mode and remembered selections when it provides a track.
-            if let defaultIndex, streams.contains(where: { $0.index == defaultIndex }) {
+            guard let defaultIndex else { return nil }
+
+            if defaultIndex == -1 || streams.contains(where: { $0.index == defaultIndex }) {
                 return defaultIndex
             }
 
-            guard let audioLanguage, let primaryLanguage = preferredLanguages.first,
-                  let audioCode = languageCode(audioLanguage), let preferredCode = languageCode(primaryLanguage)
+            guard let audioLanguage,
+                  let primaryLanguage = preferredLanguages.first,
+                  let audioCode = languageCode(audioLanguage),
+                  let preferredCode = languageCode(primaryLanguage)
             else { return defaultIndex }
             guard audioCode != preferredCode else { return forcedIndex }
 

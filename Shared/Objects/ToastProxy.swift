@@ -10,6 +10,7 @@ import Combine
 import SwiftUI
 
 @propertyWrapper
+@MainActor
 struct Toaster: DynamicProperty {
 
     @EnvironmentObject
@@ -41,6 +42,8 @@ class ToastProxy: ObservableObject {
     }
 
     func present(_ title: String, systemName: String? = nil) {
+        UIAccessibility.post(notification: .announcement, argument: title)
+
         present(Text(title), systemName: systemName)
     }
 

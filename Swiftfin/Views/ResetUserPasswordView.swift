@@ -7,14 +7,10 @@
 //
 
 import Combine
-import Defaults
 import JellyfinAPI
 import SwiftUI
 
 struct ResetUserPasswordView: View {
-
-    @Default(.accentColor)
-    private var accentColor
 
     private enum Field: Hashable {
 
@@ -53,6 +49,7 @@ struct ResetUserPasswordView: View {
         newPassword == confirmNewPassword
     }
 
+    @ContentBuilder
     var body: some View {
         List {
             if requiresCurrentPassword {

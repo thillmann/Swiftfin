@@ -10,30 +10,31 @@ import SwiftUI
 
 typealias MenuContentGroupBuilder = ArrayBuilder<MenuContentGroup>
 
+@MainActor
 struct MenuContentGroup: Identifiable, Equatable {
 
-    let id: String
+    nonisolated let id: String
     let content: AnyView
     let isPrimary: Bool
 
     init(
         id: String = UUID().uuidString,
         isPrimary: Bool = false,
-        @ViewBuilder content: () -> some View
+        @ContentBuilder content: () -> some View
     ) {
         self.id = id
         self.isPrimary = isPrimary
         self.content = AnyView(content())
     }
 
-    static func == (lhs: MenuContentGroup, rhs: MenuContentGroup) -> Bool {
+    nonisolated static func == (lhs: MenuContentGroup, rhs: MenuContentGroup) -> Bool {
         lhs.id == rhs.id
     }
 }
 
 struct MenuContentKey: PreferenceKey {
 
-    static var defaultValue: [MenuContentGroup] = []
+    static let defaultValue: [MenuContentGroup] = []
 
     static func reduce(value: inout [MenuContentGroup], nextValue: () -> [MenuContentGroup]) {
         value.append(contentsOf: nextValue())

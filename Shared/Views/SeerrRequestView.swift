@@ -11,6 +11,9 @@ import SwiftUI
 
 struct SeerrRequestView: View {
 
+    @AppTheme
+    private var theme
+
     @Environment(\.dismiss)
     private var dismiss
 
@@ -154,7 +157,7 @@ struct SeerrRequestView: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Defaults[.accentColor], in: Capsule())
+                        .background(theme.accentColor, in: Capsule())
                 }
 
                 if let mediaGenresText = viewModel.mediaGenresText {

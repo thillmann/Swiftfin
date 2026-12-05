@@ -46,7 +46,6 @@ extension BaseItemDto {
     }
 
     func nowPlayableStaticMetadata(_ image: UIImage? = nil) -> NowPlayableStaticMetadata {
-
         let content = currentProgram ?? self
         let isAudio = mediaType == .audio || (mediaType == nil && (type == .audio || type == .audioBook || channelType == .radio))
 
@@ -331,30 +330,31 @@ extension BaseItemDto {
         return text
     }
 
-    var progressLabel: String? {
+    private var progressInterval: TimeInterval? {
         if let currentProgram {
-            return currentProgram.progressLabel
+            return currentProgram.progressInterval
         }
-
-        let interval: TimeInterval
 
         if let playbackPositionTicks = userData?.playbackPositionTicks,
            let totalTicks = runTimeTicks,
            playbackPositionTicks != 0,
-           totalTicks != 0
-        {
-            interval = TimeInterval((totalTicks - playbackPositionTicks) / 10_000_000)
+           totalTicks != 0 {
+            return TimeInterval((totalTicks - playbackPositionTicks) / 10_000_000)
         } else if isAiring, let startDate {
-            interval = Date.now.timeIntervalSince(startDate)
+            return Date.now.timeIntervalSince(startDate)
         } else {
             return nil
         }
+    }
+
+    var progressLabel: String? {
+        guard let progressInterval else { return nil }
 
         let formatter = DateComponentsFormatter()
         formatter.allowedUnits = [.hour, .minute]
         formatter.unitsStyle = .abbreviated
 
-        return formatter.string(from: interval)
+        return formatter.string(from: progressInterval)
     }
 
     var programDuration: TimeInterval? {
@@ -493,7 +493,6 @@ extension BaseItemDto {
             .compacted(using: \.element.startPositionTicks)
             .sorted(using: \.element.startPositionTicks)
             .map { i, chapter in
-
                 guard let imageTag = chapter.imageTag, imageTag.isNotEmpty else {
                     return .init(chapterInfo: chapter)
                 }
@@ -524,8 +523,9 @@ extension BaseItemDto {
     }
 
     /// Can this `BaseItemDto` be played
+    @MainActor
     var presentPlayButton: Bool {
-        guard Container.shared.currentUserSession()?.user.data.policy?.enableMediaPlayback == true else { return false }
+        guard Container.shared.currentUserSession()?.userData.policy?.enableMediaPlayback == true else { return false }
 
         switch type {
         case .audio, .audioBook, .book, .channel, .channelFolderItem, .episode,
@@ -537,9 +537,11 @@ extension BaseItemDto {
         }
     }
 
+    @MainActor
     var canShuffle: Bool {
-        guard id?.nilIfBlank != nil, !isMissing,
-              Container.shared.currentUserSession()?.user.data.policy?.enableMediaPlayback == true
+        guard id?.nilIfBlank != nil,
+              !isMissing,
+              Container.shared.currentUserSession()?.userData.policy?.enableMediaPlayback == true
         else { return false }
 
         switch type {
@@ -582,8 +584,9 @@ extension BaseItemDto {
     }
 
     /// Can this `BaseItemDto` be recorded
+    @MainActor
     var canBeRecorded: Bool {
-        guard Container.shared.currentUserSession()?.user.data.policy?.enableLiveTvManagement == true else { return false }
+        guard Container.shared.currentUserSession()?.userData.policy?.enableLiveTvManagement == true else { return false }
 
         switch type {
         case .channel, .liveTvChannel, .tvChannel:
@@ -596,7 +599,6 @@ extension BaseItemDto {
     }
 
     var playButtonLabel: String {
-
         if isUnaired {
             return L10n.unaired
         }
@@ -614,6 +616,18 @@ extension BaseItemDto {
         }
 
         return L10n.play
+    }
+
+    var playButtonAccessibilityValue: String {
+        if isUnaired || hasAired || isMissing {
+            return playButtonLabel
+        }
+
+        if let progressInterval {
+            return Duration.seconds(progressInterval).formatted(.spokenHourMinute)
+        }
+
+        return playButtonLabel
     }
 
     /// Label for the parent's type

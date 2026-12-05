@@ -79,6 +79,17 @@ extension VideoPlayer.PlaybackControls.Toolbar {
                 filteredButtons.removeAll { $0 == .playbackSettings }
             }
 
+            let chapterCount = viewState.supplements
+                .compactMap { $0 as? MediaChaptersSupplement }
+                .first?
+                .chapters
+                .count ?? 0
+
+            if chapterCount < 2 {
+                filteredButtons.removeAll { $0 == .nextChapter }
+                filteredButtons.removeAll { $0 == .previousChapter }
+            }
+
             if mediaSession.item.isLiveStream {
                 filteredButtons.removeAll { $0 == .autoPlay }
                 filteredButtons.removeAll { $0 == .playbackSpeed }
@@ -104,11 +115,12 @@ extension VideoPlayer.PlaybackControls.Toolbar {
             }
         }
 
+        @ContentBuilder
         private var menuLabel: some View {
             Label(L10n.menu, systemImage: menuSystemImage)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private func view(for button: VideoPlayerActionButton) -> some View {
             switch button {
             case .aspectFill:
@@ -129,6 +141,12 @@ extension VideoPlayer.PlaybackControls.Toolbar {
                 PlayNextItem()
             case .playPreviousItem:
                 PlayPreviousItem()
+            case .nextChapter:
+                NextChapter()
+            case .previousChapter:
+                PreviousChapter()
+            case .sleepTimer:
+                SleepTimerMenu()
             case .subtitles:
                 Subtitles()
             #if os(iOS)
@@ -142,7 +160,7 @@ extension VideoPlayer.PlaybackControls.Toolbar {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var compactView: some View {
             let barButtons = barActionButtons
             let menuButtons = menuActionButtons.subtracting(barActionButtons)
@@ -168,6 +186,7 @@ extension VideoPlayer.PlaybackControls.Toolbar {
             .withViewContext(.isInMenu)
         }
 
+        @ContentBuilder
         private var regularView: some View {
             HStack(spacing: viewLayout.toolbarButtonSpacing) {
                 ForEach(barActionButtons) { button in
@@ -198,6 +217,7 @@ extension VideoPlayer.PlaybackControls.Toolbar {
             .focusSection()
         }
 
+        @ContentBuilder
         var body: some View {
             Group {
                 if viewState.isCompact {

@@ -14,19 +14,15 @@ struct SwiftfinApp: App {
     init() {
         Self.configure()
 
-        UINavigationBar.appearance().titleTextAttributes = [.foregroundColor: UIColor.label]
+        UINavigationBar.appearance().titleTextAttributes = [.foregroundColor: UIColor.clear]
     }
 
     var body: some Scene {
         WindowGroup {
-            OverlayToastView {
-                WithLocalUserAuthentication {
-                    RootView()
+            RootView()
+                .onOpenURL { url in
+                    TopShelfDeepLinkStore.shared.receive(url)
                 }
-            }
-            .onOpenURL { url in
-                TopShelfDeepLinkStore.shared.receive(url)
-            }
         }
     }
 }

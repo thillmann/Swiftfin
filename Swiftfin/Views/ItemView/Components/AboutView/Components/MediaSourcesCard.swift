@@ -14,8 +14,12 @@ extension PlatformItemView.AboutView {
 
     struct MediaSourcesCard: View {
 
-        @Default(.accentColor)
-        private var accentColor
+        @AppTheme
+        private var theme
+
+        private var accentColor: Color {
+            theme.accentColor
+        }
 
         @Router
         private var router

@@ -9,7 +9,6 @@
 import Combine
 import Foundation
 import MPVUI
-import Observation
 
 @MainActor
 @Observable
@@ -24,7 +23,7 @@ final class TextSubtitlePresentation {
         clear()
         player.setTextSubtitleInterceptionEnabled(true)
 
-        let subtitles = player.textSubtitleStream()
+        let subtitles = player.makeTextSubtitleStream()
 
         observationTask = Task { [weak self] in
             for await snapshot in subtitles {

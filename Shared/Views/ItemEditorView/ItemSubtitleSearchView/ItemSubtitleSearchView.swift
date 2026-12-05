@@ -6,7 +6,6 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
-import Defaults
 import JellyfinAPI
 import SwiftUI
 
@@ -15,20 +14,19 @@ struct ItemSubtitleSearchView: View {
     @AdaptiveLayout
     private var viewLayout
 
-    @Default(.accentColor)
-    private var accentColor
+    @AppTheme
+    private var theme
 
-    @ObservedObject
+    @Bindable
     var viewModel: ItemSubtitlesViewModel
 
     @Router
     private var router
 
     @State
-    private var isPerfectMatch = false
-    @State
     private var selectedSubtitles: Set<String> = []
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             switch viewModel.state {
@@ -42,15 +40,15 @@ struct ItemSubtitleSearchView: View {
         }
         .navigationTitle(L10n.search)
         .toolbarTitleDisplayMode(.inline)
+        .task {
+            await viewModel.observeSearchOptions()
+        }
         .onReceive(viewModel.events) { event in
-            switch event {
-            case .deleted:
-                break
-            case .uploaded:
+            if case .uploaded = event {
                 router.dismiss()
             }
         }
-        .errorMessage($viewModel.error)
+        .errorAlert(viewModel.events)
         .navigationBarCloseButton {
             router.dismiss()
         }
@@ -65,7 +63,7 @@ struct ItemSubtitleSearchView: View {
                     .disabled(selectedSubtitles.isEmpty)
             } else {
                 Button(L10n.save, action: save)
-                    .foregroundStyle(accentColor.overlayColor, accentColor)
+                    .foregroundStyle(theme.accentColor.overlayColor, theme.accentColor)
                     .disabled(selectedSubtitles.isEmpty)
                     .backport
                     .buttonStyle(.glassProminent)
@@ -73,18 +71,15 @@ struct ItemSubtitleSearchView: View {
             }
             #endif
         }
-        .onChange(of: isPerfectMatch) {
-            viewModel.search(isPerfectMatch: isPerfectMatch)
-        }
     }
 
+    @ContentBuilder
     private var contentView: some View {
         Form(systemImage: "textformat") {
-
             Section(L10n.options) {
                 CulturePicker(L10n.language, threeLetterISOLanguageName: $viewModel.language)
 
-                Toggle(L10n.perfectMatch, isOn: $isPerfectMatch)
+                Toggle(L10n.perfectMatch, isOn: $viewModel.isPerfectMatch)
             }
 
             if viewLayout.isLarge {
@@ -99,12 +94,11 @@ struct ItemSubtitleSearchView: View {
                     .fontWeight(.semibold)
                     .backport
                     .buttonStyle(.glassProminent.shadow(false))
-                    .tint(accentColor)
+                    .tint(theme.accentColor)
                 }
             }
 
             Section(L10n.search) {
-
                 if viewModel.results.isEmpty {
                     if viewModel.background.is(.searching) {
                         ProgressView()

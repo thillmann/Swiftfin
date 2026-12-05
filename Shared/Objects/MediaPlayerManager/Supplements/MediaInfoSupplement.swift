@@ -28,6 +28,7 @@ struct MediaInfoSupplement {
 
 extension MediaInfoSupplement: VideoPlayerSupplement {
 
+    @ContentBuilder
     var body: some View {
         InfoOverlay(item: item)
     }
@@ -61,6 +62,7 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
             viewLayout.isLarge && item.type == .episode && item.episodeLocator != nil
         }
 
+        @ContentBuilder
         private var accessoryView: some View {
             VStack(alignment: .leading) {
                 DotHStack {
@@ -98,6 +100,7 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
             }
         }
 
+        @ContentBuilder
         private var recordButtons: some View {
             VStack {
                 Button(role: recordingViewModel.recordingTimer != nil ? .destructive : nil) {
@@ -150,6 +153,7 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
                 .errorMessage($recordingViewModel.error)
         }
 
+        @ContentBuilder
         private var fromBeginningButton: some View {
             Button {
                 mediaSession.seek(to: .zero)
@@ -166,6 +170,7 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
 
         // TODO: may need to be a layout for correct overview frame
         //       with scrolling if too long
+        @ContentBuilder
         var standardView: some View {
             CompactOrRegularView(
                 isCompact: viewState.isCompact
@@ -182,6 +187,7 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
             }
         }
 
+        @ContentBuilder
         private var compactView: some View {
             VStack(alignment: .leading) {
                 Text(item.displayTitle)
@@ -222,6 +228,7 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
             .edgePadding()
         }
 
+        @ContentBuilder
         private var regularContent: some View {
             HStack(alignment: viewLayout.value(standard: .bottom, large: .center), spacing: viewLayout.edgePadding) {
                 // TODO: determine what to do with non-portrait (channel, home video) images
@@ -310,6 +317,7 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
             #endif
         }
 
+        @ContentBuilder
         var largeView: some View {
             regularContent
                 .edgePadding(.horizontal)
@@ -324,6 +332,7 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
                 .edgePadding(.horizontal)
                 .padding(.vertical, viewLayout.supplementVerticalInset)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
+                .focusable(item.isLiveStream && (!item.canBeRecorded || !recordingViewModel.canManageRecordings))
                 .focusSection()
                 .task(id: item.currentProgram?.id) {
                     await recordingViewModel.refresh()

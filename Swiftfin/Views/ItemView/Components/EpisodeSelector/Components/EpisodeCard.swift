@@ -55,8 +55,12 @@ extension SeriesEpisodeSelector {
 
         @PlayMedia
         private var playMedia
-        @Default(.accentColor)
-        private var accentColor
+        @AppTheme
+        private var theme
+
+        private var accentColor: Color {
+            theme.accentColor
+        }
 
         let episode: BaseItemDto
         let action: ((BaseItemDto) -> Void)?

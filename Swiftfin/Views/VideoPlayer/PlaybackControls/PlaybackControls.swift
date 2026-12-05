@@ -27,6 +27,7 @@ extension VideoPlayer {
             viewState.isScrubbing
         }
 
+        @ContentBuilder
         private var supplementContent: some View {
             VideoPlayer.UIContainerViewController.SupplementContainerView()
                 .frame(height: viewState.supplementHeight)
@@ -39,6 +40,7 @@ extension VideoPlayer {
 
         // MARK: body
 
+        @ContentBuilder
         var body: some View {
             VideoPlayerControlsLayout(
                 systemInsets: viewState.systemInsets,
@@ -84,8 +86,8 @@ extension VideoPlayer {
                         .transition(.offset(y: -20).combined(with: .opacity))
                 }
             }
-            .environmentObject(viewState.toastProxy)
             .modifier(VideoPlayer.KeyCommandsModifier())
+            .environmentObject(viewState.toastProxy)
             .animation(.linear(duration: 0.1), value: isScrubbing)
             .animation(.bouncy(duration: 0.25), value: viewState.presentation)
             .animation(.easeInOut(duration: 0.2), value: viewState.toastProxy.isPresenting)

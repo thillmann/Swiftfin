@@ -51,7 +51,11 @@ struct UserSignInView: View {
     @StateObject
     private var viewModel: UserSignInViewModel
 
-    init(server: ServerState) {
+    private let user: UserState?
+
+    init(server: ServerState, user: UserState? = nil) {
+        self.user = user
+        self._username = State(initialValue: user?.username ?? "")
         self._viewModel = StateObject(wrappedValue: UserSignInViewModel(server: server))
     }
 
@@ -73,8 +77,19 @@ struct UserSignInView: View {
             )
 
         case let .existingUser(existingUser):
-            self.existingUser = existingUser
-            self.isPresentingExistingUser = true
+            if existingUser.state.state == user, let authenticationAction {
+                let userState = existingUser.state.state
+                let policy = userState.accessPolicy
+                viewModel.saveExisting(
+                    user: existingUser,
+                    replaceForAccessToken: true,
+                    authenticationAction: (authenticationAction, policy, policy.authenticateReason(user: userState)),
+                    evaluatedPolicyMap: .init(action: processEvaluatedPolicy)
+                )
+            } else {
+                self.existingUser = existingUser
+                self.isPresentingExistingUser = true
+            }
 
         case let .saved(user):
             Task { @MainActor in
@@ -104,10 +119,11 @@ struct UserSignInView: View {
 
     // MARK: - Sign In Section
 
-    @ViewBuilder
+    @ContentBuilder
     private var signInSection: some View {
         Section {
             TextField(L10n.username, text: $username)
+                .disabled(user != nil)
                 .autocorrectionDisabled()
                 .textContentType(.username)
                 .textInputAutocapitalization(.never)
@@ -192,7 +208,7 @@ struct UserSignInView: View {
                 .disabled(username.isEmpty)
         }
 
-        if viewModel.isQuickConnectEnabled {
+        if user == nil, viewModel.isQuickConnectEnabled {
             Section {
                 Button {
                     router.route(
@@ -232,6 +248,7 @@ struct UserSignInView: View {
 
     // MARK: - Public Users Section
 
+    @ContentBuilder
     private var publicUsersSection: some View {
         Section(L10n.publicUsers) {
             if viewModel.publicUsers.isEmpty {
@@ -286,11 +303,12 @@ struct UserSignInView: View {
         .disabled(viewModel.state == .signingIn)
     }
 
+    @ContentBuilder
     private var contentView: some View {
         #if os(iOS)
         List {
             signInSection
-            publicUsersSection
+            publicUsersSection.disabled(user != nil)
         }
         .toolbarTitleDisplayMode(.inline)
         .navigationBarCloseButton(disabled: viewModel.state == .signingIn) {
@@ -317,20 +335,21 @@ struct UserSignInView: View {
         ) {
             signInSection
         } trailingContentView: {
-            publicUsersSection
+            publicUsersSection.disabled(user != nil)
         }
         #endif
     }
 
     // MARK: - Body
 
+    @ContentBuilder
     var body: some View {
         contentView
             .navigationTitle(L10n.signIn.localizedCapitalized)
             .interactiveDismissDisabled(viewModel.state == .signingIn)
             .onReceive(viewModel.events, perform: handleEvent)
             .onFirstAppear {
-                focusedTextField = .username
+                focusedTextField = user == nil ? .username : .password
                 viewModel.getPublicData()
             }
             .alert(
@@ -338,7 +357,6 @@ struct UserSignInView: View {
                 isPresented: $isPresentingExistingUser,
                 presenting: existingUser
             ) { existingUser in
-
                 let userState = existingUser.state.state
                 let existingUserAccessPolicy = userState.accessPolicy
 

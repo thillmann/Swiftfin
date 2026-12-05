@@ -24,8 +24,6 @@ struct SelectUserView: View {
     @AdaptiveLayout
     private var viewLayout
 
-    @Default(.accentColor)
-    private var accentColor
     @Default(.selectUserUseSplashscreen)
     private var selectUserUseSplashscreen
     @Default(.selectUserAllServersSplashscreen)
@@ -138,7 +136,6 @@ struct SelectUserView: View {
 
     private func select(user: UserState) {
         Task { @MainActor in
-
             do {
                 guard let authenticationAction else { return }
 
@@ -158,7 +155,7 @@ struct SelectUserView: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var splashScreenBackground: some View {
         let sources = splashScreenImageSources
 
@@ -181,6 +178,7 @@ struct SelectUserView: View {
         }
     }
 
+    @ContentBuilder
     private var contentView: some View {
         VStack(spacing: 0) {
             ZStack {
@@ -273,6 +271,7 @@ struct SelectUserView: View {
         #endif
     }
 
+    @ContentBuilder
     private var userToolbar: some View {
         Toolbar(
             servers: viewModel.servers.keys,
@@ -289,6 +288,7 @@ struct SelectUserView: View {
         #endif
     }
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             switch viewModel.state {
@@ -316,6 +316,15 @@ struct SelectUserView: View {
         .isEditing(isEditing)
         .onFirstAppear {
             viewModel.getServers()
+        }
+        .onReceive(userSessionManager.$reauthenticationRequest) { request in
+            guard request != nil else { return }
+
+            Task { @MainActor in
+                guard let request = userSessionManager.consumeReauthenticationRequest() else { return }
+
+                router.route(to: .userSignIn(server: request.server, user: request.user))
+            }
         }
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -407,8 +416,7 @@ struct SelectUserView: View {
             let newValue = viewModel.servers.keys
 
             if case let SelectUserServerSelection.server(id: id) = serverSelection,
-               !newValue.contains(where: { $0.id == id })
-            {
+               !newValue.contains(where: { $0.id == id }) {
                 if newValue.count == 1, let firstServer = newValue.first {
                     let newSelection = SelectUserServerSelection.server(id: firstServer.id)
                     serverSelection = newSelection

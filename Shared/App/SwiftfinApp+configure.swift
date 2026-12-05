@@ -16,12 +16,10 @@ import UIKit
 extension SwiftfinApp {
 
     static func configure() {
-
         SwizzleDefaults.set(true, for: "com.apple.SwiftUI.IgnoreSolariumOptOut")
 
         // Logging
         LoggingSystem.bootstrap { label in
-
             // TODO: have setting for log level
             //       - default info, boolean to go down to trace
             let handlers: [any LogHandler] = [PersistentLogHandler(label: label)]

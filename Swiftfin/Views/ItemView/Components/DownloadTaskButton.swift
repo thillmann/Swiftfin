@@ -22,8 +22,12 @@ enum DownloadControlState: Equatable {
 
 struct DownloadStatusIndicator: View {
 
-    @Default(.accentColor)
-    private var accentColor
+    @AppTheme
+    private var theme
+
+    private var accentColor: Color {
+        theme.accentColor
+    }
 
     @Environment(\.colorScheme)
     private var colorScheme

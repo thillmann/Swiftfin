@@ -10,10 +10,9 @@ import Combine
 import Foundation
 import JellyfinAPI
 import OrderedCollections
-import SwiftUI
 
-@MainActor
-@Stateful
+@Observable
+@StatefulObservable
 final class FilterViewModel: ViewModel {
 
     @CasePathable
@@ -38,18 +37,43 @@ final class FilterViewModel: ViewModel {
         case retrievingQueryFilters
     }
 
-    @Published
-    private(set) var allFilters: ItemFilterCollection = .all
-    @Published
-    var currentFilters: ItemFilterCollection
-
-    /// Fixed filters, excluded from selection state and reset actions
-    let staticFilters: ItemFilterCollection
-
+    let libraryItemTypes: [BaseItemKind]
     private let parent: any LibraryParent?
 
+    /// Filters excluded from selection and reset.
+    let staticFilters: ItemFilterCollection
+
+    private(set) var allFilters: ItemFilterCollection = .all
+    var currentFilters: ItemFilterCollection
+    private(set) var savedFilters: [StoredItemFilter] = []
+    private var selectedSavedFilterID: String?
+
+    var savableFilters: ItemFilterCollection {
+        currentFilters
+            .mutating(\.itemTypes, with: [])
+            .mutating(\.query, with: nil)
+    }
+
     var hasActiveFilters: Bool {
-        staticFilters.union(currentFilters) != staticFilters
+        staticFilters.union(savableFilters) != staticFilters
+    }
+
+    var hasFilterOptions: Bool {
+        hasActiveFilters || savedFilters.isNotEmpty
+    }
+
+    var selectedSavedFilter: StoredItemFilter? {
+        get {
+            savedFilters.first { $0.id == selectedSavedFilterID }
+        }
+        set {
+            guard let newValue else { return }
+
+            selectedSavedFilterID = newValue.id
+            currentFilters = newValue.filters
+                .mutating(\.itemTypes, with: currentFilters.itemTypes)
+                .mutating(\.query, with: currentFilters.query)
+        }
     }
 
     private var itemTypes: [BaseItemKind] {
@@ -63,11 +87,26 @@ final class FilterViewModel: ViewModel {
         currentFilters: ItemFilterCollection = .default,
         staticFilters: ItemFilterCollection = .default
     ) {
-        self.parent = parent
         self.currentFilters = currentFilters
+        self.libraryItemTypes = staticFilters.union(currentFilters).itemTypes
+        self.parent = parent
         self.staticFilters = staticFilters
 
         super.init()
+
+        Notifications[.savedFiltersDidChange]
+            .publisher
+            .prepend(())
+            .sink { [weak self] _ in
+                guard let self else { return }
+
+                savedFilters = StoredValues[.User.savedFilters]
+            }
+            .store(in: &cancellables)
+
+        selectedSavedFilterID = savedFilters.first {
+            $0.filters == savableFilters
+        }?.id
     }
 
     func isFilterSelected(type: ItemFilterType) -> Bool {
@@ -76,11 +115,19 @@ final class FilterViewModel: ViewModel {
         return currentFilters.containsFilters(ofType: type)
     }
 
+    func availableFilterTypes(from types: [ItemFilterType]) -> [ItemFilterType] {
+        types.filter { type in
+            type.group.contains {
+                allFilters[keyPath: $0.keyPath].isNotEmpty
+            }
+        }
+    }
+
     @Function(\Action.Cases.reset)
     private func resetCurrentFilters(_ type: ItemFilterType?) {
-
         guard let type else {
-            currentFilters = .default
+            selectedSavedFilterID = nil
+            currentFilters = .default.mutating(\.itemTypes, with: currentFilters.itemTypes)
             return
         }
 
@@ -120,13 +167,11 @@ final class FilterViewModel: ViewModel {
 
     @Function(\Action.Cases.getQueryFilters)
     private func _getQueryFilters() async throws {
-
         try await getFilters()
         try await getFiltersLegacy()
     }
 
     private func getFiltersLegacy() async throws {
-
         let parameters = try Paths.GetQueryFiltersLegacyParameters(
             userID: authenticatedUser.id,
             parentID: parent?.id,
@@ -139,7 +184,6 @@ final class FilterViewModel: ViewModel {
         let officialRatings = (response.value.officialRatings ?? [])
             .map(ItemOfficialRating.init)
 
-        // Manually sort so that most recent years are "first"
         let years = (response.value.years ?? [])
             .sorted(by: >)
             .map(ItemYear.init)
@@ -149,7 +193,6 @@ final class FilterViewModel: ViewModel {
     }
 
     private func getFilters() async throws {
-
         let parameters = try Paths.GetQueryFiltersParameters(
             userID: authenticatedUser.id,
             parentID: parent?.id,

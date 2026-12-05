@@ -17,9 +17,7 @@ import SwiftUI
 // TODO: fix rapid fire animations
 //       - have one that's presentation based, one just basic overlay?
 
-/// A basic toasting container view that will present
-/// given toasts on top of the given content.
-struct OverlayToastView<Content: View>: View {
+struct OverlayToastModifier: ViewModifier {
 
     @AdaptiveLayout
     private var viewLayout
@@ -27,28 +25,20 @@ struct OverlayToastView<Content: View>: View {
     @StateObject
     private var toastProxy: ToastProxy
 
-    private let content: Content
-
     private var topPadding: CGFloat {
         viewLayout.value(standard: 10, large: 60)
     }
 
-    init(
-        @ViewBuilder content: () -> Content
-    ) {
+    init() {
         self._toastProxy = StateObject(wrappedValue: .init())
-        self.content = content()
     }
 
-    init(
-        proxy: ToastProxy,
-        @ViewBuilder content: () -> Content
-    ) {
+    init(proxy: ToastProxy) {
         self._toastProxy = StateObject(wrappedValue: proxy)
-        self.content = content()
     }
 
-    var body: some View {
+    @ContentBuilder
+    func body(content: Content) -> some View {
         ZStack(alignment: .top) {
             content
                 .environmentObject(toastProxy)
@@ -76,6 +66,7 @@ struct OverlayToastContent: View {
     @EnvironmentObject
     private var proxy: ToastProxy
 
+    @ContentBuilder
     var body: some View {
         #if os(tvOS)
         content
@@ -89,6 +80,7 @@ struct OverlayToastContent: View {
         #endif
     }
 
+    @ContentBuilder
     private var content: some View {
         HStack {
             if let systemName = proxy.systemName {
@@ -130,6 +122,8 @@ struct OverlayToastContent: View {
     }
 
     private struct ToastButtonStyle: ButtonStyle {
+
+        @ContentBuilder
         func makeBody(configuration: Configuration) -> some View {
             configuration.label
                 .scaleEffect(configuration.isPressed ? 0.92 : 1)

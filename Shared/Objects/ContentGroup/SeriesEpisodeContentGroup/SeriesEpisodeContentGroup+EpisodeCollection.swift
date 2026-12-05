@@ -39,12 +39,13 @@ extension SeriesEpisodeContentGroup {
 
     struct LoadingEpisodesView<Header: View>: View {
 
-        let header: Header
+        private let header: Header
 
-        init(@ViewBuilder header: () -> Header) {
+        init(@ContentBuilder header: () -> Header) {
             self.header = header()
         }
 
+        @ContentBuilder
         var body: some View {
             EpisodeCollectionLayout(
                 elements: EpisodeElement.loadingElements,
@@ -60,21 +61,20 @@ extension SeriesEpisodeContentGroup {
 
     struct SeasonEpisodesView<Header: View>: View {
 
-        @ObservedObject
-        var seasonViewModel: PagingLibraryViewModel<EpisodeLibrary>
-
         @OptionalSharedBaseItem
-        var playButtonItem: BaseItemDto?
-        let header: Header
+        private var playButtonItem: BaseItemDto?
+
+        private let header: Header
+        private let seasonViewModel: PagingLibraryViewModel<EpisodeLibrary>
 
         init(
-            seasonViewModel: PagingLibraryViewModel<EpisodeLibrary>,
             playButtonItem: BaseItemDto?,
-            @ViewBuilder header: () -> Header
+            seasonViewModel: PagingLibraryViewModel<EpisodeLibrary>,
+            @ContentBuilder header: () -> Header
         ) {
-            self.seasonViewModel = seasonViewModel
-            self.playButtonItem = playButtonItem
             self.header = header()
+            self.playButtonItem = playButtonItem
+            self.seasonViewModel = seasonViewModel
         }
 
         private var elements: [EpisodeElement] {
@@ -96,14 +96,14 @@ extension SeriesEpisodeContentGroup {
 
         private var preferredElementID: EpisodeElement.ID? {
             if let playButtonItemID = playButtonItem?.id,
-               elements.contains(where: { $0.id == playButtonItemID })
-            {
+               elements.contains(where: { $0.id == playButtonItemID }) {
                 return playButtonItemID
             }
 
             return elements.first?.id
         }
 
+        @ContentBuilder
         var body: some View {
             EpisodeCollectionLayout(
                 elements: elements,
@@ -121,35 +121,33 @@ extension SeriesEpisodeContentGroup {
 
     private struct EpisodeCollectionLayout<Header: View, Content: View>: View {
 
-        @AdaptiveLayout
-        private var viewLayout
-
         private enum FocusedSection: Hashable {
 
             case seasons
             case episodes
         }
 
+        @AdaptiveLayout
+        private var viewLayout
+
         @FocusState
         private var focusedSection: FocusedSection?
-        @FocusState
-        private var focusedElement: EpisodeElement.ID?
 
-        let elements: [EpisodeElement]
-        let preferredElementID: EpisodeElement.ID?
-        let header: Header
-        let content: (EpisodeElement) -> Content
+        private let elements: [EpisodeElement]
+        private let header: Header
+        private let preferredElementID: EpisodeElement.ID?
+        private let content: (EpisodeElement) -> Content
 
         init(
             elements: [EpisodeElement],
             preferredElementID: EpisodeElement.ID?,
-            @ViewBuilder header: () -> Header,
-            @ViewBuilder content: @escaping (EpisodeElement) -> Content
+            @ContentBuilder header: () -> Header,
+            @ContentBuilder content: @escaping (EpisodeElement) -> Content
         ) {
-            self.elements = elements
-            self.preferredElementID = preferredElementID
-            self.header = header()
             self.content = content
+            self.elements = elements
+            self.header = header()
+            self.preferredElementID = preferredElementID
         }
 
         private var layout: CollectionHStackLayout {
@@ -160,6 +158,7 @@ extension SeriesEpisodeContentGroup {
             )
         }
 
+        @ContentBuilder
         var body: some View {
             ContentGroupSection {
                 CollectionHStack(
@@ -167,23 +166,21 @@ extension SeriesEpisodeContentGroup {
                     layout: layout
                 ) { element in
                     content(element)
-                        .focused($focusedElement, equals: element.id)
+                        #if os(tvOS)
+                            .ignoresSafeArea()
+                        #endif
                 }
+                #if os(tvOS)
+                .focusBehavior(initial: .leading, returning: .leading)
+                #endif
                 .initialElement(id: preferredElementID)
                 .clipsToBounds(false)
                 .insets(horizontal: viewLayout.edgePadding)
                 .itemSpacing(viewLayout.itemSpacing)
                 .scrollBehavior(.continuousLeadingEdge)
-                #if os(iOS)
-                    .contentInsetAdjustmentBehavior(.never)
-                #endif
-                    .focusSection()
-                    .focused($focusedSection, equals: .episodes)
-                    .defaultFocus(
-                        $focusedElement,
-                        preferredElementID,
-                        priority: .userInitiated
-                    )
+                .contentInsetAdjustmentBehavior(.never)
+                .focusSection()
+                .focused($focusedSection, equals: .episodes)
             } header: {
                 header
                     .focusSection()
@@ -205,6 +202,7 @@ extension SeriesEpisodeContentGroup {
         let element: EpisodeElement
         let refresh: () -> Void
 
+        @ContentBuilder
         var body: some View {
             switch element {
             case .empty:

@@ -10,12 +10,13 @@ import SwiftUI
 
 struct SystemSettingsButton: View {
 
-    let title: String
-    let destination: SystemSettings
-
     @State
     private var error: Error?
 
+    let title: String
+    let destination: SystemSettings
+
+    @ContentBuilder
     var body: some View {
         ChevronButton(title, external: true) {
             Task {
@@ -26,6 +27,7 @@ struct SystemSettingsButton: View {
                 }
             }
         }
+        .enabled(destination.canOpen)
         .errorMessage($error)
     }
 }

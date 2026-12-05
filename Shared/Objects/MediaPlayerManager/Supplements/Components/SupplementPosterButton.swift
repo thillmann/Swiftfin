@@ -12,8 +12,12 @@ import SwiftUI
 
 struct SupplementPosterButton<Item: PlatformPoster, Label: View>: View {
 
-    @Default(.accentColor)
-    private var accentColor
+    @AppTheme
+    private var theme
+
+    private var accentColor: Color {
+        theme.accentColor
+    }
 
     @Environment(\.isSelected)
     private var isSelected

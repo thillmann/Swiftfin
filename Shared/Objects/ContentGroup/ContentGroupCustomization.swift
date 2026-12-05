@@ -12,13 +12,14 @@ import SwiftUI
 struct ContentGroupParentOption {
 
     private enum Options: Int {
+
         case ignoreSafeAreaTop
     }
 }
 
 struct ContentGroupCustomizationKey: PreferenceKey {
 
-    static var defaultValue: ContentGroupParentOption = []
+    static let defaultValue: ContentGroupParentOption = []
 
     static func reduce(
         value: inout ContentGroupParentOption,

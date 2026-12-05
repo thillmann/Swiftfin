@@ -6,15 +6,14 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
-import Defaults
 import JellyfinAPI
 import Logging
 import SwiftUI
 
 struct PlayButton: View {
 
-    @Default(.accentColor)
-    private var accentColor
+    @AppTheme
+    private var theme
 
     @ObservedObject
     var provider: ItemContentGroupProvider
@@ -41,6 +40,7 @@ struct PlayButton: View {
         playMedia(intent: playbackIntent)
     }
 
+    @ContentBuilder
     var body: some View {
         Button {
             play()
@@ -64,8 +64,8 @@ struct PlayButton: View {
             .backport
             .glassEffect(
                 .regular.selection(
-                    tint: accentColor,
-                    foregroundColor: accentColor.overlayColor
+                    tint: theme.accentColor,
+                    foregroundColor: theme.accentColor.overlayColor
                 ),
                 in: .capsule
             )
@@ -73,9 +73,9 @@ struct PlayButton: View {
         .buttonBorderShape(.capsule)
         .buttonStyle(BasicHoverButtonStyle())
         .accessibilityLabel(L10n.play)
-        .accessibilityValue(provider.playbackIntent?.item.playButtonLabel ?? L10n.play)
+        .accessibilityValue(provider.playbackIntent?.item.playButtonAccessibilityValue ?? L10n.play)
         .contextMenu {
-            if (provider.playbackIntent?.item.userData?.playbackPositionTicks ?? 0) > 0 {
+            if provider.playbackIntent?.item.userData?.matches([.isResumable]) == true {
                 Button(L10n.playFromBeginning, systemImage: "gobackward") {
                     play(fromBeginning: true)
                 }

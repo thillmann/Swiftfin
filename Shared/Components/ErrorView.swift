@@ -6,8 +6,8 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
-import Defaults
 import FactoryKit
+import Get
 import SwiftUI
 
 struct ErrorView<ErrorType: Error>: View {
@@ -15,8 +15,8 @@ struct ErrorView<ErrorType: Error>: View {
     @AdaptiveLayout
     private var viewLayout
 
-    @Default(.accentColor)
-    private var accentColor
+    @AppTheme
+    private var theme
 
     @Environment(\.refresh)
     private var refresh
@@ -47,6 +47,14 @@ struct ErrorView<ErrorType: Error>: View {
         return error.networkFailure
     }
 
+    private var canSignIn: Bool {
+        guard let apiError = error as? APIError,
+              case .unacceptableStatusCode(401) = apiError
+        else { return false }
+
+        return userSessionManager.currentSession != nil
+    }
+
     private var systemImage: String {
         if networkFailure != nil {
             return "wifi.slash"
@@ -71,6 +79,7 @@ struct ErrorView<ErrorType: Error>: View {
         return (error as? LocalizedError)?.recoverySuggestion
     }
 
+    @ContentBuilder
     var body: some View {
         VStack(spacing: 20) {
             Image(systemName: systemImage)
@@ -95,19 +104,23 @@ struct ErrorView<ErrorType: Error>: View {
                 }
             }
 
-            if let refresh {
+            if canSignIn || refresh != nil {
                 Button {
-                    Task {
-                        await refresh()
+                    Task { @MainActor in
+                        if canSignIn {
+                            await userSessionManager.signOut(reason: .authenticationExpired)
+                        } else if let refresh {
+                            await refresh()
+                        }
                     }
                 } label: {
-                    Text(L10n.retry)
+                    Text(canSignIn ? L10n.signIn : L10n.retry)
                         .frame(maxWidth: .infinity)
                 }
                 .fontWeight(.semibold)
                 .backport
                 .buttonStyle(.glassProminent.shadow(false))
-                .tint(accentColor)
+                .tint(theme.accentColor)
                 #if os(iOS)
                     .controlSize(.large)
                 #endif

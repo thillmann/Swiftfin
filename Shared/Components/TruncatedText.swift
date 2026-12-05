@@ -22,8 +22,12 @@ struct TruncatedText: View {
         case view
     }
 
-    @Default(.accentColor)
-    private var accentColor
+    @AppTheme
+    private var theme
+
+    private var accentColor: Color {
+        theme.accentColor
+    }
 
     @State
     private var isTruncated: Bool = false

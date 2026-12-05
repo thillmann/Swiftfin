@@ -14,7 +14,7 @@ import SwiftUI
 
 struct LocalUserAuthenticationAction {
 
-    let action: (LocalUserAccessPolicy, String?) async throws -> EvaluatedLocalUserAccessPolicy
+    let action: @MainActor (LocalUserAccessPolicy, String?) async throws -> EvaluatedLocalUserAccessPolicy
 
     func callAsFunction(
         policy: LocalUserAccessPolicy,
@@ -30,9 +30,10 @@ extension EnvironmentValues {
     var localUserAuthenticationAction: LocalUserAuthenticationAction? = nil
 }
 
-struct WithLocalUserAuthentication<Content: View>: View {
+struct LocalUserAuthenticationModifier: ViewModifier {
 
     private struct PinRequest: Identifiable {
+
         let id: UUID
         let reason: String?
         let continuation: CheckedContinuation<String, Error>
@@ -40,12 +41,6 @@ struct WithLocalUserAuthentication<Content: View>: View {
 
     @State
     private var pinRequest: PinRequest?
-
-    private let content: Content
-
-    init(@ViewBuilder content: () -> Content) {
-        self.content = content()
-    }
 
     private func handlePinAuthentication(reason: String?) async throws -> String {
         try Task.checkCancellation()
@@ -86,6 +81,7 @@ struct WithLocalUserAuthentication<Content: View>: View {
         #endif
     }
 
+    @MainActor
     private func handleAuthentication(
         policy: LocalUserAccessPolicy,
         reason: String?
@@ -108,7 +104,8 @@ struct WithLocalUserAuthentication<Content: View>: View {
         }
     }
 
-    var body: some View {
+    @ContentBuilder
+    func body(content: Content) -> some View {
         content
             .environment(
                 \.localUserAuthenticationAction,

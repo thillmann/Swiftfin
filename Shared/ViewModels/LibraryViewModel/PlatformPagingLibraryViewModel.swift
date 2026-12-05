@@ -235,7 +235,7 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Platfo
             .store(in: &cancellables)
 
         if let filterViewModel {
-            filterViewModel.$currentFilters
+            filterViewModel.currentFiltersPublisher
                 .dropFirst()
                 .debounce(for: 1, scheduler: RunLoop.main)
                 .removeDuplicates()
@@ -522,5 +522,27 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Platfo
         guard item.unwrappedIDHashOrZero != 0 else { return nil }
 
         return AnyHashable(item.id)
+    }
+}
+
+extension FilterViewModel {
+
+    /// Combine bridge for fork view models written against the former
+    /// `@Published currentFilters`, which became `@Observable` upstream.
+    /// Emits the current value on subscription, then each distinct change.
+    var currentFiltersPublisher: AnyPublisher<ItemFilterCollection, Never> {
+        let subject = CurrentValueSubject<ItemFilterCollection, Never>(currentFilters)
+        let observation = Task { [weak self] in
+            for await filters in ObservableValues({ [weak self] in self?.currentFilters }) {
+                guard let filters, !Task.isCancelled else { return }
+
+                subject.send(filters)
+            }
+        }
+
+        return subject
+            .removeDuplicates()
+            .handleEvents(receiveCancel: { observation.cancel() })
+            .eraseToAnyPublisher()
     }
 }

@@ -7,9 +7,9 @@
 //
 
 import Combine
+import Defaults
 import FactoryKit
 import Foundation
-import Observation
 
 extension Container {
 
@@ -37,6 +37,16 @@ final class MediaPlayerManager {
     private var nowPlayingObservation: AnyCancellable?
     @ObservationIgnored
     private var lifecycleObservations: Set<AnyCancellable> = []
+
+    @ObservationIgnored
+    private(set) lazy var sleepTimer = DeadlineTimer { [weak self] in
+        switch Defaults[.VideoPlayer.sleepTimerAction] {
+        case .pause:
+            self?.currentSession?.setPlaybackRequestStatus(status: .paused)
+        case .stop:
+            self?.stop()
+        }
+    }
 
     var hasActivePlayback: Bool {
         currentSession?.hasActivePlayback == true
@@ -96,9 +106,7 @@ final class MediaPlayerManager {
 
             switch state {
             case .preparing, .playback:
-                if nowPlayingObservation == nil {
-                    nowPlayingObservation = nowPlayableObserver.observe(session)
-                }
+                nowPlayingObservation ?= nowPlayableObserver.observe(session)
 
             case .initial, .loadingItem, .error:
                 nowPlayingObservation = nil

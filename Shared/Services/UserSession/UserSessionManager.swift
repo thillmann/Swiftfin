@@ -40,6 +40,8 @@ final class UserSessionManager: ObservableObject {
 
         case backgroundTimeout
         case explicit
+        case authenticationExpired
+        case accountUnavailable
     }
 
     enum AuthenticationError: Error {
@@ -56,6 +58,15 @@ final class UserSessionManager: ObservableObject {
     @Published
     private(set) var currentSession: UserSession?
 
+    struct ReauthenticationRequest {
+
+        let server: ServerState
+        let user: UserState
+    }
+
+    @Published
+    private(set) var reauthenticationRequest: ReauthenticationRequest?
+
     @Published
     private(set) var pendingDeepLink: DeepLink?
 
@@ -70,6 +81,9 @@ final class UserSessionManager: ObservableObject {
 
     @MainActor
     private var sessionTransition: (id: UUID, task: Task<Void, Never>)?
+
+    @MainActor
+    private var currentUserChanges: AnyCancellable?
 
     @MainActor
     var hasActivePlayback: Bool {
@@ -107,6 +121,7 @@ final class UserSessionManager: ObservableObject {
 
     @MainActor
     func signIn(userID: String) async throws {
+        reauthenticationRequest = nil
         Defaults[.lastSignedInUserID] = .signedIn(userID: userID)
         try await updateCurrentSession(with: resolveStoredSession())
 
@@ -119,13 +134,23 @@ final class UserSessionManager: ObservableObject {
     func signOut(reason: SignOutReason) async {
         guard currentSession != nil || sessionTransition != nil else { return }
 
+        let expiredSession = reason == .authenticationExpired ? currentSession : nil
         Defaults[.lastSignedInUserID] = .signedOut
         await updateCurrentSession(with: nil)
+        if let expiredSession, currentSession == nil, Defaults[.lastSignedInUserID] == .signedOut {
+            reauthenticationRequest = .init(server: expiredSession.server, user: expiredSession.user)
+        }
 
         logger.info(
             "Signed out current user",
             metadata: ["reason": .string(String(describing: reason))]
         )
+    }
+
+    @MainActor
+    func consumeReauthenticationRequest() -> ReauthenticationRequest? {
+        defer { reauthenticationRequest = nil }
+        return reauthenticationRequest
     }
 
     @MainActor
@@ -250,7 +275,7 @@ final class UserSessionManager: ObservableObject {
 
         do {
             try await currentSession.server.updateServerInfo()
-            try await currentSession.user.updateUserData(server: currentSession.server)
+            _ = try await currentSession.getUser(id: currentSession.user.id)
 
             Defaults[.lastServerInformationRefreshDate] = Date.now
         } catch {
@@ -306,6 +331,7 @@ final class UserSessionManager: ObservableObject {
     private func applyCurrentSession(_ newSession: UserSession?) async {
         let previousSession = currentSession
 
+        currentUserChanges = nil
         await stopActivePlayback()
         previousSession?.willStop()
         await newSession?.willStart()
@@ -320,6 +346,26 @@ final class UserSessionManager: ObservableObject {
         } else {
             state = .signedIn
         }
+
+        currentUserChanges = newSession?.users
+            .changes
+            .sink { [weak self, weak newSession] change in
+                guard let session = newSession else { return }
+
+                switch change {
+                case let .updated(user):
+                    guard user.id == session.user.id, user.policy?.isDisabled == true else { return }
+
+                case let .deleted(id):
+                    guard id == session.user.id else { return }
+                }
+
+                Task { @MainActor [weak self, weak session] in
+                    guard let self, let session, self.currentSession === session else { return }
+
+                    await self.signOut(reason: .accountUnavailable)
+                }
+            }
 
         newSession?.didStart()
     }

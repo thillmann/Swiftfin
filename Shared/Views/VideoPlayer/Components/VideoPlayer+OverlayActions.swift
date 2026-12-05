@@ -18,13 +18,7 @@ extension VideoPlayer {
         @Environment(ViewState.self)
         private var viewState
 
-        @FocusState
-        private var focusedAction: String?
-
-        private var actions: [ViewState.OverlayAction] {
-            viewState.visibleElements.contains(.overlayActions) ? viewState.overlayActions : []
-        }
-
+        @ContentBuilder
         var body: some View {
             ViewThatFits(in: .horizontal) {
                 buttons(axis: .horizontal)
@@ -41,45 +35,101 @@ extension VideoPlayer {
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
             #if os(tvOS)
-                .focusSection()
-                .onMoveCommand { direction in
-                    if viewState.presentation == .hidden, direction == .up || direction == .down {
-                        viewState.showControls()
-                    }
-                }
-                .onChange(of: actions.map(\.id), initial: true) { oldIDs, _ in
-                    viewState.updateOverlayActionFocus(previousIDs: oldIDs)
-                }
-                .onChange(of: viewState.presentation) {
+            .focusSection()
+            .onChange(of: viewState.overlayActions.map(\.focusID), initial: true) { oldIDs, _ in
+                viewState.updateOverlayActionFocus(previousIDs: oldIDs)
+            }
+            // Fork: prompts stay visible with the controls, so hand focus to playback when they appear.
+            .onChange(of: viewState.presentation) {
+                viewState.updateOverlayActionFocus()
+            }
+            .onChange(of: viewState.isPresentingCloseConfirmation) {
+                if !viewState.isPresentingCloseConfirmation {
                     viewState.updateOverlayActionFocus()
                 }
-                .onChange(of: viewState.isPresentingCloseConfirmation) {
-                    if !viewState.isPresentingCloseConfirmation {
-                        viewState.updateOverlayActionFocus()
-                    }
-                }
+            }
             #endif
         }
 
+        @ContentBuilder
         private func buttons(axis: Axis) -> some View {
             let layout = axis == .horizontal
                 ? AnyLayout(HStackLayout(spacing: viewLayout.isLarge ? 24 : 12))
                 : AnyLayout(VStackLayout(alignment: .trailing, spacing: 12))
 
-            return layout {
-                ForEach(actions) { action in
-                    Button {
-                        viewState.performOverlayAction(action.id)
-                    } label: {
-                        if let systemImage = action.button.systemImage {
-                            Label(action.button.title, systemImage: systemImage)
-                        } else {
-                            Text(action.button.title)
+            layout {
+                ForEach(viewState.overlayActions) { action in
+                    OverlayActionButton(action: action)
+                }
+            }
+        }
+    }
+
+    private struct OverlayActionButton: View {
+
+        @Environment(ViewState.self)
+        private var viewState
+
+        @GestureState(resetTransaction: Transaction(animation: .spring(duration: 0.3)))
+        private var dragOffset: CGFloat = 0
+
+        @State
+        private var dismissalOffset: CGFloat?
+
+        let action: VideoPlayerOverlayAction
+
+        @ContentBuilder
+        var body: some View {
+            let offset = dismissalOffset ?? dragOffset
+
+            Button {
+                viewState.performOverlayAction(action.id)
+            } label: {
+                action.label
+            }
+            .overlayActionButtonStyle()
+            .coordinatedFocus(action.focusID)
+            .offset(x: offset)
+            .opacity(1 - min(abs(offset) / 60, 1))
+            #if os(iOS)
+            .highPriorityGesture(
+                DragGesture(minimumDistance: 10)
+                    .updating($dragOffset) { value, offset, _ in
+                        offset = value.translation.width
+                    }
+                    .onEnded { value in
+                        let distance = value.predictedEndTranslation.width
+                        if abs(distance) > 120 {
+                            dismiss(offset: distance < 0 ? -60 : 60)
                         }
                     }
-                    .overlayActionButtonStyle()
-                    .coordinatedFocus(action.id.focusID, selection: $focusedAction)
+            )
+            #else
+            // Fork: while the controls are visible the prompts sit above them, so moves
+            // navigate focus normally; dismissing by moving sideways only applies on its own.
+            .onMoveCommand(perform: moveCommandAction)
+            #endif
+        }
+
+        #if os(tvOS)
+        private var moveCommandAction: ((MoveCommandDirection) -> Void)? {
+            guard viewState.presentation == .hidden else { return nil }
+
+            return { direction in
+                switch direction {
+                case .left: dismiss(offset: -60)
+                case .right: dismiss(offset: 60)
+                case .up, .down: viewState.showControls()
+                default: break
                 }
+            }
+        }
+        #endif
+
+        private func dismiss(offset: CGFloat) {
+            withAnimation(.easeOut(duration: 0.25)) {
+                dismissalOffset = offset
+                viewState.dismissOverlayAction(action.id)
             }
         }
     }
@@ -87,10 +137,10 @@ extension VideoPlayer {
 
 private extension View {
 
-    /// The player's own tab buttons (Info, Queue, …) in their selected state, so
+    /// Fork: the player's own tab buttons (Info, Queue, …) in their selected state, so
     /// prompts like "Next episode" read as part of the player rather than a
     /// separate floating control.
-    @ViewBuilder
+    @ContentBuilder
     func overlayActionButtonStyle() -> some View {
         #if os(tvOS)
         buttonStyle(VideoPlayer.UIContainerViewController.SupplementContainerView.SupplementTitleButtonStyle())

@@ -31,6 +31,7 @@ struct PlaybackAdjustmentSlider: View {
         )
     }
 
+    @ContentBuilder
     private var slider: some View {
         #if os(tvOS)
         SliderContainer(
@@ -60,6 +61,7 @@ struct PlaybackAdjustmentSlider: View {
         #endif
     }
 
+    @ContentBuilder
     private var presetButtons: some View {
         ForEach(presets, id: \.self) { preset in
             Button {
@@ -73,6 +75,7 @@ struct PlaybackAdjustmentSlider: View {
         }
     }
 
+    @ContentBuilder
     var body: some View {
         VStack(spacing: viewLayout.isLarge ? 24 : 12) {
             Text(formatValue(value))
@@ -145,7 +148,6 @@ struct PlaybackAdjustmentSlider: View {
                 .buttonStyle(.capsule)
                 .padding(.top, viewLayout.isLarge ? 8 : 4)
         }
-        .controlSize(viewLayout.isLarge ? .large : .regular)
         .accessibilityElement(children: .contain)
     }
 }

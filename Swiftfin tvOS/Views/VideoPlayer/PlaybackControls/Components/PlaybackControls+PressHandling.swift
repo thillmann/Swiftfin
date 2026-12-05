@@ -13,12 +13,14 @@ extension VideoPlayer.PlaybackControls {
     func handlePressEvent(_ press: VideoPlayer.UIContainerViewController.PressEvent) {
         let isSeekPress = press.type == .leftArrow || press.type == .rightArrow
 
+        // Fork: prompts stay visible with the controls. Then a focused prompt keeps
+        // left/right for focus movement, and other presses reach the controls.
         if isSeekPress, viewState.isOverlayActionFocused {
             press.resolve(.fallback)
             return
         }
 
-        if viewState.presentation == .hidden, viewState.isPresentingOverlayActions {
+        if viewState.presentation == .hidden, !viewState.overlayActions.isEmpty {
             if isSeekPress {
                 press.resolve(.fallback)
                 return
@@ -35,8 +37,7 @@ extension VideoPlayer.PlaybackControls {
            isSeekPress,
            mediaSession.canSeek,
            !viewState.isPresentingSupplement,
-           viewState.presentation == .hidden || viewState.presentation == .progress || viewState.isProgressBarFocused
-        {
+           viewState.presentation == .hidden || viewState.presentation == .progress || viewState.isProgressBarFocused {
             seekingPress = press.type
             viewState.showProgress()
         }

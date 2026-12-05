@@ -44,6 +44,7 @@ struct Router: DynamicProperty {
 
     @MainActor
     struct Wrapper {
+
         let router: NavigationCoordinator.Router
         let dismissAction: DismissAction
         let dismissPresentedRoute: (@MainActor () -> Void)?
@@ -106,7 +107,7 @@ struct Router: DynamicProperty {
         }
     }
 
-    // `.dismiss` causes changes on disappear
+    /// `.dismiss` causes changes on disappear
     @Environment(\.self)
     private var environment
 

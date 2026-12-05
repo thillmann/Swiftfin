@@ -16,8 +16,12 @@ extension ChannelLibraryView {
 
     struct DetailedChannelView: View {
 
-        @Default(.accentColor)
-        private var accentColor
+        @AppTheme
+        private var theme
+
+        private var accentColor: Color {
+            theme.accentColor
+        }
 
         @State
         private var contentSize: CGSize = .zero

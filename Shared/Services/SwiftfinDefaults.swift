@@ -30,73 +30,27 @@ extension UserDefaults {
     // MARK: User
 
     static var currentUserSuite: UserDefaults {
-        userSuite(id: currentUserSuiteID)
+        userSuite(id: currentUserSuiteName)
     }
 
-    fileprivate static var currentUserSuiteID: String {
+    fileprivate static var currentUserSuiteName: String {
         switch Defaults[.lastSignedInUserID] {
         case .signedOut:
             "default"
+
         case let .signedIn(userID):
             userID
         }
     }
 
     static func userSuite(id: String) -> UserDefaults {
-        UserKeyCache.suite(id: id)
-    }
-}
-
-/// User-scoped keys are computed properties so they follow the signed-in user.
-/// Creating a `UserDefaults` suite and a `Defaults.Key` (which registers its
-/// default) on every read is costly in views that read settings while scrolling,
-/// so both are created once per user and reused.
-private enum UserKeyCache {
-
-    private static let lock = NSLock()
-
-    private nonisolated(unsafe) static var suites: [String: UserDefaults] = [:]
-    private nonisolated(unsafe) static var keys: [String: Defaults._AnyKey] = [:]
-
-    static func suite(id: String) -> UserDefaults {
-        lock.lock()
-        defer { lock.unlock() }
-
-        if let suite = suites[id] {
-            return suite
-        }
-
-        let suite = UserDefaults(suiteName: id)!
-        suites[id] = suite
-        return suite
-    }
-
-    static func key<Value: Defaults.Serializable>(
-        _ name: String,
-        default defaultValue: Value,
-        userID: String
-    ) -> Defaults.Key<Value> {
-        let cacheKey = "\(userID)\u{1F}\(name)"
-
-        lock.lock()
-        let cached = keys[cacheKey] as? Defaults.Key<Value>
-        lock.unlock()
-
-        if let cached {
-            return cached
-        }
-
-        let key = Defaults.Key(name, default: defaultValue, suite: suite(id: userID))
-
-        lock.lock()
-        keys[cacheKey] = key
-        lock.unlock()
-
-        return key
+        UserDefaults(suiteName: id)!
     }
 }
 
 private extension Defaults.Keys {
+
+    static let userKeys = DefaultsKeyCache()
 
     static func AppKey<Value: Defaults.Serializable>(_ name: String) -> Key<Value?> {
         Key(name, suite: .appSuite)
@@ -107,7 +61,7 @@ private extension Defaults.Keys {
     }
 
     static func UserKey<Value: Defaults.Serializable>(_ name: String, default: Value) -> Key<Value> {
-        UserKeyCache.key(name, default: `default`, userID: UserDefaults.currentUserSuiteID)
+        userKeys.key(name, default: `default`, suiteName: UserDefaults.currentUserSuiteName)
     }
 }
 
@@ -115,20 +69,7 @@ private extension Defaults.Keys {
 
 extension Defaults.Keys {
 
-    /// The _real_ accent color key to be used.
-    ///
-    /// This is set externally whenever the app or user accent colors change,
-    /// depending on the current app state.
-    static var accentColor: Key<Color> = AppKey("accentColor", default: .jellyfinPurple)
-
-    /// The _real_ appearance key to be used.
-    ///
-    /// This is set externally whenever the app or user appearances change,
-    /// depending on the current app state.
-    static let appearance: Key<AppAppearance> = AppKey("appearance", default: .system)
-
     /// The appearance default for non-user contexts.
-    /// /// Only use for `set`, use `appearance` for `get`.
     static let appAppearance: Key<AppAppearance> = AppKey("appAppearance", default: .system)
 
     static let backgroundSignOutInterval: Key<TimeInterval> = AppKey("backgroundSignOutInterval", default: 3600)
@@ -150,16 +91,14 @@ extension Defaults.Keys {
 
 extension Defaults.Keys {
 
-    /// The accent color default for user contexts.
-    /// Only use for `set`, use `accentColor` for `get`.
-    static var userAccentColor: Key<Color> {
-        UserKey("userAccentColor", default: .jellyfinPurple)
+    /// The saved accent color for a specific user.
+    static func userAccentColor(userID: String) -> Key<Color> {
+        userKeys.key("userAccentColor", default: .jellyfinPurple, suiteName: userID)
     }
 
-    /// The appearance default for user contexts.
-    /// /// Only use for `set`, use `appearance` for `get`.
-    static var userAppearance: Key<AppAppearance> {
-        UserKey("userAppearance", default: .system)
+    /// The saved appearance for a specific user.
+    static func userAppearance(userID: String) -> Key<AppAppearance> {
+        userKeys.key("userAppearance", default: .system, suiteName: userID)
     }
 
     enum Customization {
@@ -319,6 +258,11 @@ extension Defaults.Keys {
                 UserKey("libraryRememberLayout", default: false)
             }
 
+            static var rememberFilters: Key<Bool> {
+                UserKey("libraryRememberFilters", default: false)
+            }
+
+            /// Used by the platform paging libraries, which remember only sort order.
             static var rememberSort: Key<Bool> {
                 UserKey("libraryRememberSort", default: false)
             }
@@ -359,14 +303,6 @@ extension Defaults.Keys {
 
     enum VideoPlayer {
 
-        static var appMaximumBitrate: Key<PlaybackBitrate> {
-            UserKey("appMaximumBitrate", default: .max)
-        }
-
-        static var appMaximumBitrateTest: Key<PlaybackBitrateTestSize> {
-            UserKey("appMaximumBitrateTest", default: .regular)
-        }
-
         static var autoPlayEnabled: Key<Bool> {
             UserKey("autoPlayEnabled", default: true)
         }
@@ -386,6 +322,10 @@ extension Defaults.Keys {
             UserKey("jumpForwardLength", default: .fifteen)
         }
 
+        static var mediaSegments: Key<MediaSegmentConfiguration> {
+            UserKey("videoPlayerMediaSegments", default: .default)
+        }
+
         static var menuActionButtons: Key<[VideoPlayerActionButton]> {
             UserKey(
                 "menuActionButtons",
@@ -395,6 +335,10 @@ extension Defaults.Keys {
 
         static var resumeOffset: Key<Int> {
             UserKey("resumeOffset", default: 0)
+        }
+
+        static var sleepTimerAction: Key<SleepTimerAction> {
+            UserKey("sleepTimerAction", default: .pause)
         }
 
         static var supplements: Key<[VideoPlayerSupplementType]> {
@@ -456,7 +400,7 @@ extension Defaults.Keys {
                 UserKey("chapterSlider", default: true)
             }
 
-            // Timestamp
+            /// Timestamp
             static var trailingTimestampType: Key<TrailingTimestampType> {
                 UserKey("trailingTimestamp", default: .timeLeft)
             }
@@ -493,13 +437,6 @@ extension Defaults.Keys {
             }
         }
 
-        enum Subtitle {
-
-            static var captionProfileID: Key<String> {
-                UserKey("captionProfileID", default: "")
-            }
-        }
-
         enum Transition {
 
             static var automaticPictureInPicture: Key<Bool> {
@@ -512,7 +449,7 @@ extension Defaults.Keys {
         }
     }
 
-    // Experimental settings
+    /// Experimental settings
     enum Experimental {
 
         // TODO: don't use L10n key as key, just used to not

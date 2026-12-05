@@ -13,15 +13,20 @@ import SwiftUI
 
 class UIPreferencesHostingController: UIHostingController<AnyView> {
 
-    init(@ViewBuilder content: () -> some View) {
-
+    init(@ContentBuilder content: () -> some View) {
         #if os(iOS)
         _ = UIViewController.forwardOrientationPreferences
         #endif
 
-        var box = WeakBox<UIPreferencesHostingController>(value: nil)
+        super.init(rootView: AnyView(EmptyView()))
 
-        let rootView = AnyView(
+        setContent(content: content)
+    }
+
+    func setContent(@ContentBuilder content: () -> some View) {
+        let box = WeakBox(value: self)
+
+        rootView = AnyView(
             content()
             #if os(iOS)
                 .onPreferenceChange(KeyCommandsPreferenceKey.self) {
@@ -42,10 +47,6 @@ class UIPreferencesHostingController: UIHostingController<AnyView> {
                 }
             #endif
         )
-
-        super.init(rootView: rootView)
-
-        box.value = self
     }
 
     @available(*, unavailable)
@@ -146,8 +147,9 @@ class UIPreferencesHostingController: UIHostingController<AnyView> {
     private var _pressCommandActions: [PressCommandAction] = []
 
     override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
-        guard let buttonPress = presses.first?.type, let action = _pressCommandActions
-            .first(where: { $0.press == buttonPress }) else { return }
+        guard let buttonPress = presses.first?.type,
+              let action = _pressCommandActions
+                .first(where: { $0.press == buttonPress }) else { return }
 
         action.action()
     }

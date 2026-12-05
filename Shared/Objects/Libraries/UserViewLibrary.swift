@@ -38,9 +38,9 @@ struct UserViewLibrary: PagingLibrary {
         let request = Paths.getUserViews(parameters: parameters)
 
         async let userViews = pageState.userSession.client.send(request)
-        async let currentUser = pageState.userSession.client.send(Paths.getCurrentUser)
+        async let currentUser = pageState.userSession.getUser(id: pageState.userSession.user.id)
 
-        let excludedLibraryIDs = try await currentUser.value.configuration?.myMediaExcludes ?? []
+        let excludedLibraryIDs = try await currentUser.value?.configuration?.myMediaExcludes ?? []
         let response = try await userViews
 
         return try pageState.items(from: response)
@@ -61,10 +61,23 @@ struct UserViewLibrary: PagingLibrary {
     }
 }
 
-enum UserViewLibraryElement: Displayable, Hashable, Identifiable, LibraryElement, SystemImageable {
+@MainActor
+enum UserViewLibraryElement: Hashable, Identifiable {
 
     case favorites
     case userView(ItemEntry)
+
+    nonisolated var id: String {
+        switch self {
+        case .favorites:
+            "favorites"
+        case let .userView(item):
+            item.itemID
+        }
+    }
+}
+
+extension UserViewLibraryElement: @MainActor LibraryElement {
 
     static var supportedLibraryStyleOptions: LibraryStyleOptions {
         BaseItemKind.libraryStyleOptions(for: [.userView])
@@ -76,28 +89,6 @@ enum UserViewLibraryElement: Displayable, Hashable, Identifiable, LibraryElement
             L10n.favorites
         case let .userView(item):
             item.displayTitle
-        }
-    }
-
-    var id: String {
-        switch self {
-        case .favorites:
-            "favorites"
-        case let .userView(item):
-            item.itemID
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .favorites:
-            "heart.fill"
-        case let .userView(item):
-            if item.snapshot.collectionType == .livetv {
-                "tv"
-            } else {
-                "folder.fill"
-            }
         }
     }
 
@@ -141,6 +132,7 @@ enum UserViewLibraryElement: Displayable, Hashable, Identifiable, LibraryElement
         }
     }
 
+    @ContentBuilder
     func makeBody(
         libraryStyle: LibraryStyle,
         action: (() -> Void)?
@@ -156,6 +148,22 @@ enum UserViewLibraryElement: Displayable, Hashable, Identifiable, LibraryElement
         .contextMenu {
             if case let .userView(item) = self {
                 ShuffleButton(item: item.snapshot)
+            }
+        }
+    }
+}
+
+extension UserViewLibraryElement: @MainActor SystemImageable {
+
+    var systemImage: String {
+        switch self {
+        case .favorites:
+            "heart.fill"
+        case let .userView(item):
+            if item.snapshot.collectionType == .livetv {
+                "tv"
+            } else {
+                "folder.fill"
             }
         }
     }
@@ -186,6 +194,7 @@ private struct UserViewLibraryGridElement: View {
         }
     }
 
+    @ContentBuilder
     var body: some View {
         Button {
             element.libraryDidSelectElement(router: router, in: namespace)
@@ -223,6 +232,7 @@ private struct UserViewLibraryGridElement: View {
         .accessibilityLabel(element.displayTitle)
     }
 
+    @ContentBuilder
     private var titleLabel: some View {
         Text(element.displayTitle)
             .font(.title2)
@@ -232,6 +242,7 @@ private struct UserViewLibraryGridElement: View {
             .frame(alignment: .center)
     }
 
+    @ContentBuilder
     private func titleLabelOverlay(with content: some View) -> some View {
         ZStack {
             content
@@ -270,6 +281,7 @@ private struct UserViewLibraryListElement: View {
 
     let element: UserViewLibraryElement
 
+    @ContentBuilder
     var body: some View {
         ListRow(insets: .init(vertical: 8, horizontal: viewLayout.edgePadding)) {
             imageView
@@ -293,6 +305,7 @@ private struct UserViewLibraryListElement: View {
         }
     }
 
+    @ContentBuilder
     private var imageView: some View {
         ZStack {
             Color.secondarySystemFill

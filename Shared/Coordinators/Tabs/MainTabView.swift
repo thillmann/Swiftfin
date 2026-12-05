@@ -95,6 +95,7 @@ struct MainTabView: View {
                 coordinator: tab.coordinator
             ) {
                 tab.item.content
+                    .withViewContext(.isTabRoot)
             }
             .environmentObject(tabCoordinator)
             #if os(iOS)
@@ -191,6 +192,7 @@ struct MainTabView: View {
         #endif
     }
 
+    @ContentBuilder
     var body: some View {
         selectedTabView
             .onAppear {
@@ -268,6 +270,7 @@ private struct NativeSearchTabView<Content: View>: View {
         self.content = content()
     }
 
+    @ContentBuilder
     var body: some View {
         content
             .searchable(text: $searchQueryState.query, prompt: L10n.search)

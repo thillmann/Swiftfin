@@ -39,6 +39,7 @@ struct MediaPlaybackConfiguration {
     var secondarySubtitleOffset: Duration = .zero
     var disabledSubtitleTracks: SubtitleTrackSelection?
     var continuation: MediaPlaybackContinuation?
+    var segmentHistory: VideoPlayerOverlayActionStore.SegmentHistory?
     /// Plays a completed download from local storage instead of resolving with the server.
     var offlineRecordID: String?
 
@@ -110,6 +111,7 @@ struct MediaPlaybackConfiguration {
         secondarySubtitleOffset = .zero
         disabledSubtitleTracks = nil
         continuation = nil
+        segmentHistory = nil
     }
 
     /// Resolve choices before the server negotiates audio and burned-in subtitles.

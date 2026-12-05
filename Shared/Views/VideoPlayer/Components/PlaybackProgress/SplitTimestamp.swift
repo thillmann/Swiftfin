@@ -66,7 +66,7 @@ extension VideoPlayer.PlaybackControls {
             viewState.scrubbedSeconds
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var playbackStatusIndicator: some View {
             if mediaSession.activity == .loading || mediaSession.playbackState.isBuffering {
                 ProgressView()
@@ -86,37 +86,52 @@ extension VideoPlayer.PlaybackControls {
             }
         }
 
-        private var leadingTimestamp: some View {
-            HStack(spacing: 2) {
-
-                Text(scrubbedSeconds, format: .runtime)
-                    .accessibilityIdentifier("playbackElapsedTime")
-
-                Group {
-                    // swiftlint:disable:next hard_coded_display_string
-                    Text("/")
-
-                    Text(mediaSession.seconds, format: .runtime)
-                }
-                .foregroundStyle(.secondary)
-                .isVisible(isScrubbing)
+        @ContentBuilder
+        private func timestampLabel(alignment: Alignment, @ContentBuilder content: @escaping (Bool) -> some View) -> some View {
+            AlternateLayoutView(alignment: alignment) {
+                content(isScrubbing)
+            } content: {
+                content(true)
+                    .fixedSize(horizontal: !isScrubbing, vertical: false)
             }
         }
 
-        private var trailingTimestamp: some View {
+        @ContentBuilder
+        private func leadingTimestamp(includesDetail: Bool) -> some View {
             HStack(spacing: 2) {
-                Group {
-                    if let runtime = mediaSession.item.runtime {
-                        Text(runtime - mediaSession.seconds, format: .runtime)
-                    } else {
-                        Text(verbatim: .emptyRuntime)
-                    }
+                Text(scrubbedSeconds, format: .runtime)
+                    .accessibilityIdentifier("playbackElapsedTime")
 
-                    // swiftlint:disable:next hard_coded_display_string
-                    Text("/")
+                if includesDetail {
+                    Group {
+                        // swiftlint:disable:next hard_coded_display_string
+                        Text("/")
+
+                        Text(viewState.playbackSeconds, format: .runtime)
+                    }
+                    .foregroundStyle(.secondary)
+                    .isVisible(isScrubbing)
                 }
-                .foregroundStyle(.secondary)
-                .isVisible(isScrubbing)
+            }
+        }
+
+        @ContentBuilder
+        private func trailingTimestamp(includesDetail: Bool) -> some View {
+            HStack(spacing: 2) {
+                if includesDetail {
+                    Group {
+                        if let runtime = mediaSession.item.runtime {
+                            Text(runtime - viewState.playbackSeconds, format: .runtime)
+                        } else {
+                            Text(verbatim: .emptyRuntime)
+                        }
+
+                        // swiftlint:disable:next hard_coded_display_string
+                        Text("/")
+                    }
+                    .foregroundStyle(.secondary)
+                    .isVisible(isScrubbing)
+                }
 
                 if let runtime = mediaSession.item.runtime {
                     switch trailingTimestampType {
@@ -133,6 +148,23 @@ extension VideoPlayer.PlaybackControls {
             }
         }
 
+        private var trailingAccessibilityLabel: String {
+            switch trailingTimestampType {
+            case .timeLeft: L10n.timeLeft
+            case .totalTime: L10n.totalTime
+            }
+        }
+
+        private var trailingAccessibilityValue: String {
+            guard let runtime = mediaSession.item.runtime else { return L10n.unknown }
+
+            return switch trailingTimestampType {
+            case .timeLeft: (runtime - scrubbedSeconds).formatted(.spokenRuntime)
+            case .totalTime: runtime.formatted(.spokenRuntime)
+            }
+        }
+
+        @ContentBuilder
         var standardView: some View {
             HStack {
                 Button {
@@ -143,9 +175,12 @@ extension VideoPlayer.PlaybackControls {
                         trailingTimestampType = .timeLeft
                     }
                 } label: {
-                    leadingTimestamp
+                    timestampLabel(alignment: .leading, content: leadingTimestamp)
                 }
                 .foregroundStyle(.primary, .secondary)
+                .accessibilityLabel(L10n.timeElapsed)
+                .accessibilityValue(scrubbedSeconds.formatted(.spokenRuntime))
+                .accessibilityHint(L10n.trailingTimestampAccessibilityHint)
 
                 Spacer()
 
@@ -157,9 +192,12 @@ extension VideoPlayer.PlaybackControls {
                         trailingTimestampType = .timeLeft
                     }
                 } label: {
-                    trailingTimestamp
+                    timestampLabel(alignment: .trailing, content: trailingTimestamp)
                 }
                 .foregroundStyle(.primary, .secondary)
+                .accessibilityLabel(trailingAccessibilityLabel)
+                .accessibilityValue(trailingAccessibilityValue)
+                .accessibilityHint(L10n.trailingTimestampAccessibilityHint)
             }
             .font(.caption2)
             .monospacedDigit()
@@ -167,6 +205,7 @@ extension VideoPlayer.PlaybackControls {
             .foregroundStyle(isScrubbing ? .primary : .secondary, .secondary)
         }
 
+        @ContentBuilder
         var largeView: some View {
             ZStack {
                 if let runtime = mediaSession.item.runtime {

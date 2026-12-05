@@ -37,6 +37,7 @@ struct PosterHStack<
         #endif
     }
 
+    @ContentBuilder
     var body: some View {
         CollectionHStack(
             uniqueElements: elements,
@@ -54,9 +55,7 @@ struct PosterHStack<
         .insets(horizontal: viewLayout.edgePadding)
         .itemSpacing(viewLayout.itemSpacing)
         .scrollBehavior(.continuousLeadingEdge)
-        #if os(iOS)
-            .contentInsetAdjustmentBehavior(.never)
-        #endif
-            .withViewContext(.isThumb)
+        .contentInsetAdjustmentBehavior(.never)
+        .withViewContext(.isThumb)
     }
 }

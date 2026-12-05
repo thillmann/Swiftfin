@@ -16,9 +16,11 @@ extension FocusedValues {
 
 // MARK: - Form Overloads
 
+@ContentBuilder
+@MainActor
 func Form(
     systemImage: String,
-    @ViewBuilder content: @escaping () -> some View
+    @ContentBuilder content: @escaping @MainActor () -> some View
 ) -> some View {
     PlatformForm(content: content) {
         Image(systemName: systemImage)
@@ -28,9 +30,11 @@ func Form(
     }
 }
 
+@ContentBuilder
+@MainActor
 func Form(
     image: ImageResource,
-    @ViewBuilder content: @escaping () -> some View
+    @ContentBuilder content: @escaping @MainActor () -> some View
 ) -> some View {
     PlatformForm(content: content) {
         Image(image)
@@ -40,11 +44,24 @@ func Form(
     }
 }
 
+@ContentBuilder
+@MainActor
 func Form(
-    @ViewBuilder content: @escaping () -> some View,
-    @ViewBuilder image: @escaping () -> some View
+    @ContentBuilder content: @escaping @MainActor () -> some View,
+    @ContentBuilder image: @escaping @MainActor () -> some View
 ) -> some View {
     PlatformForm(content: content, image: image)
+}
+
+private struct PrimaryToggleStyle: ToggleStyle {
+
+    @ContentBuilder
+    func makeBody(configuration: Configuration) -> some View {
+        Toggle(isOn: configuration.$isOn) {
+            configuration.label
+                .foregroundStyle(Color.primary)
+        }
+    }
 }
 
 // MARK: - Platform Form
@@ -58,13 +75,14 @@ private struct PlatformForm<Image: View, Content: View>: PresentationView {
     private let image: Image
 
     init(
-        @ViewBuilder content: @escaping () -> Content,
-        @ViewBuilder image: @escaping () -> Image
+        @ContentBuilder content: @escaping @MainActor () -> Content,
+        @ContentBuilder image: @escaping @MainActor () -> Image
     ) {
         self.content = content()
         self.image = image()
     }
 
+    @ContentBuilder
     var standardView: some View {
         Form {
             content
@@ -72,6 +90,7 @@ private struct PlatformForm<Image: View, Content: View>: PresentationView {
         .toolbarTitleDisplayMode(.inline)
     }
 
+    @ContentBuilder
     var largeView: some View {
         HStack {
             descriptionView
@@ -81,6 +100,7 @@ private struct PlatformForm<Image: View, Content: View>: PresentationView {
                 content
             }
             .scrollClipDisabled()
+            .toggleStyle(PrimaryToggleStyle())
             .mask(extendedBy: .init(vertical: 20, horizontal: 100)) {
                 VStack(spacing: 0) {
                     LinearGradient(
@@ -103,6 +123,7 @@ private struct PlatformForm<Image: View, Content: View>: PresentationView {
         }
     }
 
+    @ContentBuilder
     private var descriptionView: some View {
         ZStack {
             image
@@ -114,6 +135,7 @@ private struct PlatformForm<Image: View, Content: View>: PresentationView {
         .animation(.linear(duration: 0.2), value: focusedLearnMore == nil)
     }
 
+    @ContentBuilder
     private func learnMoreModal(_ content: AnyView) -> some View {
         Marquee(axis: .vertical, resetType: .bounce, speed: 30, fade: 20) {
             VStack(alignment: .leading, spacing: 16) {

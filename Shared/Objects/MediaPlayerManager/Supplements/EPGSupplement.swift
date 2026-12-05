@@ -19,6 +19,7 @@ struct EPGSupplement {
 
 extension EPGSupplement: VideoPlayerSupplement {
 
+    @ContentBuilder
     var body: some View {
         GuideOverlay()
     }
@@ -33,16 +34,17 @@ extension EPGSupplement: VideoPlayerSupplement {
         @State
         private var lastSuccessfulRefresh = Date.distantPast
 
-        @StateObject
+        @State
         private var viewModel = EPGViewModel()
 
         private let refreshInterval: TimeInterval = 3 * 60
 
+        @ContentBuilder
         private var content: some View {
             EPGLoadableView(viewModel: viewModel) {
                 EPGContentView(
-                    viewModel: viewModel,
                     selectedChannelID: mediaSession.item.id,
+                    viewModel: viewModel,
                     action: select
                 )
             }
@@ -78,10 +80,12 @@ extension EPGSupplement: VideoPlayerSupplement {
             .focusSection()
         }
 
+        @ContentBuilder
         var standardView: some View {
             content
         }
 
+        @ContentBuilder
         var largeView: some View {
             content
                 .focusSection()

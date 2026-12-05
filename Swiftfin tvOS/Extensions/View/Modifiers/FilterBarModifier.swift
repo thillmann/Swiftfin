@@ -20,39 +20,46 @@ struct FilterBarModifier: ViewModifier {
     @FocusState
     private var focusedFilter: FilterTrack.FocusTarget?
 
-    @ObservedObject
-    var viewModel: FilterViewModel
-
     let types: [ItemFilterType]
+    let viewModel: FilterViewModel
 
     private var edge: HorizontalEdge {
         letterPickerOrientation == .trailing ? .leading : .trailing
     }
 
+    private var filterDiameter: CGFloat {
+        FilterTrack.metrics(for: viewLayout).minimumHeight
+    }
+
+    @ContentBuilder
     private var filters: some View {
+        let availableTypes = viewModel.availableFilterTypes(from: types)
+
         VStack(spacing: 20) {
             ForEach(subviews: FilterTrack(
-                viewModel: viewModel,
-                types: types,
                 focus: $focusedFilter,
-                style: .compact,
-                iconEdge: edge
+                types: availableTypes,
+                viewModel: viewModel,
+                iconEdge: edge,
+                style: .compact
             )) { button in
                 Color.clear
-                    .frame(width: 64, height: 64)
+                    .frame(width: filterDiameter, height: filterDiameter)
                     .overlay(alignment: edge == .leading ? .leading : .trailing) {
                         button
                     }
             }
         }
         .scrollIfLargerThanContainer()
-        .frame(width: 64)
+        .frame(width: filterDiameter)
         .coordinatedFocusScope(
             $focusedFilter,
-            values: types.map(FilterTrack.FocusTarget.filter) + (viewModel.hasActiveFilters ? [.reset] : [])
+            values: availableTypes.map(FilterTrack.FocusTarget.filter)
+                .appending(.options, if: viewModel.hasFilterOptions)
         )
     }
 
+    @ContentBuilder
     func body(content: Content) -> some View {
         if types.isEmpty {
             content

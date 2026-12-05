@@ -13,15 +13,18 @@ struct NavigationBarFilterDrawerModifier: ViewModifier {
     @FocusState
     private var focusedFilter: FilterTrack.FocusTarget?
 
-    @ObservedObject
-    var viewModel: FilterViewModel
-
     let types: [ItemFilterType]
+    let viewModel: FilterViewModel
 
+    @ContentBuilder
     private var drawer: some View {
         ScrollView(.horizontal) {
             HStack {
-                FilterTrack(viewModel: viewModel, types: types, focus: $focusedFilter)
+                FilterTrack(
+                    focus: $focusedFilter,
+                    types: viewModel.availableFilterTypes(from: types),
+                    viewModel: viewModel
+                )
             }
         }
         .contentMargins(.horizontal, 16, for: .scrollContent)
@@ -30,6 +33,7 @@ struct NavigationBarFilterDrawerModifier: ViewModifier {
         .scrollClipDisabled()
     }
 
+    @ContentBuilder
     func body(content: Content) -> some View {
         if types.isEmpty {
             content

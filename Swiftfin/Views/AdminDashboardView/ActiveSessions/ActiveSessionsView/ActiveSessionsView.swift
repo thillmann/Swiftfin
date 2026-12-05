@@ -12,12 +12,22 @@ import SwiftUI
 
 struct ActiveSessionsView: View {
 
+    @AdaptiveLayout
+    private var viewLayout
+
     @Router
     private var router
+
+    @State
+    private var gridProxy = CollectionVGridProxy()
 
     @StateObject
     private var viewModel = ActiveSessionsViewModel()
 
+    @StoredValue(.User.libraryStyle(id: "active-sessions"))
+    private var libraryStyle: LibraryStyle
+
+    @ContentBuilder
     private var activeWithinFilterButton: some View {
         Picker(selection: $viewModel.environment.activeWithinSeconds) {
             Label(
@@ -63,6 +73,7 @@ struct ActiveSessionsView: View {
         .pickerStyle(.menu)
     }
 
+    @ContentBuilder
     private var showInactiveSessionsButton: some View {
         Picker(selection: $viewModel.environment.showSessionType) {
             ForEach(ActiveSessionFilter.allCases, id: \.self) { filter in
@@ -80,7 +91,7 @@ struct ActiveSessionsView: View {
         .pickerStyle(.menu)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var contentView: some View {
         if viewModel.sessions.isEmpty {
             ContentUnavailableView(
@@ -88,20 +99,37 @@ struct ActiveSessionsView: View {
                 systemImage: "waveform.path.ecg"
             )
         } else {
-            CollectionVGrid(
-                uniqueElements: viewModel.sessions.values,
-                layout: .columns(1, insets: .zero, itemSpacing: 0, lineSpacing: 0)
-            ) { session in
-                ActiveSessionRow(viewModel: session) {
-                    router.route(
-                        to: .activeSessionDetails(viewModel: session)
+            GeometryReader { geometry in
+                let horizontalSpacing = libraryStyle.displayType == .list ? 0 : viewLayout.itemSpacing
+
+                CollectionVGrid(
+                    uniqueElements: viewModel.sessions.values,
+                    layout: SessionViewModel.layout(
+                        for: libraryStyle,
+                        options: SessionViewModel.supportedLibraryStyleOptions,
+                        insets: EdgeInsets(
+                            top: geometry.safeAreaInsets.top + viewLayout.itemSpacing,
+                            leading: horizontalSpacing,
+                            bottom: geometry.safeAreaInsets.bottom + viewLayout.itemSpacing,
+                            trailing: horizontalSpacing
+                        ),
+                        viewLayout: viewLayout.resolving(size: geometry.size)
                     )
+                ) { session in
+                    session.makeBody(libraryStyle: libraryStyle) {
+                        router.route(
+                            to: .activeSessionDetails(viewModel: session)
+                        )
+                    }
                 }
+                .proxy(gridProxy)
+                .contentInsetAdjustmentBehavior(.never)
+                .ignoresSafeArea(edges: .vertical)
             }
-            .ignoresSafeArea(edges: .vertical)
         }
     }
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             switch viewModel.state {
@@ -123,6 +151,9 @@ struct ActiveSessionsView: View {
         .refreshable {
             viewModel.refresh()
         }
+        .onChange(of: libraryStyle) {
+            gridProxy.redraw()
+        }
         .onFirstAppear {
             viewModel.refresh()
         }
@@ -141,8 +172,18 @@ struct ActiveSessionsView: View {
                 L10n.filters,
                 systemImage: systemImage
             ) {
-                activeWithinFilterButton
-                showInactiveSessionsButton
+                Section {
+                    LibraryStyleSection(
+                        libraryStyle: $libraryStyle,
+                        options: SessionViewModel.supportedLibraryStyleOptions,
+                        canAdjustListColumns: viewLayout.canAdjustLibraryListColumns
+                    )
+                }
+
+                Section(L10n.filters) {
+                    activeWithinFilterButton
+                    showInactiveSessionsButton
+                }
             }
             .menuStyle(.button)
             .buttonStyle(.isPressed { isPressed in

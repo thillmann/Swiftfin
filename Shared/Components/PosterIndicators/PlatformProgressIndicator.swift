@@ -12,8 +12,12 @@ import SwiftUI
 
 struct PlatformProgressIndicator: View {
 
-    @Default(.accentColor)
-    private var accentColor
+    @AppTheme
+    private var theme
+
+    private var accentColor: Color {
+        theme.accentColor
+    }
 
     let progress: CGFloat
     let height: CGFloat

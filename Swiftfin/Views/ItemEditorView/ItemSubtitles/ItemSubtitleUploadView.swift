@@ -6,17 +6,16 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
-import Defaults
 import JellyfinAPI
 import SwiftUI
 import UniformTypeIdentifiers
 
 struct ItemSubtitleUploadView: View {
 
-    @Default(.accentColor)
-    private var accentColor
+    @AppTheme
+    private var theme
 
-    @ObservedObject
+    @Bindable
     var viewModel: ItemSubtitlesViewModel
 
     @Router
@@ -29,6 +28,7 @@ struct ItemSubtitleUploadView: View {
     @State
     private var selectedFile: URL?
 
+    @ContentBuilder
     var body: some View {
         Form {
             Section(L10n.options) {
@@ -57,7 +57,7 @@ struct ItemSubtitleUploadView: View {
                     .fontWeight(.semibold)
                     .backport
                     .buttonStyle(.glassProminent.shadow(false))
-                    .tint(accentColor)
+                    .tint(theme.accentColor)
                     #if os(iOS)
                         .controlSize(.large)
                     #endif
@@ -73,14 +73,11 @@ struct ItemSubtitleUploadView: View {
         .navigationTitle(L10n.subtitle)
         .toolbarTitleDisplayMode(.inline)
         .onReceive(viewModel.events) { event in
-            switch event {
-            case .deleted:
-                break
-            case .uploaded:
+            if case .uploaded = event {
                 router.dismiss()
             }
         }
-        .errorMessage($viewModel.error)
+        .errorAlert(viewModel.events)
         .navigationBarCloseButton {
             router.dismiss()
         }

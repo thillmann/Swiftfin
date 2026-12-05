@@ -51,12 +51,13 @@ struct RemoteImageSearchView: View {
         )
     }
 
+    @ContentBuilder
     var body: some View {
         ImageElementsView(
-            viewModel: remoteImageInfoViewModel.remoteImageLibrary,
             itemImageViewModel: viewModel,
             layout: layout,
-            posterType: posterType
+            posterType: posterType,
+            viewModel: remoteImageInfoViewModel.remoteImageLibrary
         )
         .toolbarTitleDisplayMode(.inline)
         .navigationTitle(imageType.displayTitle.localizedCapitalized)
@@ -88,29 +89,27 @@ extension RemoteImageSearchView {
 
     private struct ImageElementsView: View {
 
-        @ObservedObject
-        private var viewModel: PagingLibraryViewModel<RemoteImageLibrary>
-
         @Router
         private var router
 
         private let itemImageViewModel: ItemImageViewModel
         private let layout: CollectionVGridLayout
         private let posterType: PosterDisplayType
+        private let viewModel: PagingLibraryViewModel<RemoteImageLibrary>
 
         init(
-            viewModel: PagingLibraryViewModel<RemoteImageLibrary>,
             itemImageViewModel: ItemImageViewModel,
             layout: CollectionVGridLayout,
-            posterType: PosterDisplayType
+            posterType: PosterDisplayType,
+            viewModel: PagingLibraryViewModel<RemoteImageLibrary>
         ) {
-            self.viewModel = viewModel
             self.itemImageViewModel = itemImageViewModel
             self.layout = layout
             self.posterType = posterType
+            self.viewModel = viewModel
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var gridView: some View {
             if viewModel.elements.isEmpty {
                 ContentUnavailableView(
@@ -130,6 +129,7 @@ extension RemoteImageSearchView {
             }
         }
 
+        @ContentBuilder
         private func imageButton(_ image: RemoteImageInfo) -> some View {
             PosterButton(
                 item: image,
@@ -139,11 +139,13 @@ extension RemoteImageSearchView {
                     to: .remoteImageDetail(
                         viewModel: itemImageViewModel,
                         remoteImageInfo: image
-                    ), in: namespace
+                    ),
+                    in: namespace
                 )
             }
         }
 
+        @ContentBuilder
         var body: some View {
             ZStack {
                 switch viewModel.state {
@@ -161,16 +163,17 @@ extension RemoteImageSearchView {
 
     private struct ImageProvidersMenuContent: View {
 
-        @ObservedObject
+        @Bindable
         private var remoteImagesViewModel: PagingLibraryViewModel<RemoteImageLibrary>
-        @ObservedObject
-        private var providersViewModel: PagingLibraryViewModel<RemoteImageProvidersLibrary>
+
+        private let providersViewModel: PagingLibraryViewModel<RemoteImageProvidersLibrary>
 
         init(viewModel: RemoteImageInfoViewModel) {
             self.remoteImagesViewModel = viewModel.remoteImageLibrary
             self.providersViewModel = viewModel.remoteImageProvidersLibrary
         }
 
+        @ContentBuilder
         var body: some View {
             Group {
                 Toggle(
