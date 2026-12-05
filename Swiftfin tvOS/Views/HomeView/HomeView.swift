@@ -247,14 +247,15 @@ struct HomeView: View {
             case nil:
                 guard !suppressFocusExitReset else { return }
 
-                // Focus only leaves Home upward from the top rows. Further down, a nil
-                // focus is a momentary gap while scrolling fast (e.g. a lazy row still
-                // being built); resetting then scrolled the page back to the top.
+                // Leaving from the top rows is moving up into the tab bar. After a lower
+                // row it is usually a momentary gap while scrolling fast, but it can also
+                // be a fast move up whose hero focus was never reported, so wait longer
+                // before resetting to the hero.
                 switch lastFocusedSection {
                 case .cinematicResume, .cinematicRecentlyAdded, .nextUp, nil:
-                    scheduleFocusExitReset()
+                    scheduleFocusExitReset(after: .milliseconds(250))
                 default:
-                    break
+                    scheduleFocusExitReset(after: .milliseconds(600))
                 }
             }
         }
@@ -307,10 +308,10 @@ struct HomeView: View {
         }
     }
 
-    private func scheduleFocusExitReset() {
+    private func scheduleFocusExitReset(after delay: Duration) {
         focusExitResetTask = Task { @MainActor in
             do {
-                try await Task.sleep(for: .milliseconds(250))
+                try await Task.sleep(for: delay)
             } catch {
                 return
             }
