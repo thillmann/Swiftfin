@@ -18,6 +18,7 @@ extension PlatformItemView {
 
         let people: [BaseItemPerson]
 
+        @ContentBuilder
         var body: some View {
             PlatformPosterHStack(
                 title: L10n.castAndCrew.localizedCapitalized,

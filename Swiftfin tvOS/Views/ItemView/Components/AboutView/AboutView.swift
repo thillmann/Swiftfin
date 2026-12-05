@@ -33,17 +33,16 @@ extension PlatformItemView {
 
         private func mediaSourcesMatch(_ lhs: MediaSourceInfo, _ rhs: MediaSourceInfo) -> Bool {
             if let lhsID = lhs.id,
-               let rhsID = rhs.id
-            {
+               let rhsID = rhs.id {
                 return lhsID == rhsID
             }
 
             return lhs == rhs
         }
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading, spacing: 0) {
-
                 Text(L10n.about)
                     .font(.headline)
                     .fontWeight(.semibold)

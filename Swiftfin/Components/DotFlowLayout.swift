@@ -11,6 +11,7 @@ import SwiftUI
 struct DotFlowLayout: View {
 
     enum RowAlignment {
+
         case leading
         case center
     }
@@ -23,6 +24,7 @@ struct DotFlowLayout: View {
         self.rowAlignment = rowAlignment
     }
 
+    @ContentBuilder
     var body: some View {
         DotFlowLayoutContainer(rowAlignment: rowAlignment) {
             ForEach(items.indices, id: \.self) { index in
@@ -46,6 +48,7 @@ private struct DotFlowLayoutContainer: Layout {
     struct Cache {}
 
     private struct Row {
+
         let itemIndices: [Int]
         let width: CGFloat
         let height: CGFloat

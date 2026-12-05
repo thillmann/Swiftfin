@@ -23,20 +23,18 @@ extension PlatformItemView {
 
         init(
             viewModel: ItemViewModel,
-            @ViewBuilder content: @escaping () -> Content
+            @ContentBuilder content: @escaping () -> Content
         ) {
             self.content = content()
             self.viewModel = viewModel
         }
 
         private func withHeaderImageItem(
-            @ViewBuilder content: @escaping (ImageSource, Color) -> some View
+            @ContentBuilder content: @escaping (ImageSource, Color) -> some View
         ) -> some View {
-
             let item: BaseItemDto = if viewModel.item.type == .person || viewModel.item.type == .musicArtist,
                                        let typeViewModel = viewModel as? CollectionItemViewModel,
-                                       let randomItem = typeViewModel.randomItem()
-            {
+                                       let randomItem = typeViewModel.randomItem() {
                 randomItem
             } else {
                 viewModel.item
@@ -53,7 +51,7 @@ extension PlatformItemView {
                 .animation(.linear(duration: 0.1), value: imageSource.url?.hashValue)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var headerView: some View {
             GeometryReader { proxy in
                 withHeaderImageItem { imageSource, bottomColor in
@@ -65,6 +63,7 @@ extension PlatformItemView {
             }
         }
 
+        @ContentBuilder
         var body: some View {
             OffsetScrollView(heightRatio: 0.45) {
                 headerView
@@ -107,10 +106,9 @@ extension PlatformItemView.CompactPosterScrollView {
         @ObservedObject
         var viewModel: ItemViewModel
 
-        @ViewBuilder
+        @ContentBuilder
         private var rightShelfView: some View {
             VStack(alignment: .leading) {
-
                 Text(viewModel.item.displayTitle)
                     .font(.title2)
                     .lineLimit(2)
@@ -153,10 +151,10 @@ extension PlatformItemView.CompactPosterScrollView {
             }
         }
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .bottom, spacing: 12) {
-
                     PlatformPosterImage(
                         item: viewModel.item,
                         type: .portrait,
@@ -174,7 +172,6 @@ extension PlatformItemView.CompactPosterScrollView {
                 }
 
                 HStack(alignment: .center) {
-
                     if viewModel.item.presentPlayButton {
                         PlatformItemView.PlayButton(viewModel: viewModel)
                             .frame(width: 130)

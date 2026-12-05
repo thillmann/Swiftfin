@@ -33,7 +33,7 @@ extension ChannelLibraryView {
 
         private let timer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
 
-        @ViewBuilder
+        @ContentBuilder
         private var channelLogo: some View {
             VStack {
                 PlatformPosterImage(
@@ -48,7 +48,7 @@ extension ChannelLibraryView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private func programLabel(for program: BaseItemDto) -> some View {
             HStack(alignment: .top) {
                 AlternateLayoutView(alignment: .leading) {
@@ -69,7 +69,7 @@ extension ChannelLibraryView {
             .lineLimit(1)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var programListView: some View {
             VStack(alignment: .leading, spacing: 0) {
                 if let currentProgram = channel.currentProgram {
@@ -97,11 +97,11 @@ extension ChannelLibraryView {
             .id(channel.currentProgram)
         }
 
+        @ContentBuilder
         var body: some View {
             ZStack(alignment: .bottomTrailing) {
                 Button(action: action) {
                     HStack(alignment: .center, spacing: EdgeInsets.edgePadding) {
-
                         channelLogo
                             .frame(width: 80)
                             .padding(.vertical, 8)

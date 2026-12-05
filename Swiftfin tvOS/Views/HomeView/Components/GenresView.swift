@@ -24,6 +24,7 @@ extension HomeView {
         private var contentSize: CGSize = .zero
 
         private struct GenrePalette {
+
             let background: [Color]
             let tint: Color
             let glow: Color
@@ -58,6 +59,7 @@ extension HomeView {
             itemHeight + verticalPadding * 2
         }
 
+        @ContentBuilder
         var body: some View {
             if genres.isNotEmpty {
                 VStack(alignment: .leading, spacing: 20) {
@@ -92,6 +94,7 @@ extension HomeView {
             }
         }
 
+        @ContentBuilder
         private func genreButton(_ genre: HomeViewModel.Genre) -> some View {
             Button {
                 route(to: genre)
@@ -193,6 +196,7 @@ extension HomeView {
             }
         }
 
+        @ContentBuilder
         private func abstractGenreArtwork(palette: GenrePalette) -> some View {
             LinearGradient(
                 colors: palette.background,

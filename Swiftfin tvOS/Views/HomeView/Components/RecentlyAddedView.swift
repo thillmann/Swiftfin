@@ -27,6 +27,7 @@ extension HomeView {
         @ObservedObject
         var viewModel: RecentlyAddedLibraryViewModel
 
+        @ContentBuilder
         var body: some View {
             if viewModel.elements.isNotEmpty {
                 PlatformPosterHStack(

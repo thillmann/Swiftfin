@@ -16,8 +16,7 @@ enum SeerrLibraryMatcher {
         for result: SeerrClient.MediaResult,
         using viewModel: ViewModel
     ) async throws -> BaseItemDto? {
-        guard let itemType = jellyfinItemType(for: result) else { return nil }
-        guard let title = result.title ?? result.name else { return nil }
+        guard let itemType = jellyfinItemType(for: result), let title = result.title ?? result.name else { return nil }
 
         var parameters = Paths.GetItemsParameters()
         parameters.enableUserData = true

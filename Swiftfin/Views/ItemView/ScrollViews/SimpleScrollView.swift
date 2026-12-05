@@ -27,13 +27,13 @@ extension PlatformItemView {
 
         init(
             viewModel: ItemViewModel,
-            @ViewBuilder content: () -> Content
+            @ContentBuilder content: () -> Content
         ) {
             self.content = content()
             self.viewModel = viewModel
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var shelfView: some View {
             VStack(alignment: .center, spacing: 16) {
                 VStack(spacing: 8) {
@@ -108,7 +108,7 @@ extension PlatformItemView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var synopsis: some View {
             if let overview = viewModel.item.overview, overview.isNotEmpty {
                 let prefix = viewModel.item.seasonEpisodeLabel.map { "\($0): " } ?? ""
@@ -123,6 +123,7 @@ extension PlatformItemView {
             }
         }
 
+        @ContentBuilder
         private var metadata: some View {
             PlatformItemView.AttributesHStack(
                 attributes: attributes,
@@ -158,7 +159,7 @@ extension PlatformItemView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var header: some View {
             VStack(alignment: .center) {
                 ZStack {
@@ -179,10 +180,10 @@ extension PlatformItemView {
             }
         }
 
+        @ContentBuilder
         var body: some View {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: PlatformItemView.detailSectionSpacing) {
-
                     header
                         .padding(.top, 4)
 

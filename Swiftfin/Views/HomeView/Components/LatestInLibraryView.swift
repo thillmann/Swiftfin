@@ -30,6 +30,7 @@ extension HomeView {
             viewModel.elements.isEmpty && viewModel.state == .refreshing
         }
 
+        @ContentBuilder
         var body: some View {
             ZStack(alignment: .topLeading) {
                 if viewModel.elements.isNotEmpty {

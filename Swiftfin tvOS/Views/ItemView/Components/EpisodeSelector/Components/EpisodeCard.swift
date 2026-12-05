@@ -31,6 +31,7 @@ extension SeriesEpisodeSelector {
             isContentFocused ? -18 : 0
         }
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading, spacing: 6) {
                 PlatformPosterButton(

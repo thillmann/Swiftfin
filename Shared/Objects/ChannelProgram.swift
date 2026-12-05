@@ -97,6 +97,7 @@ extension ChannelProgram: Poster, PlatformPoster {
         channel.systemImage
     }
 
+    @ContentBuilder
     func transform(image: Image) -> some View {
         image
     }

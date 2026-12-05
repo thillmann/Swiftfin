@@ -14,6 +14,7 @@ struct ListRowMenu<Content: View, Subtitle: View>: View {
     private let subtitle: Subtitle?
     private let content: () -> Content
 
+    @ContentBuilder
     var body: some View {
         Menu(content: content) {
             buttonView
@@ -23,7 +24,7 @@ struct ListRowMenu<Content: View, Subtitle: View>: View {
         .listRowInsets(.zero)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var buttonView: some View {
         HStack {
             title
@@ -49,12 +50,12 @@ struct ListRowMenu<Content: View, Subtitle: View>: View {
 
 // MARK: - Initializers
 
-// Base initializer
+/// Base initializer
 extension ListRowMenu where Subtitle == Text? {
 
     init(
         _ title: Text,
-        @ViewBuilder content: @escaping () -> Content
+        @ContentBuilder content: @escaping () -> Content
     ) {
         self.title = title
         self.subtitle = nil
@@ -64,7 +65,7 @@ extension ListRowMenu where Subtitle == Text? {
     init(
         _ title: Text,
         subtitle: Text?,
-        @ViewBuilder content: @escaping () -> Content
+        @ContentBuilder content: @escaping () -> Content
     ) {
         self.title = title
         self.subtitle = subtitle
@@ -74,7 +75,7 @@ extension ListRowMenu where Subtitle == Text? {
     init(
         _ title: Text,
         subtitle: String?,
-        @ViewBuilder content: @escaping () -> Content
+        @ContentBuilder content: @escaping () -> Content
     ) {
         self.title = title
         self.subtitle = subtitle.map { Text($0) }
@@ -83,7 +84,7 @@ extension ListRowMenu where Subtitle == Text? {
 
     init(
         _ title: String,
-        @ViewBuilder content: @escaping () -> Content
+        @ContentBuilder content: @escaping () -> Content
     ) {
         self.title = Text(title)
         self.subtitle = nil
@@ -93,7 +94,7 @@ extension ListRowMenu where Subtitle == Text? {
     init(
         _ title: String,
         subtitle: String?,
-        @ViewBuilder content: @escaping () -> Content
+        @ContentBuilder content: @escaping () -> Content
     ) {
         self.title = Text(title)
         self.subtitle = subtitle.map { Text($0) }
@@ -103,7 +104,7 @@ extension ListRowMenu where Subtitle == Text? {
     init(
         _ title: String,
         subtitle: Text?,
-        @ViewBuilder content: @escaping () -> Content
+        @ContentBuilder content: @escaping () -> Content
     ) {
         self.title = Text(title)
         self.subtitle = subtitle
@@ -111,13 +112,13 @@ extension ListRowMenu where Subtitle == Text? {
     }
 }
 
-// Custom view subtitles
+/// Custom view subtitles
 extension ListRowMenu {
 
     init(
         _ title: String,
-        @ViewBuilder subtitle: @escaping () -> Subtitle,
-        @ViewBuilder content: @escaping () -> Content
+        @ContentBuilder subtitle: @escaping () -> Subtitle,
+        @ContentBuilder content: @escaping () -> Content
     ) {
         self.title = Text(title)
         self.subtitle = subtitle()
@@ -126,8 +127,8 @@ extension ListRowMenu {
 
     init(
         _ title: Text,
-        @ViewBuilder subtitle: @escaping () -> Subtitle,
-        @ViewBuilder content: @escaping () -> Content
+        @ContentBuilder subtitle: @escaping () -> Subtitle,
+        @ContentBuilder content: @escaping () -> Content
     ) {
         self.title = title
         self.subtitle = subtitle()
@@ -135,15 +136,14 @@ extension ListRowMenu {
     }
 }
 
-// Initialize from a CaseIterable Enum
+/// Initialize from a CaseIterable Enum
 extension ListRowMenu where Subtitle == Text, Content == AnyView {
 
     init<ItemType>(
         _ title: String,
         selection: Binding<ItemType>
     ) where ItemType: CaseIterable & Displayable & Hashable,
-        ItemType.AllCases: RandomAccessCollection
-    {
+        ItemType.AllCases: RandomAccessCollection {
         self.title = Text(title)
         self.subtitle = Text(selection.wrappedValue.displayTitle)
         self.content = {

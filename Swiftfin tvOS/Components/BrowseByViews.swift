@@ -11,6 +11,7 @@ import SwiftUI
 struct BrowseByLogoView: View {
 
     enum Variant: Equatable {
+
         case rail
         case hero
         case display
@@ -36,6 +37,7 @@ struct BrowseByLogoView: View {
         self.accessibilityLabel = accessibilityLabel
     }
 
+    @ContentBuilder
     var body: some View {
         if let accessibilityLabel {
             logoContent
@@ -46,14 +48,14 @@ struct BrowseByLogoView: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var logoContent: some View {
         logo
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
             .clipped()
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var logo: some View {
         Image(configuration.assetName)
             .resizable()
@@ -78,6 +80,7 @@ struct BrowseByThemeBackground: View {
 
     let option: BrowseByOption
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             LinearGradient(

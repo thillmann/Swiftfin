@@ -130,6 +130,7 @@ private struct ChapterPosterLabel: View {
 }
 
 extension ChapterInfo.FullInfo: PlatformPoster {
+
     var unwrappedIDHashOrZero: Int {
         id
     }
@@ -138,6 +139,7 @@ extension ChapterInfo.FullInfo: PlatformPoster {
         imageSource.map { [$0] } ?? []
     }
 
+    @ContentBuilder
     func transform(image: Image) -> some View {
         ZStack { Color.black
             image.aspectRatio(contentMode: .fit)

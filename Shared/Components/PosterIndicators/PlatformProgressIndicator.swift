@@ -22,6 +22,7 @@ struct PlatformProgressIndicator: View {
     let progress: CGFloat
     let height: CGFloat
 
+    @ContentBuilder
     var body: some View {
         VStack {
             Spacer()

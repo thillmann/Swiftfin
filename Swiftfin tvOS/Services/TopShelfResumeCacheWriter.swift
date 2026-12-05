@@ -15,6 +15,7 @@ import UIKit
 enum TopShelfResumeCacheWriter {
 
     private struct ArtworkRequest {
+
         let entry: TopShelfResumeCache.Entry
         let backdropURL: URL?
         let logoURL: URL?

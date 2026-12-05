@@ -20,6 +20,7 @@ import Vision
 struct SmartCropImageView: View {
 
     enum Strategy: Hashable {
+
         case attentionWithFaceProtection
     }
 
@@ -40,6 +41,7 @@ struct SmartCropImageView: View {
         self.strategy = strategy
     }
 
+    @ContentBuilder
     var body: some View {
         Group {
             if let image {
@@ -118,6 +120,7 @@ struct SmartCropImageView: View {
 private final class SmartCropCache: @unchecked Sendable {
 
     struct Key: Hashable {
+
         let url: URL
         let targetAspectRatio: CGFloat
         let strategy: SmartCropImageView.Strategy
@@ -152,6 +155,7 @@ private final class SmartCropCache: @unchecked Sendable {
     }
 
     private final class CropValue {
+
         let rect: CGRect
 
         init(_ rect: CGRect) {
@@ -163,6 +167,7 @@ private final class SmartCropCache: @unchecked Sendable {
 private enum SmartCropAnalyzer {
 
     private struct InterestRegion {
+
         let rect: CGRect
         let weight: CGFloat
     }

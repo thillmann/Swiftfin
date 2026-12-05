@@ -17,6 +17,7 @@ struct DownloadTaskView: View {
     @ObservedObject
     var downloadTask: DownloadTask
 
+    @ContentBuilder
     var body: some View {
         ScrollView(showsIndicators: false) {
             ContentView(downloadTask: downloadTask)

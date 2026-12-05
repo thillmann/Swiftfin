@@ -20,7 +20,7 @@ extension SeriesEpisodeSelector {
         /// the artwork would not contrast reliably.
         var subHeaderBadgeColor: Color?
 
-        @ViewBuilder
+        @ContentBuilder
         private var subHeaderView: some View {
             if let subHeaderBadgeColor {
                 Text(subHeader)
@@ -40,7 +40,7 @@ extension SeriesEpisodeSelector {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var headerView: some View {
             Text(header)
                 .font(.headline.weight(.medium))
@@ -49,7 +49,7 @@ extension SeriesEpisodeSelector {
                 .multilineTextAlignment(.leading)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var contentView: some View {
             // An empty `Text` does not occupy a line, even when `reservesSpace`
             // is set. Use a non-breaking space so cards without an overview keep
@@ -62,6 +62,7 @@ extension SeriesEpisodeSelector {
                 .lineSpacing(1)
         }
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading, spacing: 0) {
                 subHeaderView

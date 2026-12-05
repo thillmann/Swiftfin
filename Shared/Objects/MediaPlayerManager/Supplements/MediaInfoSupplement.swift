@@ -142,15 +142,15 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
             }
             .enabled(recordingViewModel.canManageRecordings)
             #if os(tvOS)
-                .focusSection()
+            .focusSection()
             #endif
-                .onAppear {
-                    recordingViewModel.refresh()
-                }
-                .onReceive(Notifications[.recordingTimersDidChange].publisher) {
-                    recordingViewModel.refresh()
-                }
-                .errorMessage($recordingViewModel.error)
+            .onAppear {
+                recordingViewModel.refresh()
+            }
+            .onReceive(Notifications[.recordingTimersDidChange].publisher) {
+                recordingViewModel.refresh()
+            }
+            .errorMessage($recordingViewModel.error)
         }
 
         @ContentBuilder
@@ -300,7 +300,7 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
         }
 
         /// Matches the glass surfaces used by the series episode cards.
-        @ViewBuilder
+        @ContentBuilder
         private var panelBackground: some View {
             #if os(tvOS)
             if #available(tvOS 26.0, *) {

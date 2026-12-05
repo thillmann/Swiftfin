@@ -15,6 +15,7 @@ import JellyfinAPI
 final class DownloadTask: ObservableObject, Identifiable {
 
     enum State {
+
         case cancelled
         case complete
         case downloading(Double)

@@ -16,6 +16,7 @@ extension ChannelLibraryView {
         let channel: BaseItemDto
         let action: () -> Void
 
+        @ContentBuilder
         var body: some View {
             Button(action: action) {
                 VStack(alignment: .leading) {

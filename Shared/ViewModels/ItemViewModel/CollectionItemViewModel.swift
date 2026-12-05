@@ -44,7 +44,6 @@ final class CollectionItemViewModel: ItemViewModel {
     // MARK: - Override Response
 
     override func respond(to action: ItemViewModel.Action) -> ItemViewModel.State {
-
         switch action {
         case .refresh, .backgroundRefresh:
             itemCollection.send(.refresh)

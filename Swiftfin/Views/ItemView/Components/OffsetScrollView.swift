@@ -33,9 +33,9 @@ extension PlatformItemView {
         init(
             heightRatio: CGFloat = 0,
             portraitHeightRatio: CGFloat? = nil,
-            @ViewBuilder header: @escaping () -> Header,
-            @ViewBuilder overlay: @escaping () -> Overlay,
-            @ViewBuilder content: @escaping () -> Content
+            @ContentBuilder header: @escaping () -> Header,
+            @ContentBuilder overlay: @escaping () -> Overlay,
+            @ContentBuilder content: @escaping () -> Content
         ) {
             self.header = header()
             self.overlay = overlay()
@@ -62,6 +62,7 @@ extension PlatformItemView {
             return (size.height + safeAreaInsets.vertical) * activeRatio
         }
 
+        @ContentBuilder
         var body: some View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {

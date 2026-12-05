@@ -13,7 +13,9 @@ import Foundation
 final class TopShelfDeepLinkStore: ObservableObject {
 
     struct Destination {
+
         enum Action: String {
+
             case display
             case play
         }

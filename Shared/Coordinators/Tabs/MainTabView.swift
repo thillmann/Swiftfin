@@ -88,23 +88,25 @@ struct MainTabView: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func tabContent(for id: String) -> some View {
         if let tab = tabCoordinator.tabs.first(where: { $0.item.id == id }) {
             NavigationInjectionView(
                 coordinator: tab.coordinator
             ) {
-                tab.item.content
+                tab.item
+                    .content
                     .withViewContext(.isTabRoot)
             }
             .environmentObject(tabCoordinator)
             #if os(iOS)
-                .environmentObject(searchQueryState)
+            .environmentObject(searchQueryState)
             #endif
-                .environment(\.tabItemSelected, tab.publisher)
+            .environment(\.tabItemSelected, tab.publisher)
         }
     }
 
+    @ContentBuilder
     private var legacyTabView: some View {
         TabView(selection: $tabCoordinator.selectedTabID) {
             ForEach(tabCoordinator.tabs, id: \.item.id) { tab in
@@ -124,6 +126,7 @@ struct MainTabView: View {
     }
 
     #if os(iOS)
+    @ContentBuilder
     @available(iOS 26.0, *)
     private var nativeTabView: some View {
         TabView(selection: $tabCoordinator.selectedTabID) {
@@ -179,7 +182,7 @@ struct MainTabView: View {
     }
     #endif
 
-    @ViewBuilder
+    @ContentBuilder
     private var selectedTabView: some View {
         #if os(iOS)
         if #available(iOS 26.0, *) {
@@ -201,11 +204,11 @@ struct MainTabView: View {
             .onReceive(userSessionManager.$pendingDeepLink.compactMap(\.self)) { _ in
                 routePendingDeepLink()
             }
-        #if os(tvOS)
+            #if os(tvOS)
             .task(id: topShelfDeepLinkStore.pendingURL) {
                 await processTopShelfDeepLink()
             }
-        #endif
+            #endif
     }
 
     #if os(tvOS)
@@ -264,7 +267,7 @@ private struct NativeSearchTabView<Content: View>: View {
 
     init(
         searchQueryState: MainTabView.SearchQueryState,
-        @ViewBuilder content: () -> Content
+        @ContentBuilder content: () -> Content
     ) {
         self.searchQueryState = searchQueryState
         self.content = content()

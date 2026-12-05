@@ -17,6 +17,7 @@ struct CirclePersonButton: View {
     let person: BaseItemPerson
     let action: (Namespace.ID) -> Void
 
+    @ContentBuilder
     var body: some View {
         VStack(spacing: 8) {
             Button {

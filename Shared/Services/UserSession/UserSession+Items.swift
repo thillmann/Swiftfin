@@ -47,7 +47,9 @@ extension UserSession {
         let token = try items.beginRequest()
         let userToken = try users.beginRequest()
         let response = try await client.send(request, configure: { urlRequest in
-            if let requestTimeout { urlRequest.timeoutInterval = requestTimeout }
+            if let requestTimeout {
+                urlRequest.timeoutInterval = requestTimeout
+            }
         })
         try Task.checkCancellation()
         try items.validate()

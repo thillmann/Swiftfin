@@ -57,11 +57,7 @@ final class GenreMediaSource {
 
     func loadNextAvailablePage() async -> [UnifiedMediaResult] {
         guard hasNextAvailablePage, !isLoadingNextAvailablePage else { return [] }
-        guard SeerrIntegration.isAvailable else {
-            hasNextAvailablePage = false
-            return []
-        }
-        guard genre.seerrMovieGenreIDs.isNotEmpty || genre.seerrTVGenreIDs.isNotEmpty else {
+        guard SeerrIntegration.isAvailable, genre.seerrMovieGenreIDs.isNotEmpty || genre.seerrTVGenreIDs.isNotEmpty else {
             hasNextAvailablePage = false
             return []
         }
@@ -149,8 +145,8 @@ final class GenreMediaSource {
 
         for item in items {
             let signature = SeerrLibraryMatcher.mediaSignature(for: item)
-            guard !librarySignatures.contains(signature) else { continue }
-            guard availableIDs.contains(SeerrLibraryMatcher.key(for: item)) == false else { continue }
+            guard !librarySignatures.contains(signature),
+                  availableIDs.contains(SeerrLibraryMatcher.key(for: item)) == false else { continue }
             guard await libraryMatch(for: item) == nil else {
                 librarySignatures.insert(signature)
                 continue

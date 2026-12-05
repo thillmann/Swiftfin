@@ -11,6 +11,7 @@ import SwiftUI
 
 extension View {
 
+    @ContentBuilder
     func posterOverlayFocus(_ isFocused: Bool) -> some View {
         modifier(PosterOverlayFocusModifier(isFocused: isFocused))
     }
@@ -27,6 +28,7 @@ private struct PosterOverlayFocusModifier: ViewModifier {
     @State
     private var pendingFocusValue: Bool?
 
+    @ContentBuilder
     func body(content: Content) -> some View {
         content
             .environment(\.isPosterFocused, isOverlayFocused)
@@ -96,8 +98,8 @@ struct PlatformPosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>
         usesContextMenu: Bool = true,
         usesDelayedOverlayFocus: Bool = true,
         action: @escaping () -> Void,
-        @ViewBuilder fallback: @escaping () -> Fallback,
-        @ViewBuilder overlay: @escaping () -> Overlay
+        @ContentBuilder fallback: @escaping () -> Fallback,
+        @ContentBuilder overlay: @escaping () -> Overlay
     ) {
         self.item = item
         posterType = type
@@ -109,7 +111,7 @@ struct PlatformPosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>
         self.overlay = overlay
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var posterContent: some View {
         BasePosterButton(
             item: item,
@@ -125,6 +127,7 @@ struct PlatformPosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>
         }
     }
 
+    @ContentBuilder
     private var button: some View {
         Button {
             action()
@@ -136,6 +139,7 @@ struct PlatformPosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>
         .accessibilityValue(item.platformAccessibility(configuration: accessibilityConfiguration).value)
     }
 
+    @ContentBuilder
     var body: some View {
         if usesContextMenu {
             button
@@ -157,7 +161,7 @@ extension PlatformPosterButton where Fallback == PosterFallbackContentView {
         usesContextMenu: Bool = true,
         usesDelayedOverlayFocus: Bool = true,
         action: @escaping () -> Void,
-        @ViewBuilder overlay: @escaping () -> Overlay
+        @ContentBuilder overlay: @escaping () -> Overlay
     ) {
         self.init(
             item: item,
@@ -190,7 +194,7 @@ extension PlatformPosterButton where Overlay == PosterButtonDefaultOverlay<Item>
         usesContextMenu: Bool = true,
         usesDelayedOverlayFocus: Bool = true,
         action: @escaping () -> Void,
-        @ViewBuilder fallback: @escaping () -> Fallback
+        @ContentBuilder fallback: @escaping () -> Fallback
     ) {
         self.init(
             item: item,

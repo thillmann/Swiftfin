@@ -16,6 +16,7 @@ struct NavigationBarOffsetModifier: ViewModifier {
     let start: CGFloat
     let end: CGFloat
 
+    @ContentBuilder
     func body(content: Content) -> some View {
         NavigationBarOffsetView(
             scrollViewOffset: $scrollViewOffset,

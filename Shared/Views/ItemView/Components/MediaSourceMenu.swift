@@ -167,6 +167,7 @@ struct MediaSourceSelector: View {
         )
     }
 
+    @ContentBuilder
     var body: some View {
         #if os(tvOS)
         tvBody
@@ -179,6 +180,7 @@ struct MediaSourceSelector: View {
     /// tvOS sheets have no room for a navigation bar alongside a search field: its
     /// keyboard row overlaps the title and the list scrolls beneath both. Back
     /// dismisses the sheet, so a plain title and the list are enough.
+    @ContentBuilder
     private var tvBody: some View {
         ScrollViewReader { scrollProxy in
             VStack(alignment: .leading, spacing: 24) {
@@ -215,6 +217,7 @@ struct MediaSourceSelector: View {
     }
     #endif
 
+    @ContentBuilder
     private var standardBody: some View {
         NavigationStack {
             ScrollViewReader { scrollProxy in
@@ -263,8 +266,7 @@ struct MediaSourceSelector: View {
 
         #if os(tvOS)
         if let focusedOptionID,
-           let focusedIndex = filteredOptions.firstIndex(where: { $0.id == focusedOptionID })
-        {
+           let focusedIndex = filteredOptions.firstIndex(where: { $0.id == focusedOptionID }) {
             return "\(L10n.version) \((focusedIndex + 1).formatted()) / \(filteredOptions.count.formatted())"
         }
         #endif
@@ -401,6 +403,7 @@ private struct MediaSourceOptionRow: View, Equatable {
             && lhs.isSelected == rhs.isSelected
     }
 
+    @ContentBuilder
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
             Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
@@ -439,15 +442,15 @@ private struct MediaSourceOptionRow: View, Equatable {
         }
         .padding(.vertical, 10)
         #if os(tvOS)
-            .padding(.horizontal, 18)
-            .background {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(Color.white.opacity(isFocused ? 0.18 : isSelected ? 0.1 : 0))
-            }
+        .padding(.horizontal, 18)
+        .background {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(Color.white.opacity(isFocused ? 0.18 : isSelected ? 0.1 : 0))
+        }
         #endif
-            .contentShape(Rectangle())
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 
     private var downloadSystemImage: String? {

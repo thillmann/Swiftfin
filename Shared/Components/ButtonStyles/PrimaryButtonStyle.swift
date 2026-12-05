@@ -9,6 +9,7 @@
 import SwiftUI
 
 extension PrimitiveButtonStyle where Self == PrimaryButtonStyle {
+
     static var primary: PrimaryButtonStyle {
         PrimaryButtonStyle()
     }
@@ -39,16 +40,14 @@ struct PrimaryButtonStyle: PrimitiveButtonStyle {
             return AnyShapeStyle(
                 Color.red.opacity(isFocused ? 1.0 : 0.15)
             )
+        } else if isEnabled {
+            return AnyShapeStyle(HierarchicalShapeStyle.secondary)
         } else {
-            if isEnabled {
-                return AnyShapeStyle(HierarchicalShapeStyle.secondary)
-            } else {
-                return AnyShapeStyle(Color.gray)
-            }
+            return AnyShapeStyle(Color.gray)
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func contentView(configuration: Configuration) -> some View {
         ZStack {
             RoundedRectangle(cornerRadius: 10)
@@ -63,6 +62,7 @@ struct PrimaryButtonStyle: PrimitiveButtonStyle {
         .fontWeight(.semibold)
     }
 
+    @ContentBuilder
     func makeBody(configuration: Configuration) -> some View {
         Button {
             configuration.trigger()

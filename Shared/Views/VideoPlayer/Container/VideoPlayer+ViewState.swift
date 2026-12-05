@@ -98,12 +98,14 @@ extension VideoPlayer {
             switch presentation {
             case .hidden:
                 return actions
+
             case .progress, .controls:
                 #if os(tvOS)
                 return actions
                 #else
                 return actions.filter(\.staysVisibleWithControls)
                 #endif
+
             case .supplement:
                 return []
             }

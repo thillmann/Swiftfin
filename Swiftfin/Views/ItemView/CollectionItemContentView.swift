@@ -57,9 +57,9 @@ extension PlatformItemView {
             }
         }
 
+        @ContentBuilder
         private func episodeHStack(element: Element) -> some View {
             VStack(alignment: .leading) {
-
                 Text(L10n.episodes)
                     .font(.title2)
                     .fontWeight(.semibold)
@@ -86,6 +86,7 @@ extension PlatformItemView {
             }
         }
 
+        @ContentBuilder
         private func posterHStack(element: Element) -> some View {
             PlatformPosterHStack(
                 title: sectionTitle(for: element.key),
@@ -107,7 +108,7 @@ extension PlatformItemView {
             return kind.pluralDisplayTitle
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var itemSections: some View {
             ForEach(orderedSections, id: \.key) { element in
                 if element.key == .episode {
@@ -118,9 +119,9 @@ extension PlatformItemView {
             }
         }
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading, spacing: PlatformItemView.detailSectionSpacing) {
-
                 // MARK: - Items
 
                 itemSections

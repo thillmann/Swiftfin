@@ -17,7 +17,7 @@ private struct PosterGlassStyleModifier: ViewModifier {
         return RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     func body(content: Content) -> some View {
         let shapedContent = content.containerShape(shape)
 
@@ -53,6 +53,7 @@ private struct PosterGlassStyleModifier: ViewModifier {
 
 extension View {
 
+    @ContentBuilder
     func posterGlassStyle(_ type: PosterDisplayType) -> some View {
         modifier(PosterGlassStyleModifier(type: type))
     }

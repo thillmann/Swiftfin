@@ -20,9 +20,9 @@ extension PlatformItemView {
         private var overviewLineLimit: Int?
         private var taglineLineLimit: Int?
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading, spacing: 10) {
-
                 if let birthday = item.birthday?.formatted(date: .long, time: .omitted) {
                     LabeledContent(
                         L10n.born,

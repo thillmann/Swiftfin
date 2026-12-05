@@ -65,24 +65,24 @@ struct ContentGroupView<Provider: ContentGroupProvider>: View {
             }
             .trackingFrame(for: .scrollView)
             #if os(tvOS)
-                .coordinatedFocus(Focus.content.rawValue)
+            .coordinatedFocus(Focus.content.rawValue)
             #endif
-                .ignoresSafeArea(
-                    .container,
-                    edges: viewLayout
-                        .scrollContentEdges(extendsTop: viewLayout.isLarge || contentGroupOptions.contains(.ignoreSafeAreaTop))
-                )
-                .scrollIndicators(.hidden)
-                .refreshable {
-                    await viewModel.background.refresh()
-                }
-                .onReceive(tabItemSelected) { event in
-                    if event.isRepeat, event.isRoot {
-                        withAnimation {
-                            proxy.scrollTo("top", anchor: .top)
-                        }
+            .ignoresSafeArea(
+                .container,
+                edges: viewLayout
+                    .scrollContentEdges(extendsTop: viewLayout.isLarge || contentGroupOptions.contains(.ignoreSafeAreaTop))
+            )
+            .scrollIndicators(.hidden)
+            .refreshable {
+                await viewModel.background.refresh()
+            }
+            .onReceive(tabItemSelected) { event in
+                if event.isRepeat, event.isRoot {
+                    withAnimation {
+                        proxy.scrollTo("top", anchor: .top)
                     }
                 }
+            }
         }
     }
 
@@ -98,7 +98,7 @@ struct ContentGroupView<Provider: ContentGroupProvider>: View {
                     )
                     .focusable()
                     #if os(tvOS)
-                        .coordinatedFocus(.fallback)
+                    .coordinatedFocus(.fallback)
                     #endif
                 } else {
                     contentView
@@ -106,15 +106,15 @@ struct ContentGroupView<Provider: ContentGroupProvider>: View {
 
             case .error:
                 viewModel.error.map(ErrorView.init)
-                #if os(tvOS)
-                    .coordinatedFocus(.fallback)
-                #endif
+                    #if os(tvOS)
+                        .coordinatedFocus(.fallback)
+                    #endif
 
             case .initial, .refreshing:
                 ProgressView()
-                #if os(tvOS)
-                    .coordinatedFocus(.placeholder)
-                #endif
+                    #if os(tvOS)
+                        .coordinatedFocus(.placeholder)
+                    #endif
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .ignoresSafeArea(edges: .all)
             }
@@ -152,29 +152,29 @@ struct ContentGroupView<Provider: ContentGroupProvider>: View {
         .animation(.linear(duration: 0.2), value: viewModel.background.states)
         .navigationTitle(viewModel.provider.displayTitle)
         #if os(iOS)
-            .toolbarTitleDisplayMode(router.isRootOfPath ? .inlineLarge : .inline)
+        .toolbarTitleDisplayMode(router.isRootOfPath ? .inlineLarge : .inline)
         #elseif os(tvOS)
-            .toolbar(router.isRootOfPath ? .hidden : .automatic, for: .navigationBar)
+        .toolbar(router.isRootOfPath ? .hidden : .automatic, for: .navigationBar)
         #endif
-            .onFirstAppear {
-                viewModel.refresh()
-            }
-            .refreshable {
-                viewModel.refresh()
-            }
-            .sinceLastDisappear { interval in
-                viewModel.refreshIfNeeded(sinceLastDisappear: interval)
-            }
-            .onSceneWillEnterForeground {
-                viewModel.refreshIfPendingChanges()
-            }
-            .topBarTrailing {
-                if #unavailable(iOS 26.0) {
-                    if viewModel.background.is(.refreshing) {
-                        ProgressView()
-                    }
+        .onFirstAppear {
+            viewModel.refresh()
+        }
+        .refreshable {
+            viewModel.refresh()
+        }
+        .sinceLastDisappear { interval in
+            viewModel.refreshIfNeeded(sinceLastDisappear: interval)
+        }
+        .onSceneWillEnterForeground {
+            viewModel.refreshIfPendingChanges()
+        }
+        .topBarTrailing {
+            if #unavailable(iOS 26.0) {
+                if viewModel.background.is(.refreshing) {
+                    ProgressView()
                 }
             }
-            .environmentObject(focusCoordinator)
+        }
+        .environmentObject(focusCoordinator)
     }
 }

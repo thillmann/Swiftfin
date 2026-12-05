@@ -19,7 +19,6 @@ extension BaseItemPerson: PlatformPoster {
 
     @MainActor
     func portraitImageSources(maxWidth: CGFloat? = nil, quality: Int? = nil) -> [ImageSource] {
-
         guard let client = Container.shared.currentUserSession()?.client else { return [] }
 
         // TODO: figure out what to do about screen scaling with .main being deprecated
@@ -47,6 +46,7 @@ extension BaseItemPerson: PlatformPoster {
         )]
     }
 
+    @ContentBuilder
     func transform(image: Image) -> some View {
         image
     }

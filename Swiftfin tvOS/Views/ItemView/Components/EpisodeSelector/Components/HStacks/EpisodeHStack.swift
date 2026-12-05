@@ -14,6 +14,7 @@ extension SeriesEpisodeSelector {
 
     struct LoadingEpisodeHStack: View {
 
+        @ContentBuilder
         var body: some View {
             EpisodeRow(scrollDisabled: true) {
                 ForEach(0 ..< 4, id: \.self) { index in
@@ -89,6 +90,7 @@ extension SeriesEpisodeSelector {
 
         // MARK: - Content View
 
+        @ContentBuilder
         private func contentView(proxy: ScrollViewProxy) -> some View {
             EpisodeRow {
                 ForEach(snapshot.rows) { row in
@@ -272,8 +274,7 @@ extension SeriesEpisodeSelector {
             // view, so keep re-applying the initial scroll until loading settles.
             if case .initialPlayButtonItem = seasonScrollRequest.reason,
                isLoadingAnySeason,
-               focusedRegion == nil
-            {
+               focusedRegion == nil {
                 return
             }
 
@@ -295,8 +296,7 @@ extension SeriesEpisodeSelector {
 
             case let .initialPlayButtonItem(episodeID):
                 if let episodeID,
-                   snapshot.episodeToSeason[episodeID] == request.seasonID
-                {
+                   snapshot.episodeToSeason[episodeID] == request.seasonID {
                     return .episode(episodeID)
                 }
 
@@ -309,6 +309,7 @@ extension SeriesEpisodeSelector {
 
         // MARK: - Body
 
+        @ContentBuilder
         var body: some View {
             Group {
                 if isWaitingForEpisodeRows {
@@ -378,12 +379,14 @@ private final class SeasonChangeObserver: ObservableObject {
 }
 
 private enum EpisodeScrollTarget: Hashable {
+
     case episode(SeriesEpisodeSelector.LoadedEpisode.ID)
     case season(SeasonItemViewModel.ID)
 }
 
 private struct PlaceholderHStack: View {
 
+    @ContentBuilder
     var body: some View {
         SeriesEpisodeSelector.EpisodeRow(scrollDisabled: true) {
             VStack(alignment: .leading, spacing: 6) {
@@ -429,7 +432,7 @@ extension SeriesEpisodeSelector {
             columnCount: CGFloat = 4,
             horizontalPadding: CGFloat = EdgeInsets.edgePadding,
             itemSpacing: CGFloat = 40,
-            @ViewBuilder content: @escaping () -> Content
+            @ContentBuilder content: @escaping () -> Content
         ) {
             self.scrollDisabled = scrollDisabled
             self.columnCount = columnCount
@@ -438,6 +441,7 @@ extension SeriesEpisodeSelector {
             self.content = content
         }
 
+        @ContentBuilder
         var body: some View {
             ScrollView(.horizontal) {
                 LazyHStack(spacing: itemSpacing) {
@@ -472,6 +476,7 @@ private extension SeriesEpisodeSelector.EpisodeSelectorSnapshot {
 
 extension View {
 
+    @ContentBuilder
     func episodeHStackItemFrame() -> some View {
         modifier(EpisodeHStackItemFrame())
     }
@@ -482,6 +487,7 @@ private struct EpisodeHStackItemFrame: ViewModifier {
     @Environment(\.episodeRowItemWidth)
     private var itemWidth
 
+    @ContentBuilder
     func body(content: Content) -> some View {
         content.frame(width: itemWidth)
     }

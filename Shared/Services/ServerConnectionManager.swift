@@ -116,8 +116,7 @@ final class ServerConnectionManager: ObservableObject {
             in: candidates,
             accessToken: accessToken,
             serverID: server.id
-        ) else { return .unreachable(candidates) }
-        guard !Task.isCancelled, server.serverConnections == connections, isContextCurrent() else { return .unreachable(candidates) }
+        ), !Task.isCancelled, server.serverConnections == connections, isContextCurrent() else { return .unreachable(candidates) }
 
         if server.activeServerConnection?.id != reachableConnection.id {
             server.activeServerConnection = reachableConnection

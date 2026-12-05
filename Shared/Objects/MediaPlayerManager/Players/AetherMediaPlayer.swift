@@ -165,6 +165,7 @@ final class AetherMediaPlayer: VideoMediaPlayer {
         }
     }
 
+    @ContentBuilder
     func videoPlayerBody(layout: VideoPlayer.VideoLayout) -> some View {
         AetherPlayerView(engine: engine, layout: layout)
     }
@@ -199,7 +200,9 @@ private extension AetherMediaPlayer {
         let initialAudioIndex: Int32? = {
             guard let index = item.selectedAudioStreamIndex, index >= 0 else { return nil }
 
-            if item.mediaSource.transcodingURL != nil { return 1 }
+            if item.mediaSource.transcodingURL != nil {
+                return 1
+            }
             let externalCount = item.mediaSource.mediaStreams?.count(where: { $0.isExternal == true }) ?? 0
             return Int32(max(0, index - externalCount))
         }()
@@ -271,17 +274,23 @@ private extension AetherMediaPlayer {
             }
         } else {
             for (stream, track) in zip(item.audioStreams.filter { $0.isExternal != true }, engine.audioTracks) {
-                if let index = stream.index { map.setPlayerIndex(track.id, for: index) }
+                if let index = stream.index {
+                    map.setPlayerIndex(track.id, for: index)
+                }
             }
         }
 
         let embeddedSubtitles = item.subtitleStreams.filter { $0.isExternal != true && $0.deliveryMethod != .encode }
         for (stream, track) in zip(embeddedSubtitles, engine.subtitleTracks.filter { !$0.isExternal }) {
-            if let index = stream.index { map.setPlayerIndex(track.id, for: index) }
+            if let index = stream.index {
+                map.setPlayerIndex(track.id, for: index)
+            }
         }
 
         for (stream, track) in zip(sidecars, engine.subtitleTracks.filter(\.isExternal)) {
-            if let index = stream.index { map.setPlayerIndex(track.id, for: index) }
+            if let index = stream.index {
+                map.setPlayerIndex(track.id, for: index)
+            }
         }
 
         return map
@@ -375,6 +384,7 @@ extension AetherMediaPlayer {
         let engine: AetherEngine
         let layout: VideoPlayer.VideoLayout
 
+        @ContentBuilder
         var body: some View {
             ZStack {
                 Color.black
@@ -403,6 +413,7 @@ extension AetherMediaPlayer {
         @State
         private var currentTime: Double = 0
 
+        @ContentBuilder
         var body: some View {
             let cues = engine.subtitleCues.filter { $0.startTime <= currentTime && currentTime < $0.endTime }
 
@@ -412,11 +423,11 @@ extension AetherMediaPlayer {
                     snapshot: TextSubtitleSnapshot(regions: cues.compactMap { cue -> TextSubtitleRegion? in
                         switch cue.body {
                         case let .text(text):
-                            return TextSubtitleRegion(text: text)
+                            TextSubtitleRegion(text: text)
                         case let .richText(runs):
-                            return TextSubtitleRegion(text: runs.map(\.text).joined())
+                            TextSubtitleRegion(text: runs.map(\.text).joined())
                         case .image:
-                            return nil
+                            nil
                         }
                     }),
                     videoLayout: layout
@@ -440,6 +451,7 @@ extension AetherMediaPlayer {
             }
         }
 
+        @ContentBuilder
         private func bitmapSubtitle(_ image: CGImage, position: CGRect) -> some View {
             GeometryReader { geometry in
                 Image(uiImage: UIImage(cgImage: image))
@@ -492,9 +504,8 @@ extension AetherMediaPlayer: MediaPlayerPictureInPictureProviding {
 @MainActor
 @Observable
 final class AetherPictureInPictureCoordinator: NSObject,
-    AVPictureInPictureControllerDelegate,
-    AVPictureInPictureSampleBufferPlaybackDelegate
-{
+                                               AVPictureInPictureControllerDelegate,
+                                               AVPictureInPictureSampleBufferPlaybackDelegate {
 
     private(set) var isActive = false
     private(set) var isAvailable = false

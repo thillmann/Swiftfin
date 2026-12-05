@@ -18,6 +18,7 @@ extension PlatformItemView {
         @ObservedObject
         var viewModel: ItemViewModel
 
+        @ContentBuilder
         var body: some View {
             VStack(spacing: sectionSpacing) {
                 if let castAndCrew = viewModel.item.people, castAndCrew.isNotEmpty {

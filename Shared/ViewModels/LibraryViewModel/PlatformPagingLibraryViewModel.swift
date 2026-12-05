@@ -51,12 +51,10 @@ protocol LibraryIdentifiable: Identifiable {
 //       current filters as a parameter
 // TODO: need an ID
 
-/*
- Note: if `rememberSort == true`, then will override given filters with stored sorts
-       for parent ID. This was just easy. See `PlatformPagingLibraryView` notes for lack of
-       `rememberSort` observation and `StoredValues.User.libraryFilters` for TODO
-       on remembering other filters.
- */
+// Note: if `rememberSort == true`, then will override given filters with stored sorts
+//      for parent ID. This was just easy. See `PlatformPagingLibraryView` notes for lack of
+//      `rememberSort` observation and `StoredValues.User.libraryFilters` for TODO
+//      on remembering other filters.
 
 @MainActor
 class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, PlatformEventful, PlatformStateful {
@@ -64,12 +62,14 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Platfo
     // MARK: Event
 
     enum Event {
+
         case gotRandomItem(Element)
     }
 
     // MARK: Action
 
     enum Action: Equatable {
+
         case error(ErrorMessage)
         case refresh
         case getNextPage
@@ -79,12 +79,14 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Platfo
     // MARK: BackgroundState
 
     enum BackgroundState: Hashable {
+
         case gettingNextPage
     }
 
     // MARK: State
 
     enum State: Hashable {
+
         case content
         case error(ErrorMessage)
         case initial
@@ -111,7 +113,7 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Platfo
     }
 
     final let filterViewModel: FilterViewModel?
-    final let parent: (any LibraryParent)?
+    final let parent: any LibraryParent?
 
     final var events: AnyPublisher<Event, Never> {
         eventSubject
@@ -151,10 +153,10 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Platfo
 
     // MARK: init
 
-    // static
+    /// static
     init(
         _ data: some Collection<Element>,
-        parent: (any LibraryParent)? = nil
+        parent: any LibraryParent? = nil
     ) {
         self.filterViewModel = nil
         self.items = Array(data)
@@ -189,9 +191,9 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Platfo
         )
     }
 
-    // paging
+    /// paging
     init(
-        parent: (any LibraryParent)? = nil,
+        parent: any LibraryParent? = nil,
         filters: ItemFilterCollection? = nil,
         pageSize: Int = DefaultPageSize
     ) {
@@ -270,14 +272,12 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Platfo
 
     @MainActor
     func respond(to action: Action) -> State {
-
         if action == .refresh, isStatic {
             return .content
         }
 
         switch action {
         case let .error(error):
-
             Task { @MainActor in
                 items.removeAll()
                 pagingError = nil
@@ -286,7 +286,6 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Platfo
             return .error(error)
 
         case .refresh:
-
             pagingTask?.cancel()
             nextPageTask?.cancel()
             nextPageTask = nil
@@ -323,7 +322,6 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Platfo
             return .refreshing
 
         case .getNextPage:
-
             guard hasNextPage else { return state }
 
             backgroundStates.insert(.gettingNextPage)
@@ -352,11 +350,9 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Platfo
             return .content
 
         case .getRandomItem:
-
             randomItemTask = Task { [weak self] in
                 do {
-                    guard let randomItem = try await self?.getRandomItem() else { return }
-                    guard !Task.isCancelled else { return }
+                    guard let randomItem = try await self?.getRandomItem(), !Task.isCancelled else { return }
 
                     self?.eventSubject.send(.gotRandomItem(randomItem))
                 } catch {
@@ -431,11 +427,13 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Platfo
     }
 
     final func loadNextPageIfNeeded(currentItem: Element) {
-        guard hasNextPage, nextPageTask == nil, !isLoading else { return }
-        guard currentItem.unwrappedIDHashOrZero != 0 else { return }
-        guard let currentIndex = items.firstIndex(where: { item in
-            item.id == currentItem.id
-        }) else { return }
+        guard hasNextPage,
+              nextPageTask == nil,
+              !isLoading,
+              currentItem.unwrappedIDHashOrZero != 0,
+              let currentIndex = items.firstIndex(where: { item in
+                  item.id == currentItem.id
+              }) else { return }
 
         let prefetchWindow = Swift.max(pageSize / 2, 1)
         let threshold = Swift.max(items.count - prefetchWindow, 0)

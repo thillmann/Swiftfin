@@ -16,6 +16,7 @@ extension PlatformItemView {
     struct FeatureUserDataButton: View {
 
         enum Action {
+
             case favorite
             case played
         }
@@ -51,6 +52,7 @@ extension PlatformItemView {
             }
         }
 
+        @ContentBuilder
         var body: some View {
             Button {
                 switch action {
@@ -106,11 +108,10 @@ extension PlatformItemView {
 
         // MARK: - Body
 
+        @ContentBuilder
         var body: some View {
             HStack(alignment: .center, spacing: 10) {
-
                 if viewModel.item.canBePlayed, !viewModel.isOffline {
-
                     // MARK: - Toggle Played
 
                     let isCheckmarkSelected = viewModel.item.userData?.isPlayed == true

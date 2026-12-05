@@ -50,7 +50,6 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
     private var pendingSeerrRequestItem: SeerrClient.MediaResult?
 
     init(viewModel: PlatformPagingLibraryViewModel<Element>) {
-
         self._displayType = StoredValue(.User.libraryDisplayType(parentID: viewModel.parent?.id))
         self._listColumnCount = StoredValue(.User.libraryListColumnCount(parentID: viewModel.parent?.id))
         self._posterType = StoredValue(.User.libraryPosterType(parentID: viewModel.parent?.id))
@@ -130,7 +129,7 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
 
     // MARK: Grid View
 
-    @ViewBuilder
+    @ContentBuilder
     private var contentView: some View {
         PosterVGrid(
             data: viewModel.items,
@@ -147,7 +146,7 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var pagingErrorView: some View {
         if let pagingError = viewModel.pagingError {
             VStack(spacing: 16) {
@@ -166,6 +165,7 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
 
     // MARK: Body
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             Color.clear

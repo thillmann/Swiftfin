@@ -48,7 +48,7 @@ private struct TextSubtitleOverlayContent: View {
     @State
     private var overlaySize: CGSize = .zero
 
-    // Absent outside the player, such as in the Picture in Picture overlay.
+    /// Absent outside the player, such as in the Picture in Picture overlay.
     @Environment(VideoPlayer.ViewState.self)
     private var viewState: VideoPlayer.ViewState?
 

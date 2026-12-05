@@ -50,8 +50,7 @@ enum MediaPlayerItemResolver {
         // Other platforms retain the existing version-list hydration flow.
         if let sourceItem = try? await PlaybackStreamResolver.mediaSourceItem(itemID: itemID, client: userSession.client),
            let mediaSources = sourceItem.mediaSources,
-           mediaSources.isNotEmpty
-        {
+           mediaSources.isNotEmpty {
             item.mediaSources = mediaSources
             item.mediaSourceCount = sourceItem.mediaSourceCount ?? mediaSources.count
         }

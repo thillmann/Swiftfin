@@ -23,9 +23,9 @@ extension PlatformItemView {
         private var overviewLineLimit: Int?
         private var taglineLineLimit: Int?
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading, spacing: 10) {
-
                 if let firstTagline = item.taglines?.first {
                     Text(firstTagline)
                         .font(.body)

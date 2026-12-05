@@ -18,7 +18,7 @@ extension VideoPlayer.UIContainerViewController.SupplementContainerView {
         @Environment(\.isSelected)
         private var isSelected
 
-        @ViewBuilder
+        @ContentBuilder
         func makeBody(configuration: Configuration) -> some View {
             if #available(tvOS 26.0, *) {
                 glassBody(configuration)
@@ -27,6 +27,7 @@ extension VideoPlayer.UIContainerViewController.SupplementContainerView {
             }
         }
 
+        @ContentBuilder
         private func baseLabel(_ configuration: Configuration) -> some View {
             configuration.label
                 .font(.body)
@@ -36,6 +37,7 @@ extension VideoPlayer.UIContainerViewController.SupplementContainerView {
                 .frame(minHeight: 56)
         }
 
+        @ContentBuilder
         @available(tvOS 26.0, *)
         private func glassBody(_ configuration: Configuration) -> some View {
             baseLabel(configuration)
@@ -55,6 +57,7 @@ extension VideoPlayer.UIContainerViewController.SupplementContainerView {
                 .animation(.easeInOut(duration: 0.1), value: isSelected)
         }
 
+        @ContentBuilder
         private func legacyBody(_ configuration: Configuration) -> some View {
             baseLabel(configuration)
                 .foregroundStyle(isSelected ? .black : .white)
@@ -94,7 +97,7 @@ extension VideoPlayer.UIContainerViewController.SupplementContainerView {
         @State
         private var isPressed = false
 
-        @ViewBuilder
+        @ContentBuilder
         func makeBody(configuration: Configuration) -> some View {
             if #available(iOS 26.0, *) {
                 iOSGlassBody(configuration)
@@ -103,6 +106,7 @@ extension VideoPlayer.UIContainerViewController.SupplementContainerView {
             }
         }
 
+        @ContentBuilder
         private func baseLabel(_ configuration: Configuration) -> some View {
             configuration.label
                 .font(.body)
@@ -112,6 +116,7 @@ extension VideoPlayer.UIContainerViewController.SupplementContainerView {
                 .frame(minHeight: 36)
         }
 
+        @ContentBuilder
         private func legacyBody(_ configuration: Configuration) -> some View {
             pressableBody(
                 baseLabel(configuration)
@@ -130,6 +135,7 @@ extension VideoPlayer.UIContainerViewController.SupplementContainerView {
             )
         }
 
+        @ContentBuilder
         @available(iOS 26.0, *)
         private func iOSGlassBody(_ configuration: Configuration) -> some View {
             pressableBody(
@@ -144,6 +150,7 @@ extension VideoPlayer.UIContainerViewController.SupplementContainerView {
             )
         }
 
+        @ContentBuilder
         private func pressableBody(
             _ content: some View,
             configuration: Configuration

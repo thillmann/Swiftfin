@@ -12,6 +12,7 @@ struct FavoriteIndicator: View {
 
     let size: CGFloat
 
+    @ContentBuilder
     var body: some View {
         ZStack(alignment: .bottomLeading) {
             Color.clear

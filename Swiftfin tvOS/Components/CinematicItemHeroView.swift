@@ -35,8 +35,8 @@ struct CinematicItemHeroView<
     init(
         item: BaseItemDto,
         itemViewModel: ItemViewModel? = nil,
-        @ViewBuilder actions: @escaping (ItemViewModel) -> Actions,
-        @ViewBuilder accessory: () -> Accessory
+        @ContentBuilder actions: @escaping (ItemViewModel) -> Actions,
+        @ContentBuilder accessory: () -> Accessory
     ) {
         self.item = item
         self.providedItemViewModel = itemViewModel
@@ -45,6 +45,7 @@ struct CinematicItemHeroView<
         self._fallbackItemViewModel = StateObject(wrappedValue: ItemViewModel(item: item))
     }
 
+    @ContentBuilder
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             accessory
@@ -119,6 +120,7 @@ struct CinematicItemHeroView<
         .id(source.url?.absoluteString ?? item.id ?? defaultTitle(for: item))
     }
 
+    @ContentBuilder
     private var titleFallback: some View {
         Text(defaultTitle(for: item))
             .font(.system(size: 64, weight: .bold))
@@ -126,6 +128,7 @@ struct CinematicItemHeroView<
             .frame(maxWidth: titleWidth, alignment: .leading)
     }
 
+    @ContentBuilder
     private var detailRow: some View {
         HStack(spacing: 20) {
             DotHStack {
@@ -176,8 +179,7 @@ struct CinematicItemHeroView<
         }
 
         if item.type == .episode,
-           let genres = itemViewModel.item.genres
-        {
+           let genres = itemViewModel.item.genres {
             return genres
         }
 
@@ -232,7 +234,7 @@ extension CinematicItemHeroView where Accessory == EmptyView {
     init(
         item: BaseItemDto,
         itemViewModel: ItemViewModel? = nil,
-        @ViewBuilder actions: @escaping (ItemViewModel) -> Actions
+        @ContentBuilder actions: @escaping (ItemViewModel) -> Actions
     ) {
         self.init(
             item: item,

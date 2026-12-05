@@ -12,6 +12,7 @@ import SwiftUI
 struct BrowseByOption: Hashable, Identifiable {
 
     enum Kind: String, Hashable {
+
         case movieStudio
         case tvNetwork
 
@@ -73,6 +74,7 @@ struct BrowseByOption: Hashable, Identifiable {
     }
 
     enum LogoRenderingMode: Hashable {
+
         case template
         case original
 
@@ -87,6 +89,7 @@ struct BrowseByOption: Hashable, Identifiable {
     }
 
     struct Logo: Hashable {
+
         let assetName: String
         let frameSize: CGSize
         let renderingMode: LogoRenderingMode
@@ -106,6 +109,7 @@ struct BrowseByOption: Hashable, Identifiable {
     }
 
     struct Theme: Hashable {
+
         let background: UInt32
         let secondary: UInt32
         let glow: UInt32
@@ -140,6 +144,7 @@ struct BrowseByOption: Hashable, Identifiable {
 struct BrowseByGroup: Hashable, Identifiable {
 
     enum ID: Hashable {
+
         case studios
         case networks
     }

@@ -22,7 +22,6 @@ final class NextUpLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> 
     }
 
     override func get(page: Int) async throws -> [BaseItemDto] {
-
         let parameters = parameters(for: page)
         let request = Paths.getNextUp(parameters: parameters)
         let response = try await send(request)
@@ -31,7 +30,6 @@ final class NextUpLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> 
     }
 
     private func parameters(for page: Int) -> Paths.GetNextUpParameters {
-
         let maxNextUp = Defaults[.Customization.Home.maxNextUp]
         var parameters = Paths.GetNextUpParameters()
         parameters.enableUserData = true

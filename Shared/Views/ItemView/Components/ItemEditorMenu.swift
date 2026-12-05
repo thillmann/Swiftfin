@@ -22,7 +22,7 @@ struct ItemEditorMenu: View {
         self._viewModel = StateObject(wrappedValue: ItemEditorViewModel(item: item))
     }
 
-    @ViewBuilder
+    @ContentBuilder
     var body: some View {
         contentView
             .onNotification(.didDeleteItem) { _ in
@@ -32,7 +32,7 @@ struct ItemEditorMenu: View {
             .errorMessage($viewModel.error)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var contentView: some View {
         if viewModel.item.canEditMetadata {
             #if os(iOS)
@@ -46,14 +46,14 @@ struct ItemEditorMenu: View {
         }
 
         // TODO: Enable when Music & Lyrics are added
-        /* if viewModel.item.canEditLyrics {
-            Button(L10n.lyrics, systemImage: "music.note.list") {
-                 #if os(iOS)
-                 router.route(to: .editLyrics(item: viewModel.item))
-                 #else
-                 router.route(to: .searchLyrics(viewModel: .init(item: viewModel.item)))
-                 #endif
-         }*/
+        // if viewModel.item.canEditLyrics {
+        //   Button(L10n.lyrics, systemImage: "music.note.list") {
+        //        #if os(iOS)
+        //        router.route(to: .editLyrics(item: viewModel.item))
+        //        #else
+        //        router.route(to: .searchLyrics(viewModel: .init(item: viewModel.item)))
+        //        #endif
+        // }
 
         if viewModel.item.canEditSubtitles {
             Button(L10n.subtitles, systemImage: "captions.bubble") {
@@ -66,25 +66,25 @@ struct ItemEditorMenu: View {
         }
 
         // TODO: Enable & Complete Deletion for tvOS after
-        /* #if os(tvOS)
-         if StoredValues[.User.enableItemDeletion] && viewModel.item.canDelete == true {
-             Button(L10n.delete, systemImage: "trash", role: .destructive) {
-                 isPresentingDeleteConfirmation.wrappedValue = true
-             }
-             .confirmationDialog(
-                 L10n.deleteItemConfirmation,
-                 isPresented: $isPresentingDeleteConfirmation,
-                 titleVisibility: .visible
-             ) {
-                 Button(
-                     L10n.confirm,
-                     role: .destructive,
-                     action: viewModel.delete
-                 )
-
-                 Button(L10n.cancel, role: .cancel) {}
-             }
-         }
-         #endif */
+        // #if os(tvOS)
+        // if StoredValues[.User.enableItemDeletion] && viewModel.item.canDelete == true {
+        //    Button(L10n.delete, systemImage: "trash", role: .destructive) {
+        //        isPresentingDeleteConfirmation.wrappedValue = true
+        //    }
+        //    .confirmationDialog(
+        //        L10n.deleteItemConfirmation,
+        //        isPresented: $isPresentingDeleteConfirmation,
+        //        titleVisibility: .visible
+        //    ) {
+        //        Button(
+        //            L10n.confirm,
+        //            role: .destructive,
+        //            action: viewModel.delete
+        //        )
+        //
+        //        Button(L10n.cancel, role: .cancel) {}
+        //    }
+        // }
+        // #endif
     }
 }

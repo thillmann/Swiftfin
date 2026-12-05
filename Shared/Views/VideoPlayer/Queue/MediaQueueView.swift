@@ -37,7 +37,7 @@ struct MediaQueueView: @MainActor VideoPlayerSupplement {
     #if os(tvOS)
     /// Matches the series episode rail: the app's poster buttons and overlays,
     /// with the playing item called out in its caption instead of a border.
-    @ViewBuilder
+    @ContentBuilder
     private var cardsView: some View {
         if queue.items.isNotEmpty {
             ScrollViewReader { proxy in
@@ -195,6 +195,7 @@ private struct QueueCard: View {
         return item.episodeLocator ?? item.subtitle
     }
 
+    @ContentBuilder
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             PlatformPosterButton(

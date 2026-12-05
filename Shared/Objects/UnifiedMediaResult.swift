@@ -12,10 +12,12 @@ import SwiftUI
 
 @MainActor
 protocol SeerrRequestStateUpdating: AnyObject {
+
     func markRequested(_ requestedItem: SeerrClient.MediaResult)
 }
 
 enum UnifiedMediaResult: Identifiable {
+
     case jellyfin(BaseItemDto)
     case seerr(SeerrClient.MediaResult)
 
@@ -67,6 +69,7 @@ enum UnifiedMediaResult: Identifiable {
 }
 
 extension UnifiedMediaResult: Hashable {
+
     static func == (lhs: UnifiedMediaResult, rhs: UnifiedMediaResult) -> Bool {
         lhs.id == rhs.id
     }
@@ -77,18 +80,21 @@ extension UnifiedMediaResult: Hashable {
 }
 
 extension UnifiedMediaResult: Displayable {
+
     var displayTitle: String {
         title
     }
 }
 
 extension UnifiedMediaResult: LibraryIdentifiable {
+
     var unwrappedIDHashOrZero: Int {
         id.hashValue
     }
 }
 
 extension UnifiedMediaResult: SystemImageable {
+
     var systemImage: String {
         switch self {
         case let .jellyfin(item):
@@ -109,6 +115,7 @@ extension UnifiedMediaResult: SystemImageable {
 }
 
 extension UnifiedMediaResult: PlatformPoster {
+
     typealias PlatformImageBody = Image
 
     var preferredPosterDisplayType: PosterDisplayType {
@@ -147,9 +154,7 @@ extension UnifiedMediaResult: PlatformPoster {
     }
 
     var seerrStatusPillText: String? {
-        guard case let .seerr(item) = self else { return nil }
-        guard let status = item.mediaInfo?.mediaStatus else { return nil }
-        guard status != .unknown else { return nil }
+        guard case let .seerr(item) = self, let status = item.mediaInfo?.mediaStatus, status != .unknown else { return nil }
 
         return switch status {
         case .pending:

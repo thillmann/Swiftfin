@@ -34,9 +34,9 @@ extension PlatformPagingLibraryView {
             self._viewType = viewType
         }
 
+        @ContentBuilder
         var body: some View {
             Menu {
-
                 Section(L10n.posters) {
                     Button {
                         posterType = .landscape

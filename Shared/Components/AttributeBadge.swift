@@ -14,6 +14,7 @@ struct AttributeBadge: View {
     private var font
 
     enum Style {
+
         case fill
         case outline
     }
@@ -25,7 +26,7 @@ struct AttributeBadge: View {
         font ?? .caption2.weight(.semibold)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var innerBody: some View {
         if style == .fill {
             content()
@@ -54,6 +55,7 @@ struct AttributeBadge: View {
         }
     }
 
+    @ContentBuilder
     var body: some View {
         innerBody
             .labelStyle(AttributeBadgeLabelStyle())
@@ -149,6 +151,8 @@ extension AttributeBadge {
 }
 
 private struct AttributeBadgeLabelStyle: LabelStyle {
+
+    @ContentBuilder
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: 2) {
             configuration.icon.scaleEffect(0.8)

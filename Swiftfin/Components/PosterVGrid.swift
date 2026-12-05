@@ -104,8 +104,8 @@ struct PosterVGrid<Element: PlatformPoster, Header: View, Content: View>: View {
         showsHeader: Bool = false,
         onNeedsNextPage: @escaping (Element) -> Void,
         renderID: AnyHashable,
-        @ViewBuilder header: @escaping () -> Header,
-        @ViewBuilder content: @escaping (Element) -> Content
+        @ContentBuilder header: @escaping () -> Header,
+        @ContentBuilder content: @escaping (Element) -> Content
     ) {
         self.data = data
         self.columns = columns
@@ -120,7 +120,7 @@ struct PosterVGrid<Element: PlatformPoster, Header: View, Content: View>: View {
         self.content = content
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func cells(posterSize: CGSize?, columnCount: Int) -> some View {
         ForEach(gridItems, id: \.id) { gridItem in
             PosterVGridCell(
@@ -135,6 +135,7 @@ struct PosterVGrid<Element: PlatformPoster, Header: View, Content: View>: View {
         }
     }
 
+    @ContentBuilder
     var body: some View {
         GeometryReader { proxy in
             let resolvedColumns = resolvedColumns(containerSize: proxy.size)
@@ -165,11 +166,13 @@ struct PosterVGrid<Element: PlatformPoster, Header: View, Content: View>: View {
 }
 
 private enum PosterVGridItemID: Hashable {
+
     case item(AnyHashable)
     case offset(Int)
 }
 
 private struct PosterVGridItem<Element> {
+
     let id: PosterVGridItemID
     let index: Int
     let item: Element
@@ -192,6 +195,7 @@ private struct PosterVGridCell<Element: PlatformPoster, Content: View>: View, Eq
             && lhs.posterSize == rhs.posterSize
     }
 
+    @ContentBuilder
     var body: some View {
         content(gridItem.item)
             .environment(\.fixedPosterButtonSize, posterSize)

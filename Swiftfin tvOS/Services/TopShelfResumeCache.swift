@@ -17,6 +17,7 @@ enum TopShelfResumeCache {
     private static let fileName = "top-shelf-resume-items.json"
 
     struct Entry: Codable, Hashable, Identifiable {
+
         let id: String
         let title: String
         let contextTitle: String?

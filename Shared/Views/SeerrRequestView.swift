@@ -31,6 +31,7 @@ struct SeerrRequestView: View {
         self.onComplete = onComplete
     }
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             #if os(tvOS)
@@ -52,33 +53,38 @@ struct SeerrRequestView: View {
                 }
                 #if os(tvOS)
                 .frame(width: 1200, height: 820)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 36, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 36, style: .continuous)
-                        .stroke(.white.opacity(0.12), lineWidth: 1)
-                )
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 36, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 36, style: .continuous)
+                            .stroke(.white.opacity(0.12), lineWidth: 1)
+                    )
                 #endif
-                .toolbar {}
-                    .task {
-                        await viewModel.load()
-                    }
-                    .alert(
-                        L10n.requestFailed,
-                        isPresented: Binding(
-                            get: { viewModel.errorMessage != nil },
-                            set: { if !$0 { viewModel.errorMessage = nil } }
-                        )
-                    ) {
-                        Button(L10n.ok) {
-                            viewModel.errorMessage = nil
+                    .toolbar {}
+                .task {
+                    await viewModel.load()
+                }
+                .alert(
+                    L10n.requestFailed,
+                    isPresented: Binding(
+                        get: { viewModel.errorMessage != nil },
+                        set: {
+                            if !$0 {
+                                viewModel.errorMessage = nil
+                            }
                         }
-                    } message: {
-                        Text(viewModel.errorMessage ?? "")
+                    )
+                ) {
+                    Button(L10n.ok) {
+                        viewModel.errorMessage = nil
                     }
+                } message: {
+                    Text(viewModel.errorMessage ?? "")
+                }
             }
         }
     }
 
+    @ContentBuilder
     private var content: some View {
         ZStack {
             ScrollView {
@@ -102,6 +108,7 @@ struct SeerrRequestView: View {
         }
     }
 
+    @ContentBuilder
     private var requestSection: some View {
         HStack {
             HStack(spacing: 8) {
@@ -135,11 +142,12 @@ struct SeerrRequestView: View {
             .buttonStyle(.borderedProminent)
             .disabled(viewModel.isSubmitting || !viewModel.canSubmit)
             #if os(tvOS)
-                .focused($isRequestButtonFocused)
+            .focused($isRequestButtonFocused)
             #endif
         }
     }
 
+    @ContentBuilder
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(viewModel.title)
@@ -177,6 +185,7 @@ struct SeerrRequestView: View {
         }
     }
 
+    @ContentBuilder
     private var seasonsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(L10n.seasons)
@@ -247,6 +256,7 @@ struct SeerrRequestView: View {
         )
     }
 
+    @ContentBuilder
     private var optionsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(L10n.advanced)
@@ -297,7 +307,9 @@ struct SeerrRequestView: View {
 
 @MainActor
 final class SeerrRequestViewModel: ObservableObject {
+
     enum LoadState {
+
         case loading
         case loaded
         case failed(String)
@@ -462,8 +474,7 @@ final class SeerrRequestViewModel: ObservableObject {
     }
 
     func loadServiceDetails() async {
-        guard let selectedServiceID else { return }
-        guard let selectedService = services.first(where: { $0.id == selectedServiceID }) else { return }
+        guard let selectedServiceID, let selectedService = services.first(where: { $0.id == selectedServiceID }) else { return }
 
         // Base options are often already present in the service list payload.
         applyServiceOptions(
@@ -510,8 +521,7 @@ final class SeerrRequestViewModel: ObservableObject {
         }
 
         if profiles.isEmpty,
-           let activeProfileID = selectedService.activeProfileId
-        {
+           let activeProfileID = selectedService.activeProfileId {
             profiles = [.init(id: activeProfileID, name: selectedService.activeProfileName ?? L10n.default)]
             if selectedProfileID == nil {
                 selectedProfileID = activeProfileID

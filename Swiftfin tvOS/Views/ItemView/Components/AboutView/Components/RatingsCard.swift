@@ -15,6 +15,7 @@ extension PlatformItemView.AboutView {
 
         let item: BaseItemDto
 
+        @ContentBuilder
         var body: some View {
             Card(title: L10n.ratings) {
                 HStack(alignment: .bottom) {

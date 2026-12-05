@@ -23,7 +23,7 @@ extension PlatformPagingLibraryView {
         let posterType: PosterDisplayType
         let action: (Namespace.ID) -> Void
 
-        @ViewBuilder
+        @ContentBuilder
         private func itemAccessoryView(item: BaseItemDto) -> some View {
             DotHStack {
                 if item.type == .episode, let seasonEpisodeLocator = item.seasonEpisodeLabel {
@@ -42,14 +42,14 @@ extension PlatformPagingLibraryView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private func personAccessoryView(person: BaseItemPerson) -> some View {
             if let subtitle = person.subtitle {
                 Text(subtitle)
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private func unifiedMediaResultAccessoryView(item: UnifiedMediaResult) -> some View {
             switch item {
             case let .jellyfin(baseItem):
@@ -61,7 +61,7 @@ extension PlatformPagingLibraryView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var accessoryView: some View {
             switch item {
             case let element as BaseItemDto:
@@ -75,7 +75,7 @@ extension PlatformPagingLibraryView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var rowContent: some View {
             HStack {
                 VStack(alignment: .leading, spacing: 5) {
@@ -95,7 +95,7 @@ extension PlatformPagingLibraryView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var rowLeading: some View {
             PlatformPosterImage(
                 item: item,
@@ -109,6 +109,7 @@ extension PlatformPagingLibraryView {
 
         // MARK: body
 
+        @ContentBuilder
         var body: some View {
             ListRow(insets: .init(horizontal: EdgeInsets.edgePadding)) {
                 rowLeading

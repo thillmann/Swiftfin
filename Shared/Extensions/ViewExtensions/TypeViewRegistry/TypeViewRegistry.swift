@@ -51,6 +51,7 @@ enum EnvironmentView<Value> {
             self._environmentRegistry = Environment(keyPath)
         }
 
+        @ContentBuilder
         func body(content: Content) -> some View {
             content
                 .environment(keyPath, environmentRegistry.insertOrReplace(self.content, for: Value.self))

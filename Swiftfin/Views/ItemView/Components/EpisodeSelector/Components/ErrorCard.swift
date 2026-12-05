@@ -15,6 +15,7 @@ extension SeriesEpisodeSelector {
         let error: ErrorMessage
         let action: () -> Void
 
+        @ContentBuilder
         var body: some View {
             Button(action: action) {
                 VStack(alignment: .leading) {

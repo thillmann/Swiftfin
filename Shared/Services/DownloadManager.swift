@@ -14,6 +14,7 @@ import Logging
 import UIKit
 
 extension Container {
+
     var downloadManager: Factory<DownloadManager> {
         self { DownloadManager() }.singleton
     }
@@ -23,6 +24,7 @@ extension Container {
 final class DownloadManager: NSObject, ObservableObject {
 
     struct DownloadSummary: Equatable {
+
         let totalCount: Int
         let completedCount: Int
         let activeCount: Int
@@ -55,6 +57,7 @@ final class DownloadManager: NSObject, ObservableObject {
     }
 
     enum DownloadError: LocalizedError {
+
         case invalidItem
         case missingMediaSource
         case unsupportedItem
@@ -190,6 +193,7 @@ final class DownloadManager: NSObject, ObservableObject {
     private static let minimumPlausibleMediaFraction: Int64 = 20
 
     private struct PendingResolution {
+
         let recordID: String
         let presentationItem: BaseItemDto
         let selectedMediaSource: MediaSourceInfo
@@ -198,11 +202,13 @@ final class DownloadManager: NSObject, ObservableObject {
     }
 
     private struct PersistenceSnapshot {
+
         var values: [DownloadRecord]
         var shouldStore: Bool
     }
 
     private struct ItemDownloadScope: Hashable {
+
         let serverID: String
         let userID: String
         let presentationItemID: String
@@ -223,12 +229,14 @@ final class DownloadManager: NSObject, ObservableObject {
     }
 
     private struct PendingAutomaticDownloadBatch {
+
         let items: [BaseItemDto]
         var scopes: Set<ItemDownloadScope>
         var task: Task<Void, Never>?
     }
 
     private struct SeriesDownloadScope: Hashable {
+
         let serverID: String
         let userID: String
         let seriesID: String
@@ -709,8 +717,7 @@ final class DownloadManager: NSObject, ObservableObject {
 
         let candidatesBySeries = Dictionary(grouping: candidates) { $0.item.seriesID ?? "" }
         for (seriesID, seriesRecords) in candidatesBySeries
-            where !seriesID.isEmpty && pendingSeriesArtworkSeriesIDs.insert(seriesID).inserted
-        {
+            where !seriesID.isEmpty && pendingSeriesArtworkSeriesIDs.insert(seriesID).inserted {
             Task { [weak self] in
                 guard let self, let representative = seriesRecords.first else { return }
 
@@ -899,8 +906,7 @@ final class DownloadManager: NSObject, ObservableObject {
 
         if let existing = taskAdapters[recordID],
            let existingRecord = existing.record,
-           isSameSource(existingRecord, mediaSource)
-        {
+           isSameSource(existingRecord, mediaSource) {
             switch existing.record?.status {
             case .failed, .cancelled:
                 retry(task: existing)
@@ -948,12 +954,11 @@ final class DownloadManager: NSObject, ObservableObject {
         batchID: String? = nil
     ) -> DownloadTask? {
         guard let session = Container.shared.currentUserSession(),
-              let itemID = item.id
-        else { return nil }
-        guard let selection = automaticDownloadSelection(
-            for: item,
-            mediaSources: mediaSources
-        ) else { return nil }
+              let itemID = item.id,
+              let selection = automaticDownloadSelection(
+                  for: item,
+                  mediaSources: mediaSources
+              ) else { return nil }
 
         let orderedSources = [selection.selected] + selection.fallbacks
         let firstSource = selection.selected
@@ -1133,8 +1138,7 @@ final class DownloadManager: NSObject, ObservableObject {
 
     private func startPendingResolutions() {
         while activeResolutionCount < Self.maximumConcurrentResolutions,
-              pendingResolutions.isNotEmpty
-        {
+              pendingResolutions.isNotEmpty {
             let pending = pendingResolutions.removeFirst()
             guard let current = records[pending.recordID],
                   current.status == .resolving,
@@ -1414,6 +1418,7 @@ final class DownloadManager: NSObject, ObservableObject {
     // MARK: Resolution
 
     private struct DownloadResolution {
+
         let itemID: String
         let strategy: DownloadTransferStrategy
         let item: BaseItemDto
@@ -1508,8 +1513,8 @@ final class DownloadManager: NSObject, ObservableObject {
             selectedMediaSource,
             in: availableSources
         ),
-            refreshedSource.id == mediaSourceID,
-            availableSources.count(where: { $0.id == mediaSourceID }) == 1
+              refreshedSource.id == mediaSourceID,
+              availableSources.count(where: { $0.id == mediaSourceID }) == 1
         else { throw DownloadError.versionCouldNotBeResolved }
 
         switch DownloadSourceClassifier.kind(
@@ -1551,8 +1556,8 @@ final class DownloadManager: NSObject, ObservableObject {
                     refreshedSource,
                     in: responseSources
                 ),
-                    playbackSource.id == mediaSourceID,
-                    responseSources.count(where: { $0.id == mediaSourceID }) == 1
+                      playbackSource.id == mediaSourceID,
+                      responseSources.count(where: { $0.id == mediaSourceID }) == 1
                 else { throw DownloadError.versionCouldNotBeResolved }
 
                 switch DownloadSourceClassifier.kind(
@@ -1655,9 +1660,8 @@ final class DownloadManager: NSObject, ObservableObject {
             .value
             .items?
             .first,
-            let mediaSources = sourceItem.mediaSources,
-            mediaSources.isNotEmpty
-        {
+           let mediaSources = sourceItem.mediaSources,
+           mediaSources.isNotEmpty {
             item.mediaSources = mediaSources
             item.mediaSourceCount = sourceItem.mediaSourceCount ?? mediaSources.count
         }
@@ -1707,8 +1711,7 @@ final class DownloadManager: NSObject, ObservableObject {
         else { return nil }
 
         if let pathExtension = URL(string: value)?.pathExtension.lowercased(),
-           ["m3u", "m3u8"].contains(pathExtension)
-        {
+           ["m3u", "m3u8"].contains(pathExtension) {
             throw DownloadError.unsupportedHLS
         }
 
@@ -1731,8 +1734,7 @@ final class DownloadManager: NSObject, ObservableObject {
 
         if mediaSourceID == presentationItemID,
            let sources = presentationItem.mediaSources,
-           DownloadSourceClassifier.exactSelection(selectedMediaSource, in: sources) != sources.first
-        {
+           DownloadSourceClassifier.exactSelection(selectedMediaSource, in: sources) != sources.first {
             throw DownloadError.versionCouldNotBeResolved
         }
 
@@ -1856,8 +1858,7 @@ final class DownloadManager: NSObject, ObservableObject {
 
         if let expectedBytes = record.expectedBytes,
            let availableCapacity,
-           availableCapacity < expectedBytes
-        {
+           availableCapacity < expectedBytes {
             fail(recordID: recordID, error: DownloadError.notEnoughStorage)
             return
         }
@@ -1903,8 +1904,7 @@ final class DownloadManager: NSObject, ObservableObject {
             where !unsafeHeaders.contains(name.lowercased())
             && name.unicodeScalars.allSatisfy({ allowedNameCharacters.contains($0) })
             && !value.contains("\r")
-            && !value.contains("\n")
-        {
+            && !value.contains("\n") {
             request.setValue(value, forHTTPHeaderField: name)
         }
     }
@@ -1916,7 +1916,9 @@ final class DownloadManager: NSObject, ObservableObject {
     }
 
     private func effectivePort(for url: URL) -> Int? {
-        if let port = url.port { return port }
+        if let port = url.port {
+            return port
+        }
         switch url.scheme?.lowercased() {
         case "http": return 80
         case "https": return 443
@@ -1947,8 +1949,7 @@ final class DownloadManager: NSObject, ObservableObject {
     private func session(for record: DownloadRecord) -> UserSession? {
         if let current = Container.shared.currentUserSession(),
            current.server.id == record.serverID,
-           current.user.id == record.userID
-        {
+           current.user.id == record.userID {
             return current
         }
 
@@ -2241,8 +2242,7 @@ final class DownloadManager: NSObject, ObservableObject {
         guard record.mediaSourceID == mediaSource?.id else { return false }
 
         if let recordETag = record.mediaSource.eTag?.nilIfEmpty,
-           let selectedETag = mediaSource?.eTag?.nilIfEmpty
-        {
+           let selectedETag = mediaSource?.eTag?.nilIfEmpty {
             return recordETag == selectedETag
         }
         return true
@@ -2258,8 +2258,12 @@ final class DownloadManager: NSObject, ObservableObject {
 
         for group in groups.values where group.count > 1 {
             guard let newest = group.max(by: { lhs, rhs in
-                if lhs.updatedAt != rhs.updatedAt { return lhs.updatedAt < rhs.updatedAt }
-                if lhs.createdAt != rhs.createdAt { return lhs.createdAt < rhs.createdAt }
+                if lhs.updatedAt != rhs.updatedAt {
+                    return lhs.updatedAt < rhs.updatedAt
+                }
+                if lhs.createdAt != rhs.createdAt {
+                    return lhs.createdAt < rhs.createdAt
+                }
                 return lhs.id < rhs.id
             }) else { continue }
 
@@ -2431,14 +2435,14 @@ final class DownloadManager: NSObject, ObservableObject {
                   let itemID = item.id,
                   [.movie, .episode].contains(item.type),
                   let mediaFile = try? FileManager.default
-                      .contentsOfDirectory(
-                          at: directory,
-                          includingPropertiesForKeys: nil
-                      )
-                      .first(where: {
-                          $0.lastPathComponent.hasPrefix("Media")
-                              && !["strm", "m3u", "m3u8"].contains($0.pathExtension.lowercased())
-                      })
+                    .contentsOfDirectory(
+                        at: directory,
+                        includingPropertiesForKeys: nil
+                    )
+                    .first(where: {
+                        $0.lastPathComponent.hasPrefix("Media")
+                            && !["strm", "m3u", "m3u8"].contains($0.pathExtension.lowercased())
+                    })
             else { continue }
 
             let source = item.mediaSources?.first ?? MediaSourceInfo(
@@ -2472,8 +2476,7 @@ final class DownloadManager: NSObject, ObservableObject {
             do {
                 try DownloadStorage.createFolder(for: record)
                 if let destination = DownloadStorage.mediaURL(for: record),
-                   !FileManager.default.fileExists(atPath: destination.path)
-                {
+                   !FileManager.default.fileExists(atPath: destination.path) {
                     try FileManager.default.copyItem(at: mediaFile, to: destination)
                 }
 
@@ -2566,13 +2569,11 @@ final class DownloadManager: NSObject, ObservableObject {
                 }
 
                 for (id, var record) in self.records
-                    where [.queued, .downloading, .finalizing].contains(record.status) && !activeIDs.contains(id)
-                {
+                    where [.queued, .downloading, .finalizing].contains(record.status) && !activeIDs.contains(id) {
                     // A final media file may have been committed immediately
                     // before termination. Recover it rather than redownloading.
                     if let mediaURL = DownloadStorage.mediaURL(for: record),
-                       FileManager.default.fileExists(atPath: mediaURL.path)
-                    {
+                       FileManager.default.fileExists(atPath: mediaURL.path) {
                         record.status = .completed
                         record.progress = 1
                         record.errorDescription = nil
@@ -2636,8 +2637,7 @@ final class DownloadManager: NSObject, ObservableObject {
 
     private func startPendingFinalizations() {
         while activeFinalizationCount < Self.maximumConcurrentFinalizations,
-              pendingFinalizationRecordIDs.isNotEmpty
-        {
+              pendingFinalizationRecordIDs.isNotEmpty {
             let recordID = pendingFinalizationRecordIDs.removeFirst()
             guard let record = records[recordID], record.status == .finalizing else { continue }
 
@@ -2791,8 +2791,7 @@ final class DownloadManager: NSObject, ObservableObject {
 
         if let sourceRecord = seriesArtworkSource,
            let filename = sourceRecord.seriesPrimaryImageFilename,
-           let sourceURL = DownloadStorage.seriesPrimaryImageURL(for: sourceRecord)
-        {
+           let sourceURL = DownloadStorage.seriesPrimaryImageURL(for: sourceRecord) {
             let destination = imagesFolder.appendingPathComponent(filename, isDirectory: false)
             do {
                 try? FileManager.default.removeItem(at: destination)
@@ -3002,8 +3001,7 @@ final class DownloadManager: NSObject, ObservableObject {
                         )
                         .value
                     if let serverUpdatedAt = serverItem.userData?.lastPlayedDate,
-                       serverUpdatedAt > progress.updatedAt
-                    {
+                       serverUpdatedAt > progress.updatedAt {
                         await MainActor.run {
                             guard var latest = self?.records[record.id],
                                   latest.offlineProgress?.updatedAt == progress.updatedAt
@@ -3130,8 +3128,7 @@ final class DownloadManager: NSObject, ObservableObject {
         defer { handle.closeFile() }
         let prefixData = handle.readData(ofLength: 1024)
         if prefixData.starts(with: Data("d8:announce".utf8))
-            || prefixData.starts(with: Data("d13:announce-list".utf8))
-        {
+            || prefixData.starts(with: Data("d13:announce-list".utf8)) {
             return "response body is BitTorrent metadata, not a media file"
         }
         guard let prefix = String(data: prefixData, encoding: .utf8)?
@@ -3141,15 +3138,13 @@ final class DownloadManager: NSObject, ObservableObject {
 
         if prefix.hasPrefix("<!doctype html")
             || prefix.hasPrefix("<html")
-            || prefix.hasPrefix("<?xml")
-        {
+            || prefix.hasPrefix("<?xml") {
             return "response body is an HTML/XML error document"
         }
         if (prefix.hasPrefix("{") || prefix.hasPrefix("["))
             && (prefix.contains("\"error\"")
                 || prefix.contains("\"message\"")
-                || prefix.contains("\"statuscode\""))
-        {
+                || prefix.contains("\"statuscode\"")) {
             return "response body is a JSON error document"
         }
         return nil
@@ -3253,8 +3248,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
         var redirectedRequest = request
         if isSameOrigin(sourceURL, destinationURL) {
             if let userSession = self.session(for: record),
-               isSameOrigin(destinationURL, userSession.server.effectiveServerURL)
-            {
+               isSameOrigin(destinationURL, userSession.server.effectiveServerURL) {
                 redirectedRequest.setValue(
                     authorizationHeader(for: userSession),
                     forHTTPHeaderField: "Authorization"
@@ -3293,8 +3287,8 @@ extension DownloadManager: URLSessionDownloadDelegate {
         totalBytesWritten: Int64,
         totalBytesExpectedToWrite: Int64
     ) {
-        guard let id = downloadTask.taskDescription else { return }
-        guard var record = records[id],
+        guard let id = downloadTask.taskDescription,
+              var record = records[id],
               record.transferTaskIdentifier == downloadTask.taskIdentifier,
               [.queued, .downloading, .paused].contains(record.status)
         else { return }
@@ -3322,9 +3316,9 @@ extension DownloadManager: URLSessionDownloadDelegate {
     ) {
         guard let id = downloadTask.taskDescription,
               var record = records[id],
-              record.transferTaskIdentifier == downloadTask.taskIdentifier
-        else { return }
-        guard record.status != .cancelled, record.status != .deleting else { return }
+              record.transferTaskIdentifier == downloadTask.taskIdentifier,
+              record.status != .cancelled,
+              record.status != .deleting else { return }
 
         let temporaryBytes = (try? location.resourceValues(forKeys: [.fileSizeKey]).fileSize)
             .map(Int64.init)
@@ -3428,8 +3422,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
             }
 
             if let expectedBytes = record.expectedBytes,
-               isImplausiblySmallMedia(actualBytes: fileSize, expectedBytes: expectedBytes)
-            {
+               isImplausiblySmallMedia(actualBytes: fileSize, expectedBytes: expectedBytes) {
                 let reason = "response body was implausibly small for the selected media source"
                 logInvalidDownloadResponse(
                     record: record,
@@ -3574,6 +3567,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 }
 
 private extension String {
+
     var nilIfEmpty: String? {
         isEmpty ? nil : self
     }

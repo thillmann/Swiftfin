@@ -29,7 +29,7 @@ struct PlatformSearchView: View {
     @State
     private var pendingSeerRequestItem: SeerrClient.MediaResult?
 
-    @ViewBuilder
+    @ContentBuilder
     private var suggestionsView: some View {
         VStack(spacing: 20) {
             ForEach(viewModel.suggestions) { item in
@@ -42,7 +42,7 @@ struct PlatformSearchView: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var resultsView: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 20) {
@@ -139,8 +139,7 @@ struct PlatformSearchView: View {
     private func select(_ item: BaseItemDto) {
         switch item.type {
         case .program, .tvChannel:
-            guard let userSession = viewModel.userSession else { return }
-            guard let intent = item.getPlaybackIntent(userSession: userSession) else { return }
+            guard let userSession = viewModel.userSession, let intent = item.getPlaybackIntent(userSession: userSession) else { return }
 
             playMedia(intent: intent)
 
@@ -158,7 +157,7 @@ struct PlatformSearchView: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func itemsSection(
         title: String,
         type: BaseItemKind,
@@ -173,7 +172,7 @@ struct PlatformSearchView: View {
         )
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func circleItemsSection(
         title: String,
         items: [BaseItemDto]
@@ -194,7 +193,7 @@ struct PlatformSearchView: View {
         .itemContentAspectRatio(CirclePosterButtonDefaults.rowAspectRatio)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func unifiedItemsSection(
         title: String,
         type: BaseItemKind,
@@ -215,7 +214,7 @@ struct PlatformSearchView: View {
         )
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func circleUnifiedItemsSection(
         title: String,
         items: [UnifiedMediaResult]
@@ -234,6 +233,7 @@ struct PlatformSearchView: View {
         .itemContentAspectRatio(CirclePosterButtonDefaults.rowAspectRatio)
     }
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             switch viewModel.state {

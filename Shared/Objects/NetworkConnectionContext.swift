@@ -99,11 +99,10 @@ struct NetworkConnectionContext: Equatable {
     static func currentWifiSSID() async -> String? {
         #if os(iOS) && !targetEnvironment(simulator)
         let locationManager = CLLocationManager()
-        guard CLLocationManager.locationServicesEnabled() else { return nil }
-        guard locationManager.authorizationStatus == .authorizedAlways
-            || locationManager.authorizationStatus == .authorizedWhenInUse
-        else { return nil }
-        guard locationManager.accuracyAuthorization == .fullAccuracy else { return nil }
+        guard CLLocationManager.locationServicesEnabled(),
+              locationManager.authorizationStatus == .authorizedAlways
+              || locationManager.authorizationStatus == .authorizedWhenInUse,
+              locationManager.accuracyAuthorization == .fullAccuracy else { return nil }
 
         return await (NEHotspotNetwork.fetchCurrent())?
             .ssid

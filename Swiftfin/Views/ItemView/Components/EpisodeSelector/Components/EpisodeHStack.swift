@@ -103,9 +103,8 @@ extension SeriesEpisodeSelector {
 
         private func scrollToPlayButtonItemIfReady() {
             guard !didScrollToPlayButtonItem,
-                  let playButtonItem = focusItem ?? viewModel.playButtonItem
-            else { return }
-            guard let episodeID = playButtonItem.id else { return }
+                  let playButtonItem = focusItem ?? viewModel.playButtonItem,
+                  let episodeID = playButtonItem.id else { return }
 
             let preferredTarget = EpisodeScrollTarget.episode(
                 seasonID: viewModel.selectorSeasonID(for: playButtonItem),
@@ -132,6 +131,7 @@ extension SeriesEpisodeSelector {
             requestScroll(to: target)
         }
 
+        @ContentBuilder
         private var contentView: some View {
             ScrollViewReader { scrollProxy in
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -155,8 +155,7 @@ extension SeriesEpisodeSelector {
                 .scrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne))
                 .scrollPosition(id: $scrollPosition, anchor: .leading)
                 .onChange(of: selection) { _, newValue in
-                    guard scrollsToSelection else { return }
-                    guard let newValue else { return }
+                    guard scrollsToSelection, let newValue else { return }
                     guard !isUpdatingSelectionFromScroll else {
                         isUpdatingSelectionFromScroll = false
                         return
@@ -208,12 +207,14 @@ extension SeriesEpisodeSelector {
             }
         }
 
+        @ContentBuilder
         var body: some View {
             contentView
         }
     }
 
     private enum EpisodeScrollTarget: Hashable {
+
         case episode(seasonID: SeasonItemViewModel.ID, episodeID: String)
         case season(SeasonItemViewModel.ID)
 
@@ -226,6 +227,7 @@ extension SeriesEpisodeSelector {
     }
 
     private enum EpisodeRailEntry: Identifiable {
+
         case episode(seasonID: SeasonItemViewModel.ID, episode: BaseItemDto)
         case empty(seasonID: SeasonItemViewModel.ID)
         case error(
@@ -340,6 +342,7 @@ extension SeriesEpisodeSelector {
         let episodeAction: ((BaseItemDto) -> Void)?
         let currentItemID: String?
 
+        @ContentBuilder
         var body: some View {
             Group {
                 switch entry {
@@ -372,6 +375,7 @@ extension SeriesEpisodeSelector {
 
     struct EmptyHStack: View {
 
+        @ContentBuilder
         var body: some View {
             let availableWidth = UIScreen.main.bounds.width
             let columns: CGFloat = UIDevice.isPhone ? 1.5 : EpisodeCardLayout.iPadColumnCount
@@ -398,6 +402,7 @@ extension SeriesEpisodeSelector {
 
         let error: ErrorMessage
 
+        @ContentBuilder
         var body: some View {
             let availableWidth = UIScreen.main.bounds.width
             let columns: CGFloat = UIDevice.isPhone ? 1.5 : EpisodeCardLayout.iPadColumnCount
@@ -443,6 +448,7 @@ extension SeriesEpisodeSelector {
             EpisodeCardLayout.height(for: itemWidth)
         }
 
+        @ContentBuilder
         var body: some View {
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: EpisodeCardLayout.itemSpacing) {

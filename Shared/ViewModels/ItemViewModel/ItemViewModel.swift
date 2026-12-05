@@ -15,6 +15,7 @@ import OrderedCollections
 import UIKit
 
 enum ItemDownloadActionAvailability: Equatable {
+
     case unavailable
     case pending
     case available
@@ -37,6 +38,7 @@ class ItemViewModel: ViewModel, PlatformStateful {
     // MARK: Action
 
     enum Action: Equatable {
+
         case backgroundRefresh
         case error(ErrorMessage)
         case refresh
@@ -49,12 +51,14 @@ class ItemViewModel: ViewModel, PlatformStateful {
     // MARK: BackgroundState
 
     enum BackgroundState: Hashable {
+
         case refresh
     }
 
     // MARK: State
 
     enum State: Hashable {
+
         case content
         case error(ErrorMessage)
         case initial
@@ -281,7 +285,6 @@ class ItemViewModel: ViewModel, PlatformStateful {
     }
 
     private func observeMetadataChanges() {
-
         Notifications[.itemShouldRefreshMetadata]
             .publisher
             .sink { [weak self] itemID in
@@ -345,8 +348,7 @@ class ItemViewModel: ViewModel, PlatformStateful {
     func respond(to action: Action) -> State {
         if isOffline {
             if case let .selectMediaSource(source) = action,
-               source == offlineRecord?.mediaSource
-            {
+               source == offlineRecord?.mediaSource {
                 selectedMediaSource = source
                 mediaSourceSelectionOrigin = .userSelected
             }
@@ -355,7 +357,6 @@ class ItemViewModel: ViewModel, PlatformStateful {
 
         switch action {
         case .backgroundRefresh:
-
             backgroundStates.insert(.refresh)
 
             Task { [weak self] in
@@ -414,7 +415,6 @@ class ItemViewModel: ViewModel, PlatformStateful {
             return .error(error)
 
         case .refresh:
-
             refreshTask?.cancel()
 
             refreshTask = Task { [weak self] in
@@ -461,7 +461,6 @@ class ItemViewModel: ViewModel, PlatformStateful {
             return .refreshing
 
         case let .replace(newItem):
-
             backgroundStates.insert(.refresh)
 
             Task { [weak self] in
@@ -479,11 +478,9 @@ class ItemViewModel: ViewModel, PlatformStateful {
             return state
 
         case .toggleIsFavorite:
-
             toggleIsFavoriteTask?.cancel()
 
             toggleIsFavoriteTask = Task {
-
                 let beforeIsFavorite = item.userData?.isFavorite ?? false
 
                 await MainActor.run {
@@ -504,11 +501,9 @@ class ItemViewModel: ViewModel, PlatformStateful {
             return state
 
         case .toggleIsPlayed:
-
             toggleIsPlayedTask?.cancel()
 
             toggleIsPlayedTask = Task {
-
                 let beforeIsPlayed = item.userData?.isPlayed ?? false
 
                 await MainActor.run {
@@ -529,7 +524,6 @@ class ItemViewModel: ViewModel, PlatformStateful {
             return state
 
         case let .selectMediaSource(newSource):
-
             selectedMediaSource = newSource
             mediaSourceSelectionOrigin = .userSelected
 
@@ -868,7 +862,6 @@ class ItemViewModel: ViewModel, PlatformStateful {
     }
 
     private func getLocalTrailers() async throws -> [BaseItemDto] {
-
         let request = try Paths.getLocalTrailers(itemID: itemID, userID: authenticatedUser.id)
         let response = try? await send(request)
 
@@ -876,7 +869,6 @@ class ItemViewModel: ViewModel, PlatformStateful {
     }
 
     private func getAdditionalParts() async throws -> [BaseItemDto] {
-
         guard let partCount = item.partCount,
               partCount > 1,
               let itemID = item.id else { return [] }
@@ -892,7 +884,9 @@ class ItemViewModel: ViewModel, PlatformStateful {
         let entry = try ItemEntry(item: session.items.record(for: item))
         sharedItemEntry = entry
         try await session.setPlayed(entry, to: isPlayed)
-        if let value = entry.value { Notifications[.itemMetadataDidChange].post(value) }
+        if let value = entry.value {
+            Notifications[.itemMetadataDidChange].post(value)
+        }
     }
 
     private func setIsFavorite(_ isFavorite: Bool) async throws {
@@ -900,6 +894,8 @@ class ItemViewModel: ViewModel, PlatformStateful {
         let entry = try ItemEntry(item: session.items.record(for: item))
         sharedItemEntry = entry
         try await session.setFavorite(entry, to: isFavorite)
-        if let value = entry.value { Notifications[.itemMetadataDidChange].post(value) }
+        if let value = entry.value {
+            Notifications[.itemMetadataDidChange].post(value)
+        }
     }
 }

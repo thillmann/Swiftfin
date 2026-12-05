@@ -37,8 +37,9 @@ struct IsPressedButtonStyle: ButtonStyle {
     }
 }
 
-// Matches the prominent action treatment used by the tvOS cinematic hero.
+/// Matches the prominent action treatment used by the tvOS cinematic hero.
 enum FeatureButtonTokens {
+
     static let baseHeight: CGFloat = 48
     static let labelFont: Font = .headline
     static let actionSpacing: CGFloat = 10
@@ -46,6 +47,7 @@ enum FeatureButtonTokens {
 }
 
 extension ButtonStyle where Self == FeatureButtonStyle {
+
     static var featureButton: FeatureButtonStyle {
         FeatureButtonStyle(variant: .pill, isHighlighted: true)
     }
@@ -56,10 +58,12 @@ extension ButtonStyle where Self == FeatureButtonStyle {
 }
 
 struct FeatureInlineProgressStyle: ProgressViewStyle {
+
     var height: CGFloat = 8
     var trackColor: Color = .white.opacity(0.22)
     var fillColor: Color = .primary
 
+    @ContentBuilder
     func makeBody(configuration: Configuration) -> some View {
         let value = min(max(configuration.fractionCompleted ?? 0, 0), 1)
 
@@ -84,6 +88,7 @@ struct FeatureInlineProgressStyle: ProgressViewStyle {
 struct FeatureButtonStyle: ButtonStyle {
 
     enum Variant {
+
         case pill
         case icon
     }
@@ -94,7 +99,7 @@ struct FeatureButtonStyle: ButtonStyle {
     let variant: Variant
     let isHighlighted: Bool
 
-    @ViewBuilder
+    @ContentBuilder
     func makeBody(configuration: Configuration) -> some View {
         switch variant {
         case .pill:

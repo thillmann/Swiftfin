@@ -19,6 +19,7 @@ struct UnifiedMediaResultPosterOverlay: View {
         isPosterFocused ? 1 : 0.55
     }
 
+    @ContentBuilder
     var body: some View {
         if case .seerr = item {
             ZStack(alignment: .topTrailing) {

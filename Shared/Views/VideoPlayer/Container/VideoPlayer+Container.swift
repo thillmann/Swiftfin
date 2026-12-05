@@ -294,55 +294,55 @@ extension VideoPlayer {
                 }
                 #if os(iOS)
                 .environment(
-                    \.longPressAction,
-                    .init(
-                        action: {
-                            viewState.containerView?.handleLongPressGesture(
-                                location: $0,
-                                unitPoint: $1,
-                                state: $2
-                            )
-                        }
+                        \.longPressAction,
+                        .init(
+                            action: {
+                                viewState.containerView?.handleLongPressGesture(
+                                    location: $0,
+                                    unitPoint: $1,
+                                    state: $2
+                                )
+                            }
+                        )
                     )
-                )
-                .environment(
-                    \.panAction,
-                    .init(
-                        action: {
-                            viewState.containerView?.handlePanGesture(
-                                translation: $0,
-                                velocity: $1,
-                                location: $2,
-                                unitPoint: $3,
-                                state: $4
-                            )
-                        }
+                    .environment(
+                        \.panAction,
+                        .init(
+                            action: {
+                                viewState.containerView?.handlePanGesture(
+                                    translation: $0,
+                                    velocity: $1,
+                                    location: $2,
+                                    unitPoint: $3,
+                                    state: $4
+                                )
+                            }
+                        )
                     )
-                )
-                .environment(
-                    \.pinchAction,
-                    .init(
-                        action: {
-                            viewState.containerView?.handlePinchGesture(
-                                scale: $0,
-                                location: $1,
-                                state: $2
-                            )
-                        }
+                    .environment(
+                        \.pinchAction,
+                        .init(
+                            action: {
+                                viewState.containerView?.handlePinchGesture(
+                                    scale: $0,
+                                    location: $1,
+                                    state: $2
+                                )
+                            }
+                        )
                     )
-                )
-                .environment(
-                    \.tapGestureAction,
-                    .init(
-                        action: {
-                            viewState.containerView?.handleTapGesture(
-                                location: $0,
-                                unitPoint: $1,
-                                count: $2
-                            )
-                        }
+                    .environment(
+                        \.tapGestureAction,
+                        .init(
+                            action: {
+                                viewState.containerView?.handleTapGesture(
+                                    location: $0,
+                                    unitPoint: $1,
+                                    count: $2
+                                )
+                            }
+                        )
                     )
-                )
                 #endif
             }
         }
@@ -853,7 +853,7 @@ extension VideoPlayer {
 
         // MARK: - Orientation
 
-        // `AppDelegate` reads this for the presentation that contains the player.
+        /// `AppDelegate` reads this for the presentation that contains the player.
         override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
             .allButUpsideDown
         }

@@ -13,20 +13,21 @@ import SwiftUI
 extension ProgramsView {
 
     struct ProgramOverlay: View {
+
         @Environment(\.isPosterFocused)
         private var isPosterFocused
 
         let program: BaseItemDto
         let channel: BaseItemDto?
 
-        @ViewBuilder
+        @ContentBuilder
         var channelIcon: some View {
             if let channel {
                 ProgramChannelIcon(imageSources: channel.squareImageSources(maxWidth: 42, quality: 60))
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         var progress: some View {
             if let progress = program.programProgress, progress >= 0, progress <= 1 {
                 ProgressView(value: progress)
@@ -40,6 +41,7 @@ extension ProgramsView {
             }
         }
 
+        @ContentBuilder
         var displayTitle: some View {
             Text(program.displayTitle)
                 .font(.caption2.weight(.semibold))
@@ -47,7 +49,7 @@ extension ProgramsView {
                 .lineLimit(1)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var bottomBackdrop: some View {
             LinearGradient(
                 colors: [
@@ -76,6 +78,7 @@ extension ProgramsView {
             }
         }
 
+        @ContentBuilder
         var body: some View {
             ZStack {
                 VStack {
@@ -128,6 +131,7 @@ extension ProgramsView {
             usesStandaloneArtwork ? 42 : 40
         }
 
+        @ContentBuilder
         var body: some View {
             ZStack {
                 if !usesStandaloneArtwork {
@@ -179,9 +183,11 @@ extension ProgramsView {
     }
 
     struct ProgramFallback: View {
+
         @Environment(\.isPosterFocused)
         private var isPosterFocused
 
+        @ContentBuilder
         var body: some View {
             Image(systemName: "tv")
                 .font(.largeTitle)

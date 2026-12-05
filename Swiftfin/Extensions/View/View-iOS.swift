@@ -13,6 +13,7 @@ import SwiftUI
 
 extension View {
 
+    @ContentBuilder
     func navigationBarOffset(_ scrollViewOffset: Binding<CGFloat>, start: CGFloat, end: CGFloat) -> some View {
         modifier(NavigationBarOffsetModifier(scrollViewOffset: scrollViewOffset, start: start, end: end))
     }

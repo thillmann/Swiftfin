@@ -165,7 +165,7 @@ extension VideoPlayer.PlaybackControls {
             return clamp((elapsed / duration) * 100, min: 0, max: 100)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var liveProgramProgress: some View {
             if let liveProgramDates {
                 TimelineView(.periodic(from: .now, by: 1)) { context in

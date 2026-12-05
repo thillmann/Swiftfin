@@ -25,9 +25,9 @@ struct LetterPickerBarModifier: ViewModifier {
            let viewModel {
             content
                 .focusSection()
-            #if os(tvOS)
+                #if os(tvOS)
                 .ignoresSafeArea(.all, edges: edge == .leading ? .trailing : .leading)
-            #endif
+                #endif
                 .safeAreaInset(edge: edge, alignment: .center, spacing: 0) {
                     LetterPickerBar(viewModel: viewModel)
                         .if(!UIDevice.isTV) { view in
@@ -44,9 +44,9 @@ struct LetterPickerBarModifier: ViewModifier {
                 }
         } else {
             content
-            #if os(tvOS)
-            .ignoresSafeArea(.all, edges: .horizontal)
-            #endif
+                #if os(tvOS)
+                    .ignoresSafeArea(.all, edges: .horizontal)
+                #endif
         }
     }
 }

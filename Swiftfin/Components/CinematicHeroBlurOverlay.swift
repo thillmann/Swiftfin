@@ -11,6 +11,7 @@ import SwiftUI
 /// The shared blur treatment behind cinematic hero details.
 struct CinematicHeroBlurOverlay: View {
 
+    @ContentBuilder
     var body: some View {
         BlurView(style: .systemThinMaterialDark)
             .maskLinearGradient {

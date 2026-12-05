@@ -37,14 +37,14 @@ extension PlatformItemView {
             usePrimaryImage ? .primary : .backdrop
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var headerView: some View {
-
             let bottomColor = viewModel.item.blurHash(for: imageType)?.averageLinearColor ?? Color.secondarySystemFill
 
             GeometryReader { proxy in
-                if proxy.size.height.isZero { EmptyView() }
-                else {
+                if proxy.size.height.isZero {
+                    EmptyView()
+                } else {
                     let headerSize = CGSize(
                         width: proxy.size.width,
                         height: proxy.size.height
@@ -78,6 +78,7 @@ extension PlatformItemView {
             }
         }
 
+        @ContentBuilder
         var body: some View {
             OffsetScrollView(heightRatio: 0.8) {
                 headerView
@@ -112,6 +113,7 @@ extension PlatformItemView.CinematicScrollView {
         @ObservedObject
         var viewModel: ItemViewModel
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading, spacing: 10) {
                 VStack(spacing: 18) {
@@ -132,13 +134,14 @@ extension PlatformItemView.CinematicScrollView {
             .frame(maxWidth: .infinity)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var upcomingEpisodePill: some View {
             if let label = (viewModel as? SeriesItemViewModel)?.upcomingEpisodePillLabel {
                 UpcomingEpisodePill(label: label)
             }
         }
 
+        @ContentBuilder
         private var logo: some View {
             CinematicLogoImageView(
                 source: viewModel.imageSource(.logo, maxWidth: 600),
@@ -155,6 +158,7 @@ extension PlatformItemView.CinematicScrollView {
             .allowsHitTesting(false)
         }
 
+        @ContentBuilder
         private var mediaTypeAndGenres: some View {
             DotFlowLayout(items: metadataLabels)
                 .font(.callout.weight(.medium))
@@ -165,6 +169,7 @@ extension PlatformItemView.CinematicScrollView {
             [viewModel.item.type == .movie ? L10n.movie : L10n.tvShow] + (viewModel.item.genres ?? [])
         }
 
+        @ContentBuilder
         private var actions: some View {
             HStack(spacing: FeatureButtonTokens.actionSpacing) {
                 if viewModel.item.presentPlayButton {
@@ -178,7 +183,7 @@ extension PlatformItemView.CinematicScrollView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var description: some View {
             let item = descriptionItem
 
@@ -201,6 +206,7 @@ extension PlatformItemView.CinematicScrollView {
             (viewModel as? SeriesItemViewModel)?.episodeOverviewItem ?? viewModel.item
         }
 
+        @ContentBuilder
         private var releaseMetadata: some View {
             DotHStack {
                 if let premiereYear = viewModel.item.premiereDateYear {

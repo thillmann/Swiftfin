@@ -15,7 +15,6 @@ func retryPlaybackInfoAfterTimeout<Value>(
     logger: Logger,
     operation: () async throws -> Value
 ) async throws -> Value {
-
     do {
         return try await operation()
     } catch {
@@ -38,7 +37,6 @@ enum PlaybackStreamResolver {
         itemID: String,
         client: JellyfinClient
     ) async throws -> BaseItemDto? {
-
         var parameters = Paths.GetItemsParameters()
         parameters.fields = .MediaSourceFields
         parameters.ids = [itemID]
@@ -56,20 +54,17 @@ enum PlaybackStreamResolver {
         from currentMediaSources: [MediaSourceInfo]?,
         logger: Logger
     ) -> MediaSourceInfo {
-
         guard let currentMediaSources, currentMediaSources.isNotEmpty else {
             return requested
         }
 
         if let requestedETag = requested.eTag,
-           let currentSource = currentMediaSources.first(where: { $0.eTag == requestedETag })
-        {
+           let currentSource = currentMediaSources.first(where: { $0.eTag == requestedETag }) {
             return currentSource
         }
 
         if let requestedID = requested.id,
-           let currentSource = currentMediaSources.first(where: { $0.id == requestedID })
-        {
+           let currentSource = currentMediaSources.first(where: { $0.id == requestedID }) {
             return currentSource
         }
 
@@ -84,18 +79,15 @@ enum PlaybackStreamResolver {
         requested requestedMediaSource: MediaSourceInfo?,
         logger: Logger
     ) -> MediaSourceInfo? {
-
         guard let mediaSources, mediaSources.isNotEmpty else { return nil }
 
         if let requestedETag = requestedMediaSource?.eTag,
-           let source = mediaSources.first(where: { $0.eTag == requestedETag })
-        {
+           let source = mediaSources.first(where: { $0.eTag == requestedETag }) {
             return source
         }
 
         if let requestedID = requestedMediaSource?.id,
-           let source = mediaSources.first(where: { $0.id == requestedID })
-        {
+           let source = mediaSources.first(where: { $0.id == requestedID }) {
             return source
         }
 
@@ -123,7 +115,6 @@ enum PlaybackStreamResolver {
         directStreamMediaSources: [PlaybackInfoResponseEnvelope.DirectStreamMediaSource],
         client: JellyfinClient
     ) throws -> URL? {
-
         if let resolvedDirectStreamURL = directStreamURL(
             from: directStreamMediaSources,
             mediaSource: mediaSource,
@@ -169,7 +160,6 @@ enum PlaybackStreamResolver {
         mediaSource: MediaSourceInfo,
         client: JellyfinClient
     ) -> URL? {
-
         guard mediaSource.isSupportsDirectStream == true,
               mediaSource.requiredHTTPHeaders?.isEmpty != false,
               let mediaSourceID = mediaSource.id,
@@ -242,6 +232,7 @@ struct PlaybackInfoResponseEnvelope: Decodable {
     }
 
     private enum CodingKeys: String, CodingKey {
+
         case mediaSources = "MediaSources"
     }
 
@@ -252,6 +243,7 @@ struct PlaybackInfoResponseEnvelope: Decodable {
         let playMethod: String?
 
         private enum CodingKeys: String, CodingKey {
+
             case id = "Id"
             case directStreamURL = "DirectStreamUrl"
             case playMethod = "PlayMethod"

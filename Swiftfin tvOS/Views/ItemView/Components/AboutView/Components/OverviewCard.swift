@@ -24,6 +24,7 @@ extension PlatformItemView.AboutView {
             return genres.joined(separator: ", ")
         }
 
+        @ContentBuilder
         var body: some View {
             Button {
                 router.route(to: .itemOverview(item: item))

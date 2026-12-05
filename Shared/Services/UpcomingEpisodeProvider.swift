@@ -17,8 +17,9 @@ enum UpcomingEpisodeProvider {
         if let upcomingEpisode = await getUpcomingEpisode(
             seriesID: seriesItem.id,
             userSession: userSession
-        ), let premiereDate = upcomingEpisode.premiereDate,
-        premiereDate > Date() {
+        ),
+           let premiereDate = upcomingEpisode.premiereDate,
+           premiereDate > Date() {
             return premiereDate.upcomingEpisodePillLabel
         }
 

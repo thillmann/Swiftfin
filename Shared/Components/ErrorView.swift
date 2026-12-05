@@ -122,10 +122,10 @@ struct ErrorView<ErrorType: Error>: View {
                 .buttonStyle(.glassProminent.shadow(false))
                 .tint(theme.accentColor)
                 #if os(iOS)
-                    .controlSize(.large)
+                .controlSize(.large)
                 #endif
-                    .frame(minHeight: viewLayout.controlHeight)
-                    .frame(maxWidth: viewLayout.value(standard: 300, large: 600))
+                .frame(minHeight: viewLayout.controlHeight)
+                .frame(maxWidth: viewLayout.value(standard: 300, large: 600))
             }
 
             if allowsServerSelection, userSessionManager.currentSession != nil {
@@ -144,10 +144,10 @@ struct ErrorView<ErrorType: Error>: View {
                 .backport
                 .buttonStyle(.glass)
                 #if os(iOS)
-                    .controlSize(.large)
+                .controlSize(.large)
                 #endif
-                    .frame(minHeight: viewLayout.controlHeight)
-                    .frame(maxWidth: viewLayout.value(standard: 300, large: 600))
+                .frame(minHeight: viewLayout.controlHeight)
+                .frame(maxWidth: viewLayout.value(standard: 300, large: 600))
             }
         }
         .disabled(isSelectingServer)

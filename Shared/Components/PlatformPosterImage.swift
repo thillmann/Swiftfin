@@ -32,7 +32,7 @@ struct PlatformPosterImage<Item: PlatformPoster, Fallback: View>: View {
         appliesPosterStyle: Bool = true,
         maxWidth: CGFloat? = nil,
         imageSources: [ImageSource]? = nil,
-        @ViewBuilder fallback: @escaping () -> Fallback
+        @ContentBuilder fallback: @escaping () -> Fallback
     ) {
         self.appliesPosterStyle = appliesPosterStyle
         self.contentMode = contentMode
@@ -59,7 +59,7 @@ struct PlatformPosterImage<Item: PlatformPoster, Fallback: View>: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var placeholderContent: some View {
         PosterFallbackContentView(
             title: nil,
@@ -67,11 +67,12 @@ struct PlatformPosterImage<Item: PlatformPoster, Fallback: View>: View {
         )
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var fallbackContent: some View {
         fallback()
     }
 
+    @ContentBuilder
     var body: some View {
         let imageView = ImageView(imageSources)
             .image { image in
@@ -136,6 +137,7 @@ struct PosterFallbackContentView: View {
     let title: String?
     let systemName: String?
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             Color(.darkGray)

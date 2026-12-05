@@ -78,6 +78,7 @@ struct PlatformAnyPoster: PlatformPoster {
         _poster.squareImageSources(maxWidth: maxWidth, quality: quality)
     }
 
+    @ContentBuilder
     func transform(image: Image) -> some View {
         _poster.transform(image: image)
             .eraseToAnyView()

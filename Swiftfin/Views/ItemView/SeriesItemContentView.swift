@@ -16,9 +16,9 @@ extension PlatformItemView {
         @ObservedObject
         var viewModel: SeriesItemViewModel
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading, spacing: PlatformItemView.detailSectionSpacing) {
-
                 // MARK: Episodes
 
                 switch viewModel.seasonsState {
@@ -49,8 +49,7 @@ extension PlatformItemView {
                 // MARK: Cast and Crew
 
                 if let castAndCrew = viewModel.item.people,
-                   castAndCrew.isNotEmpty
-                {
+                   castAndCrew.isNotEmpty {
                     PlatformItemView.CastAndCrewHStack(people: castAndCrew)
                 }
 

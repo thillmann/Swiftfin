@@ -19,7 +19,7 @@ extension VideoPlayer.PlaybackControls {
 
         let onPressed: (Bool) -> Void
 
-        @ViewBuilder
+        @ContentBuilder
         func makeBody(configuration: Configuration) -> some View {
             #if os(tvOS)
             tvOSBody(configuration)
@@ -29,6 +29,7 @@ extension VideoPlayer.PlaybackControls {
         }
 
         #if os(iOS)
+        @ContentBuilder
         private func iOSBody(_ configuration: Configuration) -> some View {
             configuration.label
                 .foregroundStyle(isEnabled ? isFocused ? AnyShapeStyle(Color.black) : AnyShapeStyle(HierarchicalShapeStyle.primary) :
@@ -57,6 +58,7 @@ extension VideoPlayer.PlaybackControls {
         #endif
 
         #if os(tvOS)
+        @ContentBuilder
         private func tvOSBody(_ configuration: Configuration) -> some View {
             configuration.label
                 .foregroundStyle(foregroundStyle)

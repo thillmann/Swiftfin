@@ -21,7 +21,7 @@ extension PlatformItemView.AboutView {
             title: String,
             subtitle: String? = nil,
             action: @escaping () -> Void,
-            @ViewBuilder content: @escaping () -> Content
+            @ContentBuilder content: @escaping () -> Content
         ) {
             self.title = title
             self.subtitle = subtitle
@@ -29,10 +29,10 @@ extension PlatformItemView.AboutView {
             self.content = content()
         }
 
+        @ContentBuilder
         var body: some View {
             Button(action: action) {
                 ZStack(alignment: .leading) {
-
                     Rectangle()
                         .fill(Color.systemFill)
                         .cornerRadius(ratio: 1 / 45, of: \.height)

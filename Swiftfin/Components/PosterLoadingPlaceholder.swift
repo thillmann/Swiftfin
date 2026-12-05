@@ -28,6 +28,7 @@ struct PosterLoadingPlaceholder: View {
         self.systemName = systemName
     }
 
+    @ContentBuilder
     private var artwork: some View {
         Color.clear
             .posterAspectRatio(type, contentMode: .fit)
@@ -38,6 +39,7 @@ struct PosterLoadingPlaceholder: View {
             }
     }
 
+    @ContentBuilder
     var body: some View {
         VStack(spacing: 0) {
             artwork
@@ -59,6 +61,7 @@ extension PosterLoadingPlaceholder {
 
     struct Labels: View {
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: "Loading title")
@@ -100,6 +103,7 @@ struct PosterHStackLoadingPlaceholder: View {
         }
     }
 
+    @ContentBuilder
     var body: some View {
         PlatformPosterHStack(
             title: title,

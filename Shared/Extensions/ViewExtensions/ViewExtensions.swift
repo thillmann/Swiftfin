@@ -408,6 +408,7 @@ extension View {
         }
     }
 
+    @ContentBuilder
     func maskLinearGradient(
         @ArrayBuilder<OpacityLinearGradientModifier.Stop> stops: () -> [OpacityLinearGradientModifier.Stop]
     ) -> some View {

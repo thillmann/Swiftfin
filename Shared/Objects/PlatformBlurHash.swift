@@ -12,6 +12,7 @@ import SwiftUI
 /// The DC color used by the preserved cinematic gradients. BlurHashKit 2 renders
 /// hashes directly and no longer exposes the decoded BlurHash model.
 struct PlatformBlurHash {
+
     private let linearRGB: (Float, Float, Float)
 
     init?(string: String) {

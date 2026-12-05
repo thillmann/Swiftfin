@@ -49,8 +49,7 @@ extension Error {
         }
 
         if let underlyingError = error.userInfo[NSUnderlyingErrorKey] as? Error,
-           let failure = underlyingError.networkFailure
-        {
+           let failure = underlyingError.networkFailure {
             return failure
         }
 

@@ -18,6 +18,7 @@ extension PlatformItemView {
 
         let genres: [ItemGenre]
 
+        @ContentBuilder
         var body: some View {
             PillHStack(
                 title: L10n.genres,

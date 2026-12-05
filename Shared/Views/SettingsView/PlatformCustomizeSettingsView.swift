@@ -123,13 +123,13 @@ struct PlatformCustomizeSettingsView: View {
     }
 
     private func updateConfiguration(_ modify: (inout UserConfiguration) -> Void) {
-        guard viewModel.user.id != nil else { return }
-        guard var configuration = viewModel.user.configuration else { return }
+        guard viewModel.user.id != nil, var configuration = viewModel.user.configuration else { return }
 
         modify(&configuration)
         viewModel.updateConfiguration(configuration)
     }
 
+    @ContentBuilder
     var body: some View {
         Form(systemImage: "gearshape") {
             homeSettings
@@ -169,7 +169,7 @@ struct PlatformCustomizeSettingsView: View {
 
     // MARK: - Home Settings
 
-    @ViewBuilder
+    @ContentBuilder
     private var homeSettings: some View {
         Section(L10n.home) {
             Toggle(L10n.recentlyAdded, isOn: $showRecentlyAdded)
@@ -222,7 +222,7 @@ struct PlatformCustomizeSettingsView: View {
 
     // MARK: - Media Settings
 
-    @ViewBuilder
+    @ContentBuilder
     private var mediaSettings: some View {
         Section(L10n.media) {
             Toggle(L10n.favorites, isOn: $showFavorites)
@@ -233,7 +233,7 @@ struct PlatformCustomizeSettingsView: View {
 
     // MARK: - Filter Settings
 
-    @ViewBuilder
+    @ContentBuilder
     private var filterSettings: some View {
         Section(L10n.filters) {
             PlatformPicker(L10n.letterPicker, selection: $letterPickerOrientation)
@@ -250,7 +250,7 @@ struct PlatformCustomizeSettingsView: View {
 
     // MARK: - Library Settings
 
-    @ViewBuilder
+    @ContentBuilder
     private var librarySettings: some View {
         Section(L10n.libraries) {
             PlatformPicker(L10n.posters, selection: $libraryPosterType)
@@ -275,7 +275,7 @@ struct PlatformCustomizeSettingsView: View {
 
     // MARK: - Poster Settings
 
-    @ViewBuilder
+    @ContentBuilder
     private var posterSettings: some View {
         Section(L10n.posters) {
             #if !os(tvOS)
@@ -300,7 +300,7 @@ struct PlatformCustomizeSettingsView: View {
 
     // MARK: - Item Settings
 
-    @ViewBuilder
+    @ContentBuilder
     private var itemSettings: some View {
         Section(L10n.items) {
             ChevronButton(L10n.mediaAttributes) {
@@ -322,7 +322,7 @@ struct PlatformCustomizeSettingsView: View {
 
     // MARK: - Item View Settings
 
-    @ViewBuilder
+    @ContentBuilder
     private var itemViewSettings: some View {
         if UIDevice.isPhone {
             Section {
@@ -345,18 +345,15 @@ struct PlatformCustomizeSettingsView: View {
 
     // MARK: - Item Management Settings
 
-    @ViewBuilder
+    @ContentBuilder
     private var itemManagementSettings: some View {
         if userPolicy?.isAdministrator == true ||
             userPolicy?.enableCollectionManagement == true ||
             userPolicy?.enableContentDeletion == true ||
-            userPolicy?.enableContentDeletionFromFolders?.isNotEmpty == true
-        {
+            userPolicy?.enableContentDeletionFromFolders?.isNotEmpty == true {
             Section(L10n.itemManagement) {
-
                 if userPolicy?.isAdministrator == true ||
-                    userPolicy?.enableCollectionManagement == true
-                {
+                    userPolicy?.enableCollectionManagement == true {
                     Toggle(L10n.editCollections, isOn: $enableCollectionManagement)
                 }
 
@@ -366,8 +363,7 @@ struct PlatformCustomizeSettingsView: View {
                 }
 
                 if userPolicy?.enableContentDeletion == true ||
-                    userPolicy?.enableContentDeletionFromFolders?.isNotEmpty == true
-                {
+                    userPolicy?.enableContentDeletionFromFolders?.isNotEmpty == true {
                     // TODO: Enable when tvOS Deletion is available
                     if !UIDevice.isTV {
                         Toggle(L10n.deleteMedia, isOn: $enableItemDeletion)

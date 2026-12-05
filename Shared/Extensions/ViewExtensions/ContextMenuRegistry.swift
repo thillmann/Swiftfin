@@ -38,6 +38,7 @@ enum EnvironmentContextMenu<Value> {
             }
         }
 
+        @ContentBuilder
         func body(content: Content) -> some View {
             content
                 .environment(\.contextMenuRegistry, contextMenuRegistry.insertOrReplace(menuContent, for: Value.self))
@@ -60,8 +61,8 @@ enum EnvironmentContextMenu<Value> {
             self.previewOverride = preview
         }
 
+        @ContentBuilder
         func body(content: Content) -> some View {
-
             if let contextMenu = contextMenuRegistry.getvalue(for: Value.self)?(value) {
                 if let previewOverride {
                     content
@@ -92,9 +93,10 @@ extension View {
 
     /// Associates a context menu with a data type for use within
     /// subviews within the container.
+    @ContentBuilder
     func contextMenu<V>(
         for type: V.Type,
-        @ViewBuilder content: @escaping (V) -> some View
+        @ContentBuilder content: @escaping (V) -> some View
     ) -> some View {
         modifier(
             EnvironmentContextMenu.Registar(
@@ -108,10 +110,11 @@ extension View {
 
     /// Associates a context menu and preview with a data type for
     /// use within subviews within the container.
+    @ContentBuilder
     func contextMenu<V>(
         for type: V.Type,
-        @ViewBuilder content: @escaping (V) -> some View,
-        @ViewBuilder preview: @escaping (V) -> some View
+        @ContentBuilder content: @escaping (V) -> some View,
+        @ContentBuilder preview: @escaping (V) -> some View
     ) -> some View {
         modifier(
             EnvironmentContextMenu.Registar(
@@ -127,6 +130,7 @@ extension View {
     /// Identifies this view as the source of a context menu
     /// associated with the data type when used with `contextMenu(for:content:)`
     /// or `contextMenu(for:content:preview:)`.
+    @ContentBuilder
     func matchedContextMenu(for value: some Any) -> some View {
         modifier(
             EnvironmentContextMenu.Extractor(
@@ -139,9 +143,10 @@ extension View {
     /// associated with the data type when used with `contextMenu(for:content:)`
     /// or `contextMenu(for:content:preview:)` but allows local preview
     /// creation.
+    @ContentBuilder
     func matchedContextMenu(
         for value: some Any,
-        @ViewBuilder preview: @escaping () -> some View
+        @ContentBuilder preview: @escaping () -> some View
     ) -> some View {
         modifier(
             EnvironmentContextMenu.Extractor(

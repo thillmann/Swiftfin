@@ -14,6 +14,7 @@ extension HomeView {
     struct BrowseBySectionView: View {
 
         private enum FocusedElement: Hashable {
+
             case option(String)
             case browseAllGuide
             case browseAll
@@ -101,6 +102,7 @@ extension HomeView {
             self._viewModel = StateObject(wrappedValue: BrowseBySectionViewModel(selectedOption: selectedOption))
         }
 
+        @ContentBuilder
         var body: some View {
             if SeerrIntegration.isAvailable, options.isNotEmpty {
                 VStack(alignment: .leading, spacing: 22) {
@@ -126,6 +128,7 @@ extension HomeView {
             }
         }
 
+        @ContentBuilder
         private var optionContainer: some View {
             VStack(alignment: .leading, spacing: 0) {
                 optionRail
@@ -146,7 +149,7 @@ extension HomeView {
             .padding(.horizontal, horizontalPadding)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var optionContainerBackground: some View {
             let shape = RoundedRectangle(cornerRadius: containerCornerRadius, style: .continuous)
 
@@ -171,6 +174,7 @@ extension HomeView {
             }
         }
 
+        @ContentBuilder
         private var header: some View {
             HStack {
                 Text(group.title)
@@ -183,6 +187,7 @@ extension HomeView {
             .padding(.horizontal, horizontalPadding)
         }
 
+        @ContentBuilder
         private var optionRail: some View {
             ScrollView(.horizontal) {
                 LazyHStack(spacing: logoSpacing) {
@@ -197,6 +202,7 @@ extension HomeView {
             .scrollTargetBehavior(.viewAligned)
         }
 
+        @ContentBuilder
         private var railToBrowseAllFocusGuide: some View {
             Color.clear
                 .frame(maxWidth: .infinity)
@@ -206,6 +212,7 @@ extension HomeView {
                 .accessibilityHidden(true)
         }
 
+        @ContentBuilder
         private var hero: some View {
             HStack(alignment: .top, spacing: heroContentSpacing) {
                 heroCopy
@@ -217,6 +224,7 @@ extension HomeView {
             }
         }
 
+        @ContentBuilder
         private var heroCopy: some View {
             VStack(alignment: .center, spacing: 22) {
                 heroLogo
@@ -246,6 +254,7 @@ extension HomeView {
             .frame(height: posterHeight, alignment: .center)
         }
 
+        @ContentBuilder
         private var heroLogo: some View {
             BrowseByLogoView(
                 option: selectedOption,
@@ -265,7 +274,7 @@ extension HomeView {
             )
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var posterStrip: some View {
             if viewModel.isLoading, viewModel.items.isEmpty {
                 ProgressView()
@@ -477,8 +486,9 @@ extension HomeView.BrowseBySectionView {
         }
 
         private func isReleasedEnglishItem(_ item: SeerrClient.MediaResult, for option: BrowseByOption) -> Bool {
-            guard item.mediaType == option.kind.mediaType, item.originalLanguage == "en" else { return false }
-            guard let value = item.releaseDate ?? item.firstAirDate,
+            guard item.mediaType == option.kind.mediaType,
+                  item.originalLanguage == "en",
+                  let value = item.releaseDate ?? item.firstAirDate,
                   let releaseDate = releaseDateParser.date(from: value)
             else {
                 return false
@@ -506,6 +516,7 @@ private struct BrowseByRailLogoView: View {
     let isSelected: Bool
     let stageSize: CGSize
 
+    @ContentBuilder
     var body: some View {
         BrowseByLogoView(
             option: option,
@@ -531,6 +542,7 @@ private struct BrowseByButtonStyle: ButtonStyle {
     var width: CGFloat?
     var height: CGFloat = FeatureButtonTokens.baseHeight
 
+    @ContentBuilder
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .fontWeight(.semibold)

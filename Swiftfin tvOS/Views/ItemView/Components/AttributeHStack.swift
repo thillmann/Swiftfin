@@ -21,6 +21,7 @@ extension PlatformItemView {
         var alignment: HorizontalAlignment = .center
         var flowDirection: FlowLayout.Direction = .up
 
+        @ContentBuilder
         var body: some View {
             if attributes.isNotEmpty {
                 FlowLayout(
@@ -44,7 +45,7 @@ extension PlatformItemView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private func CriticRating() -> some View {
             if let criticRating = viewModel.item.criticRating {
                 AttributeBadge(
@@ -62,7 +63,7 @@ extension PlatformItemView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private func CommunityRating() -> some View {
             if let communityRating = viewModel.item.communityRating {
                 AttributeBadge(
@@ -74,7 +75,7 @@ extension PlatformItemView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private func OfficialRating() -> some View {
             if let officialRating = viewModel.item.officialRating {
                 AttributeBadge(
@@ -84,7 +85,7 @@ extension PlatformItemView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private func VideoQuality() -> some View {
             if let mediaStreams = viewModel.selectedMediaSource?.mediaStreams {
                 if mediaStreams.has4KVideo {
@@ -113,7 +114,7 @@ extension PlatformItemView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private func AudioChannels() -> some View {
             if let mediaStreams = viewModel.selectedMediaSource?.mediaStreams {
                 if mediaStreams.has51AudioChannelLayout {
@@ -131,11 +132,10 @@ extension PlatformItemView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private func Subtitles() -> some View {
             if let mediaStreams = viewModel.selectedMediaSource?.mediaStreams,
-               mediaStreams.hasSubtitles
-            {
+               mediaStreams.hasSubtitles {
                 AttributeBadge(
                     style: .outline,
                     title: "CC"

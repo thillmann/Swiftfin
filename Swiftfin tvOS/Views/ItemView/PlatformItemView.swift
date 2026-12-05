@@ -45,7 +45,7 @@ struct PlatformItemView: View {
         self._viewModel = StateObject(wrappedValue: Self.typeViewModel(for: item))
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var scrollContentView: some View {
         switch viewModel.item.type {
         case .boxSet, .person, .musicArtist:
@@ -70,7 +70,7 @@ struct PlatformItemView: View {
         CinematicScrollView(viewModel: viewModel, content: content)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var innerBody: some View {
         scrollContainerView(viewModel: viewModel) {
             scrollContentView.padding(.bottom, 40)
@@ -78,6 +78,7 @@ struct PlatformItemView: View {
         .eraseToAnyView()
     }
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             switch viewModel.state {

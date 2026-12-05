@@ -17,6 +17,7 @@ extension PlatformItemView.AboutView {
         private let title: String
         private let subtitle: String?
 
+        @ContentBuilder
         var body: some View {
             Button {
                 action()
@@ -59,7 +60,7 @@ extension PlatformItemView.AboutView {
         init(
             title: String,
             subtitle: String? = nil,
-            @ViewBuilder content: @escaping () -> any View
+            @ContentBuilder content: @escaping () -> any View
         ) {
             self.init(
                 title: title,
@@ -73,7 +74,7 @@ extension PlatformItemView.AboutView {
             title: String,
             subtitle: String? = nil,
             action: @escaping () -> Void = {},
-            @ViewBuilder content: @escaping () -> any View
+            @ContentBuilder content: @escaping () -> any View
         ) {
             self.content = content
             self.action = action

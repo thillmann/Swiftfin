@@ -17,6 +17,7 @@ import SwiftUI
 struct TruncatedText: View {
 
     enum SeeMoreType {
+
         case button
         case pill
         case view
@@ -64,7 +65,7 @@ struct TruncatedText: View {
         return .tab + seeMoreText
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var textView: some View {
         ZStack(alignment: .bottomTrailing) {
             displayedText
@@ -152,6 +153,7 @@ struct TruncatedText: View {
         }
     }
 
+    @ContentBuilder
     var body: some View {
         if seeMoreType == .view {
             Button {

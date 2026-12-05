@@ -9,6 +9,7 @@
 import SwiftUI
 
 enum FeatureButtonTokens {
+
     static let baseHeight: CGFloat = 64
     static let labelFont: Font = .system(size: baseHeight * 0.4, weight: .semibold)
     static let actionSpacing: CGFloat = 12
@@ -18,6 +19,7 @@ enum FeatureButtonTokens {
 }
 
 extension ButtonStyle where Self == FeatureButtonStyle {
+
     static var featureButton: FeatureButtonStyle {
         FeatureButtonStyle(height: FeatureButtonTokens.baseHeight)
     }
@@ -30,6 +32,7 @@ extension ButtonStyle where Self == FeatureButtonStyle {
 struct FeatureButtonStyle: ButtonStyle {
 
     enum Variant {
+
         case pill(height: CGFloat)
         case icon(diameter: CGFloat)
     }
@@ -52,6 +55,7 @@ struct FeatureButtonStyle: ButtonStyle {
         self.isFocusedOverride = isFocusedOverride
     }
 
+    @ContentBuilder
     func makeBody(configuration: Configuration) -> some View {
         let effectiveFocus = isFocusedOverride ?? isFocused
 
@@ -121,10 +125,12 @@ struct FeatureButtonStyle: ButtonStyle {
 }
 
 struct FeatureInlineProgressStyle: ProgressViewStyle {
+
     var height: CGFloat = 8
     var trackColor: Color = .white.opacity(0.22)
     var fillColor: Color = .primary
 
+    @ContentBuilder
     func makeBody(configuration: Configuration) -> some View {
         let value = min(max(configuration.fractionCompleted ?? 0, 0), 1)
 
@@ -154,6 +160,7 @@ struct FeatureInlineProgressStyle: ProgressViewStyle {
 #if DEBUG
 private struct FeatureButtonStylesPreview: View {
 
+    @ContentBuilder
     var body: some View {
         VStack(alignment: .leading, spacing: 36) {
             VStack(alignment: .leading, spacing: 14) {
@@ -196,7 +203,7 @@ private struct FeatureButtonStylesPreview: View {
         .background(Color.black)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func previewFeatureButton(
         title: String,
         focused: Bool,
@@ -220,7 +227,7 @@ private struct FeatureButtonStylesPreview: View {
         .disabled(!isEnabled)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func previewInlineProgressButton(
         focused: Bool,
         isEnabled: Bool = true
@@ -256,7 +263,7 @@ private struct FeatureButtonStylesPreview: View {
         .disabled(!isEnabled)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func previewIconButton(
         icon: String,
         focused: Bool,

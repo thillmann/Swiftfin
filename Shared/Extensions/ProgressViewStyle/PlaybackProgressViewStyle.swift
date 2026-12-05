@@ -11,6 +11,7 @@ import SwiftUI
 struct PlaybackProgressViewStyle: ProgressViewStyle {
 
     enum CornerStyle {
+
         case round
         case square
     }
@@ -21,7 +22,7 @@ struct PlaybackProgressViewStyle: ProgressViewStyle {
     var secondaryProgress: Double?
     var cornerStyle: CornerStyle
 
-    @ViewBuilder
+    @ContentBuilder
     private func buildCapsule(for progress: Double) -> some View {
         Rectangle()
             .cornerRadius(
@@ -32,16 +33,15 @@ struct PlaybackProgressViewStyle: ProgressViewStyle {
             .offset(x: -contentSize.height)
     }
 
+    @ContentBuilder
     func makeBody(configuration: Configuration) -> some View {
         Capsule()
             .foregroundStyle(.secondary)
             .opacity(0.2)
             .overlay(alignment: .leading) {
                 ZStack(alignment: .leading) {
-
                     if let secondaryProgress,
-                       secondaryProgress > 0
-                    {
+                       secondaryProgress > 0 {
                         buildCapsule(for: secondaryProgress)
                             .foregroundStyle(.tertiary)
                     }

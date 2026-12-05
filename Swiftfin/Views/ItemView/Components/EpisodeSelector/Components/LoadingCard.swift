@@ -12,6 +12,7 @@ extension SeriesEpisodeSelector {
 
     struct LoadingCard: View {
 
+        @ContentBuilder
         var body: some View {
             PosterLoadingPlaceholder(
                 type: .landscape,

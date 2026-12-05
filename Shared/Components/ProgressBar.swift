@@ -16,6 +16,7 @@ struct ProgressBar: View {
 
     let progress: CGFloat
 
+    @ContentBuilder
     var body: some View {
         Capsule()
             .foregroundStyle(.secondary)

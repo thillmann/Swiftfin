@@ -9,6 +9,7 @@
 import SwiftUI
 
 extension PlatformItemView {
+
     struct MovieItemContentView: View {
 
         private let castAndCrewSectionSpacing: CGFloat = 20
@@ -17,7 +18,7 @@ extension PlatformItemView {
         @ObservedObject
         var viewModel: MovieItemViewModel
 
-        @ViewBuilder
+        @ContentBuilder
         private var remainingSections: some View {
             if viewModel.additionalParts.isNotEmpty {
                 AdditionalPartsHStack(items: viewModel.additionalParts)
@@ -34,6 +35,7 @@ extension PlatformItemView {
             PlatformItemView.AboutView(viewModel: viewModel)
         }
 
+        @ContentBuilder
         var body: some View {
             VStack(spacing: sectionSpacing) {
                 if let castAndCrew = viewModel.item.people, castAndCrew.isNotEmpty {

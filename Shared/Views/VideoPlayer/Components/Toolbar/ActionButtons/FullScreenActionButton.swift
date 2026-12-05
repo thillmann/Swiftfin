@@ -22,6 +22,7 @@ extension VideoPlayer.PlaybackControls.Toolbar.ActionButtons {
             viewState.layoutSize.width > viewState.layoutSize.height
         }
 
+        @ContentBuilder
         var body: some View {
             Button(
                 isLandscape ? L10n.exitFullScreen : L10n.fullScreen,

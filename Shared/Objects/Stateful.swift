@@ -31,9 +31,9 @@ protocol PlatformStateful: AnyObject {
     func send(_ action: Action)
 }
 
+@MainActor
 extension PlatformStateful {
 
-    @MainActor
     func send(_ action: Action) {
         state = respond(to: action)
     }

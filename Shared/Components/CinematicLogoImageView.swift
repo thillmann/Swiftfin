@@ -18,7 +18,7 @@ struct CinematicLogoImageView<Failure: View>: View {
     let alignment: Alignment
     let trimsTransparentPixels: Bool
     let onFinished: () -> Void
-    @ViewBuilder
+    @ContentBuilder
     let failure: Failure
 
     @State
@@ -32,7 +32,7 @@ struct CinematicLogoImageView<Failure: View>: View {
         alignment: Alignment = .bottomLeading,
         trimsTransparentPixels: Bool? = nil,
         onFinished: @escaping () -> Void = {},
-        @ViewBuilder failure: () -> Failure
+        @ContentBuilder failure: () -> Failure
     ) {
         self.source = source
         self.maxSize = maxSize
@@ -42,6 +42,7 @@ struct CinematicLogoImageView<Failure: View>: View {
         self.failure = failure()
     }
 
+    @ContentBuilder
     var body: some View {
         Group {
             if let image {

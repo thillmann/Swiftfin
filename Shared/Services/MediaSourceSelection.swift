@@ -10,12 +10,14 @@ import Foundation
 import JellyfinAPI
 
 enum MediaSourceSelectionOrigin: Equatable {
+
     case automatic
     case serverDefault
     case userSelected
 }
 
 enum MediaSourceSelectionIntent {
+
     case automatic
     case userSelected(MediaSourceInfo)
 }
@@ -94,6 +96,7 @@ enum MediaSourceSelection {
     }
 
     private enum AudioAvailability: Int {
+
         case embedded = 0
         case unknown = 1
         case externalOnly = 2
@@ -112,6 +115,7 @@ enum MediaSourceSelection {
     }
 
     private enum SourceAvailability {
+
         case immediate
         case unknown
         case delayed
@@ -173,14 +177,22 @@ enum MediaSourceSelection {
     ) -> MediaSourceInfo? {
         if let eTag = requested.eTag?.nilIfBlank {
             let matches = candidates.filter { $0.eTag?.nilIfBlank == eTag }
-            if matches.count == 1 { return matches[0] }
-            if let exact = matches.first(where: { $0 == requested }) { return exact }
+            if matches.count == 1 {
+                return matches[0]
+            }
+            if let exact = matches.first(where: { $0 == requested }) {
+                return exact
+            }
         }
 
         if let id = requested.id?.nilIfBlank {
             let matches = candidates.filter { $0.id?.nilIfBlank == id }
-            if matches.count == 1 { return matches[0] }
-            if let exact = matches.first(where: { $0 == requested }) { return exact }
+            if matches.count == 1 {
+                return matches[0]
+            }
+            if let exact = matches.first(where: { $0 == requested }) {
+                return exact
+            }
         }
 
         return candidates.first(where: { $0 == requested })
@@ -220,8 +232,7 @@ enum MediaSourceSelection {
         // If every option exceeds the target, use the closest known bitrate
         // before considering resolution or estimated file size.
         if lhsBitrateGroup == 1,
-           let comparison = compareOptionalAscending(lhs.bitrate, rhs.bitrate)
-        {
+           let comparison = compareOptionalAscending(lhs.bitrate, rhs.bitrate) {
             return comparison
         }
 
@@ -269,8 +280,12 @@ enum MediaSourceSelection {
         guard let streams = source.mediaStreams, streams.isNotEmpty else { return .unknown }
 
         let audioStreams = streams.filter { $0.type == .audio }
-        if audioStreams.contains(where: { $0.isExternal != true }) { return .embedded }
-        if audioStreams.isNotEmpty { return .externalOnly }
+        if audioStreams.contains(where: { $0.isExternal != true }) {
+            return .embedded
+        }
+        if audioStreams.isNotEmpty {
+            return .externalOnly
+        }
         return .absent
     }
 
@@ -278,14 +293,12 @@ enum MediaSourceSelection {
         let text = searchText(for: source)
         if text.contains("⏳")
             || regularExpression(pattern: #"(?i)\b(uncached|pending|delayed)\b"#)
-            .firstMatch(in: text, range: text.fullNSRange) != nil
-        {
+            .firstMatch(in: text, range: text.fullNSRange) != nil {
             return .delayed
         }
         if text.contains("⚡")
             || regularExpression(pattern: #"(?i)\b(cached|instant)\b"#)
-            .firstMatch(in: text, range: text.fullNSRange) != nil
-        {
+            .firstMatch(in: text, range: text.fullNSRange) != nil {
             return .immediate
         }
         return .unknown
@@ -312,9 +325,9 @@ enum MediaSourceSelection {
         guard let match = regularExpression(
             pattern: #"(?i)([0-9]+(?:[.,][0-9]+)?)\s*(gbps|mbps|kbps)\b"#
         ).firstMatch(in: text, range: text.fullNSRange),
-            let valueText = capture(1, from: match, in: text),
-            let unit = capture(2, from: match, in: text)?.lowercased(),
-            let value = Double(valueText.replacing(",", with: "."))
+              let valueText = capture(1, from: match, in: text),
+              let unit = capture(2, from: match, in: text)?.lowercased(),
+              let value = Double(valueText.replacing(",", with: "."))
         else { return nil }
 
         let multiplier: Double = switch unit {
@@ -333,8 +346,7 @@ enum MediaSourceSelection {
             .filter({ $0.type == .video })
             .compactMap(\.height)
             .filter({ $0 > 0 })
-            .max()
-        {
+            .max() {
             return structuredHeight
         }
 
@@ -342,21 +354,18 @@ enum MediaSourceSelection {
         if let match = regularExpression(
             pattern: #"(?i)(?<![0-9])(2160|1440|1080|720|576|480)\s*p\b"#
         ).firstMatch(in: text, range: text.fullNSRange),
-            let parsedHeight = capture(1, from: match, in: text).flatMap(Int.init)
-        {
+           let parsedHeight = capture(1, from: match, in: text).flatMap(Int.init) {
             return parsedHeight
         }
 
         if regularExpression(pattern: #"(?i)\b(4k|uhd)\b"#)
-            .firstMatch(in: text, range: text.fullNSRange) != nil
-        {
+            .firstMatch(in: text, range: text.fullNSRange) != nil {
             return 2160
         }
 
         if let match = regularExpression(pattern: #"(?i)(?<![0-9])([0-9]{3,4})\s*[x×]\s*([0-9]{3,4})(?![0-9])"#)
             .firstMatch(in: text, range: text.fullNSRange),
-            let parsedHeight = capture(2, from: match, in: text).flatMap(Int.init)
-        {
+           let parsedHeight = capture(2, from: match, in: text).flatMap(Int.init) {
             return parsedHeight
         }
 
@@ -367,9 +376,9 @@ enum MediaSourceSelection {
         guard let match = regularExpression(
             pattern: #"(?i)([0-9]+(?:[.,][0-9]+)?)\s*(tib|tb|gib|gb|mib|mb)\b"#
         ).firstMatch(in: text, range: text.fullNSRange),
-            let valueText = capture(1, from: match, in: text),
-            let unit = capture(2, from: match, in: text)?.lowercased(),
-            let value = Double(valueText.replacing(",", with: "."))
+              let valueText = capture(1, from: match, in: text),
+              let unit = capture(2, from: match, in: text)?.lowercased(),
+              let value = Double(valueText.replacing(",", with: "."))
         else { return nil }
 
         let multiplier: Double = switch unit {

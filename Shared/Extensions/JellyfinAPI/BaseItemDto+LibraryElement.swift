@@ -245,7 +245,7 @@ private struct BaseItemDtoLibraryListElement: View {
         #if os(tvOS)
         .focusedValue(\.focusedPoster, AnyPoster(item))
         #else
-        .matchedTransitionSource(id: "item", in: namespace)
+            .matchedTransitionSource(id: "item", in: namespace)
         #endif
     }
 }

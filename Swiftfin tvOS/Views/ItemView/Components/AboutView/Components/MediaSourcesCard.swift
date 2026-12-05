@@ -19,6 +19,7 @@ extension PlatformItemView.AboutView {
         let subtitle: String?
         let source: MediaSourceInfo
 
+        @ContentBuilder
         var body: some View {
             Card(title: L10n.media, subtitle: subtitle) {
                 router.route(to: .mediaSourceInfo(source: source))

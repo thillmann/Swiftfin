@@ -18,6 +18,7 @@ final class MediaViewModel: ViewModel {
 
     @CasePathable
     enum Action {
+
         case refresh
 
         var transition: Transition {
@@ -26,6 +27,7 @@ final class MediaViewModel: ViewModel {
     }
 
     enum State {
+
         case error
         case initial
         case refreshing
@@ -41,7 +43,6 @@ final class MediaViewModel: ViewModel {
 
     @Function(\Action.Cases.refresh)
     private func _refresh() async throws {
-
         var media: [MediaType] = try await getUserViews()
             .compactMap { userView in
                 if userView.collectionType == .livetv {
@@ -71,7 +72,6 @@ final class MediaViewModel: ViewModel {
     }
 
     private func getUserViews() async throws -> [BaseItemDto] {
-
         let client = try authenticatedClient
         let parameters = try Paths.GetUserViewsParameters(userID: authenticatedUser.id)
         let userViewsPath = Paths.getUserViews(parameters: parameters)
@@ -86,7 +86,6 @@ final class MediaViewModel: ViewModel {
             .intersecting(CollectionType.supportedCases, using: \.collectionType)
             .subtracting(excludedLibraryIDs, using: \.id)
             .map { item in
-
                 if item.type == .userView, item.collectionType == .folders {
                     return item.mutating(\.type, with: .folder)
                 }
@@ -103,7 +102,6 @@ final class MediaViewModel: ViewModel {
     }
 
     func randomItemImageSources(for mediaType: MediaType) async throws -> [ImageSource] {
-
         #if os(tvOS)
         switch mediaType {
         case .trending:
@@ -165,7 +163,7 @@ final class MediaViewModel: ViewModel {
     ) throws -> [ImageSource] {
         switch result {
         case let .success(page):
-            return page.results.prefix(2).map(\.backdropImageSource)
+            page.results.prefix(2).map(\.backdropImageSource)
         case let .failure(error):
             throw error
         }

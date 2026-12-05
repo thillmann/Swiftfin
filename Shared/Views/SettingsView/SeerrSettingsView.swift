@@ -44,32 +44,33 @@ struct SeerrSettingsView: View {
     @State
     private var editableAPIKey = ""
 
+    @ContentBuilder
     var body: some View {
         Form(systemImage: "server.rack") {
             Section("Seerr") {
                 LabeledContent(L10n.name, value: "Seerr")
-                #if os(tvOS)
-                    .focusable(false)
-                #endif
+                    #if os(tvOS)
+                        .focusable(false)
+                    #endif
 
                 switch statusState {
                 case let .loaded(status):
                     LabeledContent(L10n.version, value: status.displayVersion)
-                    #if os(tvOS)
-                        .focusable(false)
-                    #endif
+                        #if os(tvOS)
+                            .focusable(false)
+                        #endif
 
                 case .loading:
                     LabeledContent(L10n.status, value: L10n.checking)
-                    #if os(tvOS)
-                        .focusable(false)
-                    #endif
+                        #if os(tvOS)
+                            .focusable(false)
+                        #endif
 
                 case .failed:
                     LabeledContent(L10n.status, value: L10n.unavailable)
-                    #if os(tvOS)
-                        .focusable(false)
-                    #endif
+                        #if os(tvOS)
+                            .focusable(false)
+                        #endif
 
                 case .idle:
                     EmptyView()
@@ -298,6 +299,7 @@ struct SeerrSettingsView: View {
     }
 
     private enum StatusState: Equatable {
+
         case idle
         case loading
         case loaded(SeerrClient.Status)
@@ -305,6 +307,7 @@ struct SeerrSettingsView: View {
     }
 
     private enum ProbeState: Equatable {
+
         case idle
         case validating
         case succeeded

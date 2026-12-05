@@ -23,7 +23,7 @@ struct NavigationBarOffsetView<Content: View>: UIViewControllerRepresentable {
         scrollViewOffset: Binding<CGFloat>,
         start: CGFloat,
         end: CGFloat,
-        @ViewBuilder content: @escaping () -> Content
+        @ContentBuilder content: @escaping () -> Content
     ) {
         self._scrollViewOffset = scrollViewOffset
         self.start = start
@@ -67,7 +67,6 @@ class UINavigationBarOffsetHostingController<Content: View>: UIHostingController
     }
 
     func scrollViewDidScroll(_ offset: CGFloat, start: CGFloat, end: CGFloat) {
-
         let diff = end - start
         let currentProgress = (offset - start) / diff
         let alpha = clamp(currentProgress, min: 0, max: 1)

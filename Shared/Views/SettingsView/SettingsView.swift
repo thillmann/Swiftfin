@@ -65,9 +65,9 @@ struct SettingsView: View {
         }
         #if os(iOS)
         .navigationTitle(L10n.settings)
-        .navigationBarCloseButton {
-            router.dismiss()
-        }
+            .navigationBarCloseButton {
+                router.dismiss()
+            }
         #endif
     }
 
@@ -126,19 +126,19 @@ struct SettingsView: View {
             .listRowInsets(.zero)
             .listRowBackground(Color.clear)
             #if os(iOS)
-                .listRowSeparator(.hidden)
+            .listRowSeparator(.hidden)
             #endif
             .fontWeight(.semibold)
             .backport
             .buttonStyle(.glassProminent.shadow(false))
             .tint(theme.accentColor)
             #if os(iOS)
-                .controlSize(.large)
+            .controlSize(.large)
             #endif
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var videoPlayerSection: some View {
         Section(L10n.videoPlayer) {
             #if os(iOS)
@@ -171,7 +171,7 @@ struct SettingsView: View {
     }
 
     #if os(tvOS)
-    @ViewBuilder
+    @ContentBuilder
     private var integrationsSection: some View {
         Section {
             ChevronButton(

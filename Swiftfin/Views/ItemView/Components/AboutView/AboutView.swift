@@ -14,6 +14,7 @@ extension PlatformItemView {
     struct AboutView: View {
 
         private struct Detail: Identifiable {
+
             let label: String
             let value: String
 
@@ -70,6 +71,7 @@ extension PlatformItemView {
             }
         }
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading, spacing: PlatformItemView.detailSectionSpacing) {
                 aboutSection
@@ -85,6 +87,7 @@ extension PlatformItemView {
             .id(viewModel.item.hashValue)
         }
 
+        @ContentBuilder
         private var aboutSection: some View {
             VStack(alignment: .leading, spacing: 16) {
                 sectionTitle(L10n.about)
@@ -131,6 +134,7 @@ extension PlatformItemView {
             }
         }
 
+        @ContentBuilder
         private func detailSection(title: String, details: [Detail]) -> some View {
             VStack(alignment: .leading, spacing: 8) {
                 sectionTitle(title)
@@ -144,6 +148,7 @@ extension PlatformItemView {
             }
         }
 
+        @ContentBuilder
         private var languagesSection: some View {
             VStack(alignment: .leading, spacing: 8) {
                 sectionTitle("Languages")
@@ -159,6 +164,7 @@ extension PlatformItemView {
             }
         }
 
+        @ContentBuilder
         private func sectionTitle(_ title: String) -> some View {
             Text(title)
                 .font(.title2.weight(.bold))
@@ -166,6 +172,7 @@ extension PlatformItemView {
                 .edgePadding(.horizontal)
         }
 
+        @ContentBuilder
         private func detailRow(label: String, value: String) -> some View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(label)

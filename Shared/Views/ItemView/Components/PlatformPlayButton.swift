@@ -64,8 +64,7 @@ extension PlatformItemView {
             guard let playButtonItem = viewModel.playButtonItem else { return nil }
 
             if let seasonNumber = playButtonItem.parentIndexNumber,
-               let episodeNumber = playButtonItem.indexNumber
-            {
+               let episodeNumber = playButtonItem.indexNumber {
                 return L10n.seasonAndEpisode(String(seasonNumber), String(episodeNumber))
             }
 
@@ -121,19 +120,21 @@ extension PlatformItemView {
             return min(max(value, 0), 1)
         }
 
+        @ContentBuilder
         var body: some View {
             playButton
                 .fontWeight(.semibold)
                 .sheet(isPresented: $isMediaSourceSelectorPresented) {
                     MediaSourceSelector(viewModel: viewModel)
                         .id(mediaSourceSelectorPresentationID)
-                    #if os(iOS)
+                        #if os(iOS)
                         .presentationDetents([.large])
                         .presentationDragIndicator(.hidden)
-                    #endif
+                        #endif
                 }
         }
 
+        @ContentBuilder
         private var playButton: some View {
             Button {
                 play()
@@ -176,8 +177,7 @@ extension PlatformItemView {
 
                 if isEnabled,
                    !viewModel.isOffline,
-                   PlatformItemView.shouldPresentMediaSourceSelector(for: viewModel)
-                {
+                   PlatformItemView.shouldPresentMediaSourceSelector(for: viewModel) {
                     Button(L10n.version, systemImage: "list.triangle") {
                         mediaSourceSelectorPresentationID = UUID()
                         isMediaSourceSelectorPresented = true
@@ -205,8 +205,7 @@ extension PlatformItemView {
 
                 if preferredLocalRecord == nil,
                    !viewModel.isOffline,
-                   case .automatic = viewModel.mediaSourceSelectionIntent
-                {
+                   case .automatic = viewModel.mediaSourceSelectionIntent {
                     await viewModel.waitForMediaSourceCatalogue()
                 }
                 startPlayback(
@@ -229,8 +228,7 @@ extension PlatformItemView {
             let selectedMediaSource = viewModel.playbackMediaSource
             if case .automatic = viewModel.mediaSourceSelectionIntent,
                preferredLocalRecord == nil,
-               selectedMediaSource == nil
-            {
+               selectedMediaSource == nil {
                 logger.error("Automatic playback found no source matching the requested media")
                 viewModel.presentAutomaticMediaSourceError()
                 return

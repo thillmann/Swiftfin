@@ -29,9 +29,8 @@ extension PlatformItemView {
             self.viewModel = viewModel
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var headerView: some View {
-
             let bottomColor = viewModel.item.blurHash(for: .backdrop)?.averageLinearColor ?? Color.secondarySystemFill
 
             GeometryReader { proxy in
@@ -52,6 +51,7 @@ extension PlatformItemView {
             }
         }
 
+        @ContentBuilder
         var body: some View {
             OffsetScrollView(heightRatio: 0.8) {
                 headerView
@@ -91,6 +91,7 @@ extension PlatformItemView.CompactLogoScrollView {
         @ObservedObject
         var viewModel: ItemViewModel
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading, spacing: 10) {
                 VStack(spacing: 18) {
@@ -111,13 +112,14 @@ extension PlatformItemView.CompactLogoScrollView {
             .frame(maxWidth: .infinity)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var upcomingEpisodePill: some View {
             if let label = (viewModel as? SeriesItemViewModel)?.upcomingEpisodePillLabel {
                 UpcomingEpisodePill(label: label)
             }
         }
 
+        @ContentBuilder
         private var logo: some View {
             CinematicLogoImageView(
                 source: viewModel.imageSource(.logo, maxWidth: 600),
@@ -134,6 +136,7 @@ extension PlatformItemView.CompactLogoScrollView {
             .allowsHitTesting(false)
         }
 
+        @ContentBuilder
         private var mediaTypeAndGenres: some View {
             DotFlowLayout(items: metadataLabels)
                 .font(.callout.weight(.medium))
@@ -144,6 +147,7 @@ extension PlatformItemView.CompactLogoScrollView {
             [viewModel.item.type == .movie ? L10n.movie : L10n.tvShow] + (viewModel.item.genres ?? [])
         }
 
+        @ContentBuilder
         private var actions: some View {
             HStack(spacing: FeatureButtonTokens.actionSpacing) {
                 if viewModel.item.presentPlayButton {
@@ -157,7 +161,7 @@ extension PlatformItemView.CompactLogoScrollView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var description: some View {
             let item = descriptionItem
 
@@ -180,6 +184,7 @@ extension PlatformItemView.CompactLogoScrollView {
             (viewModel as? SeriesItemViewModel)?.episodeOverviewItem ?? viewModel.item
         }
 
+        @ContentBuilder
         private var releaseMetadata: some View {
             DotHStack {
                 if let premiereYear = viewModel.item.premiereDateYear {

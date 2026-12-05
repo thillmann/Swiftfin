@@ -24,7 +24,7 @@ struct PlatformBackgroundParallaxHeaderModifier<Header: View>: ViewModifier {
         _ scrollViewOffset: Binding<CGFloat>,
         height: CGFloat,
         multiplier: CGFloat = 1,
-        @ViewBuilder header: @escaping () -> Header
+        @ContentBuilder header: @escaping () -> Header
     ) {
         self._scrollViewOffset = scrollViewOffset
         self.height = height
@@ -32,6 +32,7 @@ struct PlatformBackgroundParallaxHeaderModifier<Header: View>: ViewModifier {
         self.header = header
     }
 
+    @ContentBuilder
     func body(content: Content) -> some View {
         content
             .trackingSize($contentSize)
@@ -50,11 +51,13 @@ struct PlatformBackgroundParallaxHeaderModifier<Header: View>: ViewModifier {
 }
 
 extension View {
+
+    @ContentBuilder
     func backgroundParallaxHeader(
         _ scrollViewOffset: Binding<CGFloat>,
         height: CGFloat,
         multiplier: CGFloat = 1,
-        @ViewBuilder header: @escaping () -> some View
+        @ContentBuilder header: @escaping () -> some View
     ) -> some View {
         modifier(PlatformBackgroundParallaxHeaderModifier(scrollViewOffset, height: height, multiplier: multiplier, header: header))
     }

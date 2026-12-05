@@ -9,7 +9,9 @@
 import Foundation
 
 enum SeerrClient {
+
     enum MediaStatus: Int, Decodable, Equatable {
+
         case unknown = 1
         case pending = 2
         case processing = 3
@@ -33,11 +35,13 @@ enum SeerrClient {
     }
 
     enum RequestMediaType: String, Encodable {
+
         case movie
         case tv
     }
 
     enum TMDBImageSize: String {
+
         case w92
         case w154
         case w185
@@ -50,6 +54,7 @@ enum SeerrClient {
     }
 
     struct Page<T: Decodable & Equatable>: Decodable, Equatable {
+
         let page: Int?
         let totalPages: Int?
         let totalResults: Int?
@@ -57,7 +62,9 @@ enum SeerrClient {
     }
 
     struct MediaResult: Decodable, Equatable, Identifiable {
+
         enum MediaType: String, Decodable, Equatable {
+
             case movie
             case tv
             case person
@@ -106,6 +113,7 @@ enum SeerrClient {
     }
 
     struct MediaInfo: Decodable, Equatable {
+
         let status: Int?
 
         var mediaStatus: MediaStatus? {
@@ -116,6 +124,7 @@ enum SeerrClient {
     }
 
     struct Cast: Decodable, Equatable, Identifiable {
+
         let id: Int
         let name: String?
         let character: String?
@@ -123,11 +132,13 @@ enum SeerrClient {
     }
 
     struct Genre: Decodable, Equatable {
+
         let id: Int?
         let name: String?
     }
 
     struct Season: Decodable, Equatable, Identifiable {
+
         let id: Int
         let name: String?
         let overview: String?
@@ -137,7 +148,9 @@ enum SeerrClient {
     }
 
     struct MovieDetails: Decodable, Equatable {
+
         struct Credits: Decodable, Equatable {
+
             let cast: [Cast]?
         }
 
@@ -155,11 +168,14 @@ enum SeerrClient {
     }
 
     struct TVDetails: Decodable, Equatable {
+
         struct Credits: Decodable, Equatable {
+
             let cast: [Cast]?
         }
 
         struct Episode: Decodable, Equatable {
+
             let id: Int?
             let name: String?
             let overview: String?
@@ -183,6 +199,7 @@ enum SeerrClient {
     }
 
     struct ServiceProfile: Decodable, Equatable, Identifiable {
+
         let id: Int
         let name: String?
 
@@ -202,8 +219,7 @@ enum SeerrClient {
                         return value
                     }
                     if let stringValue = try? container.decode(String.self, forKey: codingKey),
-                       let value = Int(stringValue)
-                    {
+                       let value = Int(stringValue) {
                         return value
                     }
                 }
@@ -231,6 +247,7 @@ enum SeerrClient {
     }
 
     private struct DynamicCodingKey: CodingKey {
+
         var stringValue: String
         var intValue: Int?
 
@@ -246,6 +263,7 @@ enum SeerrClient {
     }
 
     struct ServiceRootFolder: Decodable, Equatable, Identifiable {
+
         let id: String
         let path: String
 
@@ -259,6 +277,7 @@ enum SeerrClient {
             }
 
             struct RootFolderObject: Decodable {
+
                 let id: Int?
                 let path: String?
             }
@@ -271,6 +290,7 @@ enum SeerrClient {
     }
 
     struct ServiceInstance: Decodable, Equatable, Identifiable {
+
         let id: Int
         let name: String?
         let isDefault: Bool?
@@ -285,6 +305,7 @@ enum SeerrClient {
     }
 
     struct ServiceInstanceDetails: Decodable, Equatable, Identifiable {
+
         let id: Int
         let name: String?
         let isDefault: Bool?
@@ -299,6 +320,7 @@ enum SeerrClient {
     }
 
     enum RequestedSeasons: Encodable, Equatable {
+
         case specific([Int])
         case all
 
@@ -314,6 +336,7 @@ enum SeerrClient {
     }
 
     struct RequestOptions: Encodable, Equatable {
+
         let seasons: RequestedSeasons?
         let is4K: Bool?
         let serverID: Int?
@@ -324,7 +347,9 @@ enum SeerrClient {
     }
 
     struct Status: Decodable, Equatable {
+
         struct AppData: Decodable, Equatable {
+
             let version: String?
             let initialized: Bool?
         }
@@ -334,6 +359,7 @@ enum SeerrClient {
     }
 
     struct ProbeError: LocalizedError {
+
         let message: String
 
         var errorDescription: String? {
@@ -600,6 +626,7 @@ enum SeerrClient {
         options: RequestOptions
     ) async -> Result<Void, ProbeError> {
         struct RequestPayload: Encodable {
+
             let mediaType: String
             let mediaID: Int
             let seasons: RequestedSeasons?
@@ -611,6 +638,7 @@ enum SeerrClient {
             let userID: Int?
 
             enum CodingKeys: String, CodingKey {
+
                 case mediaType
                 case mediaID = "mediaId"
                 case seasons
@@ -715,6 +743,7 @@ enum SeerrClient {
                 }
 
                 struct WrappedProfiles: Decodable {
+
                     let profiles: [ServiceProfile]?
                     let qualityProfiles: [ServiceProfile]?
                     let results: [ServiceProfile]?
@@ -802,6 +831,7 @@ enum SeerrClient {
     }
 
     private struct Credentials {
+
         let serverURL: URL
         let apiKey: String?
     }

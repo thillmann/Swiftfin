@@ -11,6 +11,7 @@ import SwiftUI
 struct RotateContentView: UIViewRepresentable {
 
     enum Transition: Equatable {
+
         case fade
         case slideFromLeading
         case slideFromTrailing
@@ -35,7 +36,6 @@ struct RotateContentView: UIViewRepresentable {
             transition: Transition = .fade,
             _ content: () -> any View
         ) {
-
             let newHostingController = UIHostingController(rootView: AnyView(content()))
             newHostingController.safeAreaRegions = []
             newHostingController.view.translatesAutoresizingMaskIntoConstraints = false
@@ -244,8 +244,7 @@ class UIRotateContentView: UIView {
             )
         }
         animator.addCompletion { [weak self, weak outgoingView] _ in
-            guard let self else { return }
-            guard self.updateGeneration == generation else { return }
+            guard let self, self.updateGeneration == generation else { return }
 
             outgoingView?.removeFromSuperview()
             newView.mask = nil

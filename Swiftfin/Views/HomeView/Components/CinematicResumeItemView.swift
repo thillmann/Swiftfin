@@ -42,6 +42,7 @@ extension HomeView {
         var scrollState: HeroBackdropScrollState
         let viewportSize: CGSize
 
+        @ContentBuilder
         var body: some View {
             ZStack {
                 Color.systemBackground
@@ -133,6 +134,7 @@ extension HomeView {
             )
         }
 
+        @ContentBuilder
         var body: some View {
             let bottomColor = item.blurHash(for: .backdrop)?.averageLinearColor ?? Color.secondarySystemFill
 
@@ -230,6 +232,7 @@ extension HomeView {
             carouselState.pendingSelectionIndex ?? carouselState.selectedIndex
         }
 
+        @ContentBuilder
         var body: some View {
             GeometryReader { proxy in
                 heroContent(width: proxy.size.width)
@@ -256,7 +259,7 @@ extension HomeView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private func heroContent(width: CGFloat) -> some View {
             ZStack(alignment: .bottom) {
                 carouselGestureView(width: width)
@@ -293,6 +296,7 @@ extension HomeView {
             return max(0, 1 - abs(carouselState.carouselDragOffset / width) * 1.7)
         }
 
+        @ContentBuilder
         private var pageIndicators: some View {
             HStack(spacing: 8) {
                 ForEach(items.indices, id: \.self) { index in
@@ -316,6 +320,7 @@ extension HomeView {
             selectedItemViewModel.send(.replace(selectedItem))
         }
 
+        @ContentBuilder
         private func carouselGestureView(width: CGFloat) -> some View {
             GestureView()
                 .environment(\.panGestureDirection, .horizontal)
@@ -444,6 +449,7 @@ extension HomeView {
         var viewModel: HomeViewModel
         let actionViewModel: ItemViewModel?
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: UIDevice.isPad ? .leading : .center, spacing: 18) {
                 UpcomingEpisodePillLoader(
@@ -480,7 +486,7 @@ extension HomeView {
             .accessibilityElement(children: .contain)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var metadata: some View {
             DotFlowLayout(
                 items: metadataLabels,
@@ -530,6 +536,7 @@ extension HomeView {
         @ObservedObject
         var itemViewModel: ItemViewModel
 
+        @ContentBuilder
         var body: some View {
             HStack(spacing: FeatureButtonTokens.actionSpacing) {
                 PlatformItemView.PlayButton(viewModel: itemViewModel, showsProgressBar: false)

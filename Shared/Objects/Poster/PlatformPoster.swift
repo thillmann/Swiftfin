@@ -56,13 +56,13 @@ protocol PlatformPoster: Displayable, Hashable, LibraryIdentifiable, SystemImage
     func thumbImageSources() -> [ImageSource]
 
     @MainActor
-    @ViewBuilder
+    @ContentBuilder
     func transform(image: Image) -> PlatformImageBody
 }
 
+@MainActor
 extension PlatformPoster where PlatformImageBody == Image {
 
-    @MainActor
     func transform(image: Image) -> Image {
         image
     }
@@ -121,10 +121,13 @@ extension PlatformPoster {
     }
 }
 
+@MainActor
 extension PlatformPoster {
-    @MainActor
+
     func platformAccessibility(configuration: PosterConfiguration) -> PosterAccessibility {
-        if let item = self as? any Poster { return item.posterAccessibility(configuration: configuration) }
+        if let item = self as? any Poster {
+            return item.posterAccessibility(configuration: configuration)
+        }
         return PosterAccessibility(label: displayTitle, value: subtitle ?? "")
     }
 }

@@ -10,7 +10,7 @@ import JellyfinAPI
 
 extension PlaybackIntent {
 
-    init(item: BaseItemDto, mediaSource: MediaSourceInfo?, queue: (any MediaPlayerQueue)? = nil) {
+    init(item: BaseItemDto, mediaSource: MediaSourceInfo?, queue: any MediaPlayerQueue? = nil) {
         var configuration = MediaPlaybackConfiguration()
 
         if let mediaSource {
@@ -32,7 +32,7 @@ extension PlaybackIntent {
 
 extension PlayMediaAction {
 
-    func callAsFunction(item: BaseItemDto, mediaSource: MediaSourceInfo? = nil, queue: (any MediaPlayerQueue)? = nil) {
+    func callAsFunction(item: BaseItemDto, mediaSource: MediaSourceInfo? = nil, queue: any MediaPlayerQueue? = nil) {
         callAsFunction(intent: PlaybackIntent(item: item, mediaSource: mediaSource, queue: queue))
     }
 

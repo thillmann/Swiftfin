@@ -19,6 +19,7 @@ extension SeriesEpisodeSelector {
         @FocusState
         private var isPosterFocused: Bool
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading) {
                 Button {

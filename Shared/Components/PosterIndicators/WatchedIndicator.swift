@@ -20,6 +20,7 @@ struct WatchedIndicator: View {
 
     let size: CGFloat
 
+    @ContentBuilder
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             Color.clear

@@ -51,7 +51,7 @@ extension SeriesEpisodeSelector {
             isPosterFocused && !isFocused ? 18 : 0
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var backgroundView: some View {
             let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
 
@@ -74,7 +74,7 @@ extension SeriesEpisodeSelector {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var subHeaderView: some View {
             Text(subHeader)
                 .font(.caption)
@@ -83,7 +83,7 @@ extension SeriesEpisodeSelector {
                 .textCase(.uppercase)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var headerView: some View {
             Text(header)
                 .font(.footnote.weight(.semibold))
@@ -93,7 +93,7 @@ extension SeriesEpisodeSelector {
                 .padding(.bottom, 1)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var contentView: some View {
             Text(content)
                 .font(.caption.weight(.semibold))
@@ -102,7 +102,7 @@ extension SeriesEpisodeSelector {
                 .lineLimit(2, reservesSpace: true)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var releaseDateView: some View {
             if let releaseDate {
                 Text(releaseDate)
@@ -112,6 +112,7 @@ extension SeriesEpisodeSelector {
             }
         }
 
+        @ContentBuilder
         var body: some View {
             Button {
                 action()

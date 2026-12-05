@@ -24,7 +24,6 @@ final class EpisodeItemViewModel: ItemViewModel {
     // MARK: - Override Response
 
     override func respond(to action: ItemViewModel.Action) -> ItemViewModel.State {
-
         guard !isOffline else { return super.respond(to: action) }
 
         switch action {
@@ -49,7 +48,6 @@ final class EpisodeItemViewModel: ItemViewModel {
     // MARK: - Get Series Items
 
     private func getSeriesItem() async throws -> BaseItemDto {
-
         guard let seriesID = item.seriesID else { throw ErrorMessage("Expected series ID missing") }
 
         var parameters = Paths.GetItemsParameters()

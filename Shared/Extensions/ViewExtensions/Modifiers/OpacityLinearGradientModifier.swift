@@ -14,6 +14,7 @@ struct OpacityLinearGradientModifier: ViewModifier {
 
     let stops: [Stop]
 
+    @ContentBuilder
     func body(content: Content) -> some View {
         content
             .mask {

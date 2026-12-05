@@ -14,10 +14,12 @@ import OrderedCollections
 final class ItemTypeCollection: ViewModel, PlatformStateful {
 
     enum Action {
+
         case refresh
     }
 
     enum State: Hashable {
+
         case content
         case refreshing
     }
@@ -82,8 +84,7 @@ final class ItemTypeCollection: ViewModel, PlatformStateful {
     }
 
     private func getItems(for itemType: BaseItemKind) async -> ItemLibraryViewModel {
-
-        /// Server will edit filters if only boxset, add userView as workaround.
+        // Server will edit filters if only boxset, add userView as workaround.
         let itemTypes = (itemType == .boxSet ? [.boxSet, .userView] : [itemType])
 
         let viewModel = ItemLibraryViewModel(

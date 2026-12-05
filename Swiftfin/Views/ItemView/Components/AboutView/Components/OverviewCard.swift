@@ -18,6 +18,7 @@ extension PlatformItemView.AboutView {
 
         let item: BaseItemDto
 
+        @ContentBuilder
         var body: some View {
             Card(title: item.displayTitle, subtitle: item.alternateTitle) {
                 router.route(to: .itemOverview(item: item))

@@ -25,6 +25,7 @@ extension SeriesEpisodeSelector {
             String(repeating: "X", count: lengths[index % lengths.count])
         }
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading) {
                 Button {} label: {

@@ -61,10 +61,10 @@ extension SelectUserView {
             }
             .isSelected(selectedUsers.contains(item.user))
             #if os(tvOS)
-                .if(item.user.id == userItems.first?.user.id) { view in
-                    view
-                        .coordinatedFocus(Focus.focusedUserButton.rawValue)
-                }
+            .if(item.user.id == userItems.first?.user.id) { view in
+                view
+                    .coordinatedFocus(Focus.focusedUserButton.rawValue)
+            }
             #endif
         }
 
@@ -101,7 +101,7 @@ extension SelectUserView {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .scrollIfLargerThanContainer(axes: .horizontal)
             #if os(tvOS)
-                .scrollClipDisabled()
+            .scrollClipDisabled()
             #endif
         }
     }

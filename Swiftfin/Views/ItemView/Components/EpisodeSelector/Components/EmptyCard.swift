@@ -12,6 +12,7 @@ extension SeriesEpisodeSelector {
 
     struct EmptyCard: View {
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading) {
                 Color.secondarySystemFill

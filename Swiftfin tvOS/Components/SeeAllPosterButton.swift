@@ -24,6 +24,7 @@ struct SeeAllPosterButton: View {
         self.action = action
     }
 
+    @ContentBuilder
     var body: some View {
         Button {
             action()

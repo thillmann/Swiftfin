@@ -14,6 +14,7 @@ import SwiftUI
 struct HomeView: View {
 
     private enum HomeFocusSection: Hashable {
+
         case cinematicResume
         case cinematicRecentlyAdded
         case nextUp
@@ -100,14 +101,13 @@ struct HomeView: View {
         (library.parent as? BaseItemDto)?.collectionType
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var contentView: some View {
         HeroScrollView(
             scrollRequest: heroScrollRequest,
             belowHeroAnchor: UnitPoint(x: 0.5, y: 0.4)
         ) {
             LazyVStack(alignment: .leading, spacing: sectionSpacing) {
-
                 if viewModel.resumeItems.isNotEmpty {
                     CinematicResumeView(
                         viewModel: viewModel,
@@ -214,6 +214,7 @@ struct HomeView: View {
         }
     }
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             Color.clear

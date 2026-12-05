@@ -68,7 +68,7 @@ struct PlatformItemView: View {
         self._viewModel = StateObject(wrappedValue: Self.typeViewModel(for: downloadRecord))
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var scrollContentView: some View {
         VStack(alignment: .leading, spacing: Self.detailSectionSpacing) {
             switch viewModel.item.type {
@@ -85,8 +85,7 @@ struct PlatformItemView: View {
             }
 
             if !viewModel.isOffline,
-               [.episode, .movie, .series].contains(viewModel.item.type)
-            {
+               [.episode, .movie, .series].contains(viewModel.item.type) {
                 ItemManagementButtons(item: viewModel.item)
             }
         }
@@ -97,7 +96,6 @@ struct PlatformItemView: View {
         viewModel: ItemViewModel,
         content: @escaping () -> some View
     ) -> any ScrollContainerView {
-
         if viewModel.item.type == .person {
             return PlainScrollView(viewModel: viewModel, content: content)
         }
@@ -125,7 +123,7 @@ struct PlatformItemView: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var innerBody: some View {
         scrollContainerView(viewModel: viewModel) {
             scrollContentView
@@ -137,6 +135,7 @@ struct PlatformItemView: View {
         viewModel.state != .content || viewModel.downloadActionAvailability == .pending
     }
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             switch viewModel.state {
@@ -224,6 +223,7 @@ extension PlatformItemView {
             self._viewModel = StateObject(wrappedValue: ItemEditorViewModel(item: item))
         }
 
+        @ContentBuilder
         private var refreshButton: some View {
             Button {
                 viewModel.refreshMetadata(
@@ -239,6 +239,7 @@ extension PlatformItemView {
             }
         }
 
+        @ContentBuilder
         private var deleteButton: some View {
             Button(role: .destructive) {
                 isPresentingDeleteConfirmation = true
@@ -248,7 +249,7 @@ extension PlatformItemView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var styledRefreshButton: some View {
             if #available(iOS 26.0, *) {
                 refreshButton
@@ -259,7 +260,7 @@ extension PlatformItemView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var styledDeleteButton: some View {
             if #available(iOS 26.0, *) {
                 deleteButton
@@ -271,7 +272,7 @@ extension PlatformItemView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         var body: some View {
             if canRefreshMetadata || canDelete {
                 VStack(spacing: 12) {
@@ -320,11 +321,12 @@ extension PlatformItemView {
 
         init(
             viewModel: ItemViewModel,
-            @ViewBuilder content: () -> Content
+            @ContentBuilder content: () -> Content
         ) {
             self.content = content()
         }
 
+        @ContentBuilder
         var body: some View {
             ScrollView(showsIndicators: false) {
                 content

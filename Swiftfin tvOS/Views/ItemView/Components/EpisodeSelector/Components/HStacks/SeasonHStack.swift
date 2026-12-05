@@ -12,6 +12,7 @@ extension SeriesEpisodeSelector {
 
     struct LoadingSeasonsHStack: View {
 
+        @ContentBuilder
         var body: some View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 20) {
@@ -76,6 +77,7 @@ extension SeriesEpisodeSelector {
 
         // MARK: - Body
 
+        @ContentBuilder
         var body: some View {
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -199,10 +201,8 @@ extension SeriesEpisodeSelector {
             from oldSeasonID: SeasonItemViewModel.ID,
             to newSeasonID: SeasonItemViewModel.ID
         ) -> SeasonScrollReason {
-            guard let newIndex = viewModel.seasons.firstIndex(where: { $0.id == newSeasonID }) else {
-                return .focusedFromPreviousSeason
-            }
-            guard let oldSeasonID,
+            guard let newIndex = viewModel.seasons.firstIndex(where: { $0.id == newSeasonID }),
+                  let oldSeasonID,
                   let oldIndex = viewModel.seasons.firstIndex(where: { $0.id == oldSeasonID }),
                   newIndex < oldIndex
             else {
@@ -220,6 +220,7 @@ struct SeasonButtonStyle: ButtonStyle {
     let isSelected: Bool
     var width: CGFloat?
 
+    @ContentBuilder
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .fontWeight(.semibold)

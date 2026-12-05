@@ -15,16 +15,14 @@ import SwiftUI
 //       - just have the supported view embedded in a container view?
 // TODO: when there are no filters sometimes navigation bar will be clear until popped back to
 
-/*
- Note: Currently, it is a conscious decision to not have grid posters have subtitle content.
-       This is due to episodes, which have their `S_E_` subtitles, and these can be alongside
-       other items that don't have a subtitle which requires the entire library to implement
-       subtitle content but that doesn't look appealing. Until a solution arrives grid posters
-       will not have subtitle content.
-       There should be a solution since there are contexts where subtitles are desirable and/or
-       we can have subtitle content for other items.
-
- */
+// Note: Currently, it is a conscious decision to not have grid posters have subtitle content.
+//      This is due to episodes, which have their `S_E_` subtitles, and these can be alongside
+//      other items that don't have a subtitle which requires the entire library to implement
+//      subtitle content but that doesn't look appealing. Until a solution arrives grid posters
+//      will not have subtitle content.
+//      There should be a solution since there are contexts where subtitles are desirable and/or
+//      we can have subtitle content for other items.
+//
 
 struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
 
@@ -70,7 +68,6 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
         navigationTitle: String? = nil,
         showsGenreFilter: Bool = false
     ) {
-
         self._displayType = StoredValue(.User.libraryDisplayType(parentID: viewModel.parent?.id))
         self._listColumnCount = StoredValue(.User.libraryListColumnCount(parentID: viewModel.parent?.id))
         self._posterType = StoredValue(.User.libraryPosterType(parentID: viewModel.parent?.id))
@@ -120,7 +117,7 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
     // Note: if parent is a folders then other items will have labels,
     //       so an empty content view is necessary
 
-    @ViewBuilder
+    @ContentBuilder
     private func gridItemView(item: Element, posterType: PosterDisplayType) -> some View {
         PlatformPosterButton(
             item: item,
@@ -139,7 +136,7 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func listItemView(item: Element, posterType: PosterDisplayType) -> some View {
         LibraryRow(
             item: item,
@@ -220,11 +217,12 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
         }
     }
 
+    @ContentBuilder
     private func genreFilterButton(filterViewModel: FilterViewModel) -> some View {
         LibraryGenreFilterButton(viewModel: filterViewModel)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func styledGenreFilterButton(filterViewModel: FilterViewModel) -> some View {
         if #available(iOS 26.0, *) {
             genreFilterButton(filterViewModel: filterViewModel)
@@ -235,7 +233,7 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var libraryHeader: some View {
         if isRootLibrary, navigationTitle.isNotEmpty {
             HStack(alignment: .firstTextBaseline) {
@@ -254,7 +252,7 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var emptyLibraryView: some View {
         if isRootLibrary {
             VStack(spacing: 0) {
@@ -271,7 +269,7 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var elementsView: some View {
         ScrollViewReader { proxy in
             PosterVGrid(
@@ -303,7 +301,7 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var contentView: some View {
         switch viewModel.state {
         case .content:
@@ -325,6 +323,7 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
 
     // TODO: becoming too large for typechecker during development, should break up somehow
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             Color.clear
@@ -407,6 +406,7 @@ private struct LibraryGenreFilterButton: View {
         viewModel.currentFilters.genres.count
     }
 
+    @ContentBuilder
     var body: some View {
         Button {
             router.route(to: .filter(type: .genres, viewModel: viewModel))

@@ -107,7 +107,7 @@ extension BaseItemDto: PlatformPoster {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     func transform(image: Image) -> some View {
         switch type {
         case .channel, .tvChannel:

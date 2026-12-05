@@ -20,9 +20,8 @@ final class RecentlyAddedLibraryViewModel: PlatformPagingLibraryViewModel<BaseIt
     }
     #endif
 
-    // Necessary because this is paginated and also used on home view
+    /// Necessary because this is paginated and also used on home view
     init(customPageSize: Int? = nil) {
-
         // Why doesn't `super.init(title:id:pageSize)` init work?
         if let customPageSize {
             super.init(parent: TitledLibraryParent(displayTitle: L10n.recentlyAdded, id: "recentlyAdded"), pageSize: customPageSize)
@@ -32,7 +31,6 @@ final class RecentlyAddedLibraryViewModel: PlatformPagingLibraryViewModel<BaseIt
     }
 
     override func get(page: Int) async throws -> [BaseItemDto] {
-
         let parameters = try parameters(for: page, user: authenticatedUser)
         let request = Paths.getItems(parameters: parameters)
         let response = try await send(request)
@@ -41,7 +39,6 @@ final class RecentlyAddedLibraryViewModel: PlatformPagingLibraryViewModel<BaseIt
     }
 
     private func parameters(for page: Int, user: UserState) -> Paths.GetItemsParameters {
-
         var parameters = Paths.GetItemsParameters()
         parameters.enableUserData = true
         parameters.fields = .MinimumFields

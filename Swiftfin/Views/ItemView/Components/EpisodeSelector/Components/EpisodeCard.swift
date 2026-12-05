@@ -11,6 +11,7 @@ import JellyfinAPI
 import SwiftUI
 
 enum EpisodeCardLayout {
+
     static let artworkAspectRatio: CGFloat = 1.77
     static let footerHeight: CGFloat = 142
     static let fadeOverlap: CGFloat = 30
@@ -81,6 +82,7 @@ extension SeriesEpisodeSelector {
             self.isPlaying = isPlaying
         }
 
+        @ContentBuilder
         private var posterOverlay: some View {
             PosterButtonDefaultOverlay(
                 item: episode,
@@ -122,6 +124,7 @@ extension SeriesEpisodeSelector {
             playMedia(item: episode)
         }
 
+        @ContentBuilder
         private var primaryButtonContent: some View {
             Button(action: play) {
                 VStack(spacing: -EpisodeCardLayout.fadeOverlap) {
@@ -160,7 +163,7 @@ extension SeriesEpisodeSelector {
             .accessibilityLabel(episode.displayTitle)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var primaryButton: some View {
             if #available(iOS 26.0, *) {
                 primaryButtonContent
@@ -171,17 +174,20 @@ extension SeriesEpisodeSelector {
             }
         }
 
+        @ContentBuilder
         private func posterContent(overlay: some View) -> some View {
             primaryButton
                 .overlay { overlay }
         }
 
+        @ContentBuilder
         private func posterVisual(overlay: some View) -> some View {
             posterContent(overlay: overlay)
                 .contentShape(.contextMenuPreview, Rectangle())
                 .posterGlassStyle(.landscape)
         }
 
+        @ContentBuilder
         var body: some View {
             posterVisual(overlay: posterOverlay)
                 .overlay {

@@ -51,6 +51,7 @@ struct UnifiedMediaGridSection: View {
         self.onSelect = onSelect
     }
 
+    @ContentBuilder
     var body: some View {
         if items.isNotEmpty {
             VStack(alignment: .leading, spacing: 24) {

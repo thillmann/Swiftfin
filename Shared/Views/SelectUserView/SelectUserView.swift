@@ -230,34 +230,34 @@ struct SelectUserView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .focusSection()
             #if os(tvOS)
-                .mask {
-                    VStack(spacing: 0) {
-                        if viewLayout.isLarge, userListDisplayType == .list {
-                            LinearGradient(
-                                stops: [
-                                    .init(color: .clear, location: 0),
-                                    .init(color: .white, location: 1),
-                                ],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                            .frame(height: 30)
-                        }
-
-                        Color.white
-
+            .mask {
+                VStack(spacing: 0) {
+                    if viewLayout.isLarge, userListDisplayType == .list {
                         LinearGradient(
                             stops: [
-                                .init(color: .white, location: 0),
-                                .init(color: .clear, location: 1),
+                                .init(color: .clear, location: 0),
+                                .init(color: .white, location: 1),
                             ],
                             startPoint: .top,
                             endPoint: .bottom
                         )
                         .frame(height: 30)
                     }
-                    .ignoresSafeArea(.all, edges: .horizontal)
+
+                    Color.white
+
+                    LinearGradient(
+                        stops: [
+                            .init(color: .white, location: 0),
+                            .init(color: .clear, location: 1),
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .frame(height: 30)
                 }
+                .ignoresSafeArea(.all, edges: .horizontal)
+            }
             #endif
 
             #if os(tvOS)
@@ -266,8 +266,8 @@ struct SelectUserView: View {
         }
         #if os(iOS)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            userToolbar
-        }
+                userToolbar
+            }
         #endif
     }
 
@@ -284,7 +284,7 @@ struct SelectUserView: View {
         )
         .focusSection()
         #if os(tvOS)
-            .coordinatedFocus(.secondary)
+        .coordinatedFocus(.secondary)
         #endif
     }
 
@@ -294,16 +294,16 @@ struct SelectUserView: View {
             switch viewModel.state {
             case .initial, .loading:
                 ProgressView()
-                #if os(tvOS)
-                    .coordinatedFocus(.placeholder)
-                #endif
+                    #if os(tvOS)
+                        .coordinatedFocus(.placeholder)
+                    #endif
 
             case .content:
                 if viewModel.servers.isEmpty {
                     ConnectToJellyfinView()
-                    #if os(tvOS)
-                        .coordinatedFocus(.fallback)
-                    #endif
+                        #if os(tvOS)
+                            .coordinatedFocus(.fallback)
+                        #endif
                 } else {
                     contentView
                 }

@@ -27,13 +27,12 @@ struct ProgramsView: View {
     private var programsViewModel = ProgramsViewModel()
 
     private func play(_ item: BaseItemDto) {
-        guard let userSession else { return }
-        guard let intent = item.getPlaybackIntent(userSession: userSession) else { return }
+        guard let userSession, let intent = item.getPlaybackIntent(userSession: userSession) else { return }
 
         playMedia(intent: intent)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var contentView: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 20) {
@@ -69,6 +68,7 @@ struct ProgramsView: View {
         }
     }
 
+    @ContentBuilder
     private var channelsSection: some View {
         PlatformPosterHStack(
             title: L10n.channels,
@@ -86,7 +86,7 @@ struct ProgramsView: View {
         .itemContentAspectRatio(CirclePosterButtonDefaults.rowAspectRatio)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func programsSection(
         title: String,
         keyPath: KeyPath<ProgramsViewModel, [BaseItemDto]>
@@ -112,6 +112,7 @@ struct ProgramsView: View {
         )
     }
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             switch programsViewModel.state {

@@ -24,6 +24,7 @@ extension HomeView {
         @State
         private var pendingRequestItem: SeerrClient.MediaResult?
 
+        @ContentBuilder
         var body: some View {
             if SeerrIntegration.isAvailable, items.isNotEmpty {
                 PlatformPosterHStack(

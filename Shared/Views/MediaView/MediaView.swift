@@ -72,7 +72,7 @@ struct MediaView: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var content: some View {
         #if os(iOS)
         ScrollView {
@@ -106,7 +106,7 @@ struct MediaView: View {
         #endif
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var statusOverlay: some View {
         switch viewModel.state {
         case .initial:
@@ -149,6 +149,7 @@ struct MediaView: View {
         }
     }
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             Color.clear

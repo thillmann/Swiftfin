@@ -12,6 +12,7 @@ import SwiftUI
 struct SettingsBarButton: View {
 
     enum Appearance {
+
         case profile
         case toolbarIcon
     }
@@ -33,6 +34,7 @@ struct SettingsBarButton: View {
         self.action = action
     }
 
+    @ContentBuilder
     var body: some View {
         Button(action: action) {
             buttonContent
@@ -43,7 +45,7 @@ struct SettingsBarButton: View {
         .accessibilityLabel(L10n.settings)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var buttonContent: some View {
         switch appearance {
         case .profile:
@@ -81,6 +83,7 @@ struct SettingsBarButton: View {
         }
     }
 
+    @ContentBuilder
     private var profileFallback: some View {
         Image(systemName: "person.fill")
             .font(.system(size: 18, weight: .semibold))

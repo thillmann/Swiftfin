@@ -30,6 +30,7 @@ struct SeriesEpisodeSelector: View {
         selectionViewModel == nil
     }
 
+    @ContentBuilder
     private var seasonSelectorMenu: some View {
         Menu {
             ForEach(viewModel.seasons, id: \.season.id) { seasonViewModel in
@@ -66,6 +67,7 @@ struct SeriesEpisodeSelector: View {
         .accessibilityValue(selectionViewModel?.season.displayTitle ?? .emptyDash)
     }
 
+    @ContentBuilder
     var body: some View {
         ZStack(alignment: .topLeading) {
             if isShowingPlaceholder {
@@ -137,6 +139,7 @@ extension SeriesEpisodeSelector {
 
     struct LoadingSelector: View {
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {

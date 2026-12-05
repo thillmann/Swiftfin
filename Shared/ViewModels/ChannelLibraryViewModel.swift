@@ -13,7 +13,6 @@ import JellyfinAPI
 final class ChannelLibraryViewModel: PlatformPagingLibraryViewModel<ChannelProgram> {
 
     override func get(page: Int) async throws -> [ChannelProgram] {
-
         var parameters = Paths.GetLiveTvChannelsParameters()
         parameters.fields = .MinimumFields
         parameters.sortBy = [ItemSortBy.name]
@@ -28,7 +27,6 @@ final class ChannelLibraryViewModel: PlatformPagingLibraryViewModel<ChannelProgr
     }
 
     private func getPrograms(for channels: [BaseItemDto], userSession: UserSession) async throws -> [ChannelProgram] {
-
         guard let minEndDate = Calendar.current.date(byAdding: .hour, value: -1, to: .now),
               let maxStartDate = Calendar.current.date(byAdding: .hour, value: 6, to: .now) else { return [] }
 

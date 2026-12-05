@@ -658,7 +658,9 @@ extension MPVMediaPlayer {
 
                 try await Task.sleep(for: .seconds(1))
 
-                guard let self, loadedItem != nil, player.position == start,
+                guard let self,
+                      loadedItem != nil,
+                      player.position == start,
                       mediaSession?.playbackRequestStatus == .playing
                 else { return }
 

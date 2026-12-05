@@ -143,10 +143,10 @@ struct PlaybackAdjustmentSlider: View {
             }
             .frame(maxWidth: .infinity)
             #if os(tvOS)
-                .focusSection()
+            .focusSection()
             #endif
-                .buttonStyle(.capsule)
-                .padding(.top, viewLayout.isLarge ? 8 : 4)
+            .buttonStyle(.capsule)
+            .padding(.top, viewLayout.isLarge ? 8 : 4)
         }
         .accessibilityElement(children: .contain)
     }

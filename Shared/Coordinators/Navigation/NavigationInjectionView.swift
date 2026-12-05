@@ -82,7 +82,7 @@ struct NavigationInjectionView: View {
                 )
             )
             .environmentObject(coordinator)
-        #if os(tvOS)
+            #if os(tvOS)
             .fullScreenCover(
                 item: $coordinator.presentedSheet
             ) {
@@ -106,7 +106,7 @@ struct NavigationInjectionView: View {
                 }
                 .transformEnvironment(\.frameForParentView) { $0[.tabView] = nil }
             }
-        #else
+            #else
             .sheet(
                 item: $coordinator.presentedSheet
             ) {
@@ -159,6 +159,6 @@ struct NavigationInjectionView: View {
                 }
                 .background(.black)
             }
-        #endif
+            #endif
     }
 }

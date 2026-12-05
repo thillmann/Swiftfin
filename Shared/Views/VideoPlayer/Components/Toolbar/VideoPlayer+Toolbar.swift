@@ -84,11 +84,11 @@ extension VideoPlayer.PlaybackControls {
             content
                 .font(.system(size: viewLayout.isLarge ? 30 : 24, weight: .semibold))
                 .menuStyle(OverlayMenuStyle())
-            #if os(iOS)
+                #if os(iOS)
                 .background {
                     EmptyHitTestView()
                 }
-            #endif
+                #endif
         }
     }
 }
@@ -120,6 +120,7 @@ extension VideoPlayer.PlaybackControls.Toolbar {
             return (title: item.displayTitle, subtitle: nil)
         }
 
+        @ContentBuilder
         private var liveBadge: some View {
             HStack(spacing: 12) {
                 Text(L10n.live)

@@ -57,12 +57,12 @@ struct ItemRefreshView: View {
         }
         .errorMessage($viewModel.error)
         #if os(iOS)
-            .topBarTrailing {
-                Button(L10n.run, action: onRun)
-                    .backport
-                    .buttonStyle(.glassProminent)
-                    .controlSize(.small)
-            }
+        .topBarTrailing {
+            Button(L10n.run, action: onRun)
+                .backport
+                .buttonStyle(.glassProminent)
+                .controlSize(.small)
+        }
         #endif
     }
 

@@ -258,7 +258,7 @@ struct FilterTrack: View {
         .controlSize(Self.controlSize(for: viewLayout))
         .buttonStyle(.capsule(selectionTint: theme.accentColor, focusTint: viewLayout.value(standard: nil, large: .white)))
         #if os(tvOS)
-            .animation(.snappy(duration: 0.2), value: focus.wrappedValue)
+        .animation(.snappy(duration: 0.2), value: focus.wrappedValue)
         #endif
     }
 }

@@ -172,7 +172,7 @@ extension SelectUserView {
 
 private struct BottomBarButtonStyle: ViewModifier {
 
-    @ViewBuilder
+    @ContentBuilder
     func body(content: Content) -> some View {
         #if os(tvOS)
         if #available(tvOS 26.0, *) {
@@ -188,7 +188,7 @@ private struct BottomBarButtonStyle: ViewModifier {
 
 private struct DestructiveBottomBarButtonStyle: ViewModifier {
 
-    @ViewBuilder
+    @ContentBuilder
     func body(content: Content) -> some View {
         #if os(tvOS)
         if #available(tvOS 26.0, *) {

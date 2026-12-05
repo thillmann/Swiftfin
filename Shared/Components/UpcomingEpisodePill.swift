@@ -17,6 +17,7 @@ struct UpcomingEpisodePillLoader: View {
     @State
     private var label: String?
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             Color.clear
@@ -48,6 +49,7 @@ struct UpcomingEpisodePill: View {
 
     let label: String
 
+    @ContentBuilder
     var body: some View {
         Text(label)
             .font(font)

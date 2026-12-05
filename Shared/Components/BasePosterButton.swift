@@ -11,6 +11,7 @@ import JellyfinAPI
 import SwiftUI
 
 enum PosterButtonLayout {
+
     static let landscapeExtensionHeight: CGFloat = 40
     static let landscapeExtensionOverlap: CGFloat = 16
 
@@ -30,7 +31,7 @@ struct LandscapePosterBackgroundFill<Item: PlatformPoster, Fallback: View>: View
         item: Item,
         imageSources: [ImageSource]?,
         height: CGFloat,
-        @ViewBuilder fallback: @escaping () -> Fallback
+        @ContentBuilder fallback: @escaping () -> Fallback
     ) {
         self.item = item
         self.imageSources = imageSources
@@ -38,6 +39,7 @@ struct LandscapePosterBackgroundFill<Item: PlatformPoster, Fallback: View>: View
         self.fallback = fallback
     }
 
+    @ContentBuilder
     var body: some View {
         PlatformPosterImage(
             item: item,
@@ -77,7 +79,7 @@ struct LandscapePosterOverlayExtension<Item: PlatformPoster, Fallback: View>: Vi
         height: CGFloat,
         fadeHeight: CGFloat? = nil,
         backgroundTintOpacity: CGFloat = 0,
-        @ViewBuilder fallback: @escaping () -> Fallback
+        @ContentBuilder fallback: @escaping () -> Fallback
     ) {
         self.item = item
         self.imageSources = imageSources
@@ -87,6 +89,7 @@ struct LandscapePosterOverlayExtension<Item: PlatformPoster, Fallback: View>: Vi
         self.fallback = fallback
     }
 
+    @ContentBuilder
     var body: some View {
         let fadeEndPoint = min(1, fadeHeight / height)
 
@@ -120,6 +123,7 @@ extension EnvironmentValues {
 
 extension View {
 
+    @ContentBuilder
     func posterOverlayOptions(
         _ options: PosterButtonOverlayOptions,
         unplayedIndicatorType: UnplayedIndicatorType
@@ -130,6 +134,7 @@ extension View {
 }
 
 struct PosterButtonOverlayOptions: OptionSet {
+
     let rawValue: Int
 
     init(rawValue: Int) {
@@ -192,8 +197,8 @@ struct BasePosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>: Vi
         type: PosterDisplayType,
         imageSources: [ImageSource]?,
         appliesPosterStyle: Bool = true,
-        @ViewBuilder fallback: @escaping () -> Fallback,
-        @ViewBuilder overlay: @escaping () -> Overlay
+        @ContentBuilder fallback: @escaping () -> Fallback,
+        @ContentBuilder overlay: @escaping () -> Overlay
     ) {
         self.item = item
         self.posterType = type
@@ -203,6 +208,7 @@ struct BasePosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>: Vi
         self.overlay = overlay
     }
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             PlatformPosterImage(
@@ -223,6 +229,7 @@ struct PosterButtonTitleContentView: View {
 
     let title: String
 
+    @ContentBuilder
     var body: some View {
         Text(title)
             .font(.footnote)
@@ -235,6 +242,7 @@ struct PosterButtonSubtitleContentView: View {
 
     let subtitle: String?
 
+    @ContentBuilder
     var body: some View {
         Text(subtitle ?? " ")
             .font(.caption)
@@ -247,6 +255,7 @@ struct PosterButtonTitleSubtitleContentView<Item: PlatformPoster>: View {
 
     let item: Item
 
+    @ContentBuilder
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if item.showTitle {
@@ -267,6 +276,7 @@ struct PosterButtonEpisodeContentSubtitleContent<Item: PlatformPoster>: View {
 
     let item: Item
 
+    @ContentBuilder
     var body: some View {
         if let item = item as? BaseItemDto {
             VStack(alignment: .leading, spacing: 0) {
@@ -296,6 +306,7 @@ struct PosterButtonEpisodeContentSubtitleContent<Item: PlatformPoster>: View {
 }
 
 struct PosterButtonDefaultOverlay<Item: PlatformPoster>: View {
+
     #if os(tvOS)
     @Environment(\.isFocused)
     private var isFocused
@@ -444,8 +455,7 @@ struct PosterButtonDefaultOverlay<Item: PlatformPoster>: View {
         }
 
         if let seasonNumber = baseItem.parentIndexNumber,
-           let episodeNumber = baseItem.indexNumber
-        {
+           let episodeNumber = baseItem.indexNumber {
             return L10n.seasonAndEpisode(String(seasonNumber), String(episodeNumber))
         }
 
@@ -484,7 +494,7 @@ struct PosterButtonDefaultOverlay<Item: PlatformPoster>: View {
         canShowStatusIndicator && !isWatchedBranch && !isProgressBranch
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var playOverlay: some View {
         Image(systemName: isPlayed ? "arrow.counterclockwise" : "play.fill")
             .font(.caption2)
@@ -493,7 +503,7 @@ struct PosterButtonDefaultOverlay<Item: PlatformPoster>: View {
             .animation(.easeInOut(duration: 0.18), value: isBottomContentVisible)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var favoritedOverlay: some View {
         VStack {
             HStack {
@@ -511,7 +521,7 @@ struct PosterButtonDefaultOverlay<Item: PlatformPoster>: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var progressOverlay: some View {
         ProgressView(value: playbackProgress / 100)
             .progressViewStyle(
@@ -525,7 +535,7 @@ struct PosterButtonDefaultOverlay<Item: PlatformPoster>: View {
             .animation(.easeInOut(duration: 0.18), value: isBottomContentVisible)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var unwatchedCountOverlay: some View {
         if activeUnplayedIndicatorType == .count, unplayedCount > 0 {
             Text(unplayedCount.description)
@@ -540,7 +550,7 @@ struct PosterButtonDefaultOverlay<Item: PlatformPoster>: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var durationLeftOverlay: some View {
         if let durationLeftLabel {
             Text(durationLeftLabel)
@@ -551,7 +561,7 @@ struct PosterButtonDefaultOverlay<Item: PlatformPoster>: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var metadataOverlay: some View {
         if baseItem?.type == .episode {
             DotHStack {
@@ -626,7 +636,7 @@ struct PosterButtonDefaultOverlay<Item: PlatformPoster>: View {
         leadingBottomContent != nil || shouldShowStatusOverlay || shouldShowMetadataOverlay
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var bottomBackdrop: some View {
         LinearGradient(
             colors: [.clear, .black.opacity(0.34), .black.opacity(0.5)],
@@ -649,8 +659,8 @@ struct PosterButtonDefaultOverlay<Item: PlatformPoster>: View {
         .animation(.easeInOut(duration: 0.18), value: isBottomContentVisible)
     }
 
-    @ViewBuilder
-    private func bottomContent(@ViewBuilder content: () -> some View) -> some View {
+    @ContentBuilder
+    private func bottomContent(@ContentBuilder content: () -> some View) -> some View {
         VStack {
             Spacer(minLength: 0)
 
@@ -676,8 +686,8 @@ struct PosterButtonDefaultOverlay<Item: PlatformPoster>: View {
                     }
                     .padding(bottomContentInsets)
                     #if os(tvOS)
-                        // Unfocused overlays have no backdrop; keep them legible on bright artwork.
-                            .shadow(color: .black.opacity(isBottomContentVisible ? 0 : 0.7), radius: 4)
+                    // Unfocused overlays have no backdrop; keep them legible on bright artwork.
+                    .shadow(color: .black.opacity(isBottomContentVisible ? 0 : 0.7), radius: 4)
                     #endif
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -688,6 +698,7 @@ struct PosterButtonDefaultOverlay<Item: PlatformPoster>: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
+    @ContentBuilder
     var body: some View {
         if shouldShowFavorite {
             favoritedOverlay

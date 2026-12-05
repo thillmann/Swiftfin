@@ -11,6 +11,7 @@ import SwiftUI
 struct SeerrUpcomingView: View {
 
     enum MediaType: Hashable {
+
         case movies
         case tv
 
@@ -36,6 +37,7 @@ struct SeerrUpcomingView: View {
         self.mediaType = mediaType
     }
 
+    @ContentBuilder
     private var content: some View {
         PosterVGrid(
             data: viewModel.items,
@@ -48,6 +50,7 @@ struct SeerrUpcomingView: View {
         }
     }
 
+    @ContentBuilder
     private var contentView: some View {
         ZStack {
             if let error = viewModel.error, viewModel.items.isEmpty {
@@ -66,6 +69,7 @@ struct SeerrUpcomingView: View {
         }
     }
 
+    @ContentBuilder
     var body: some View {
         contentView
             .navigationTitle(mediaType.title)
@@ -208,8 +212,7 @@ extension SeerrUpcomingView {
         }
 
         private func releaseDate(for item: UnifiedMediaResult) -> String? {
-            guard case let .seerr(item) = item else { return nil }
-            guard let date = item.releaseDate ?? item.firstAirDate, date.isNotEmpty else { return nil }
+            guard case let .seerr(item) = item, let date = item.releaseDate ?? item.firstAirDate, date.isNotEmpty else { return nil }
 
             return date
         }

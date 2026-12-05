@@ -11,6 +11,7 @@ import Foundation
 /// Decodes existing offline snapshots after the SDK made UserData.Key required.
 /// Only absent/null keys are supplied; all saved progress and metadata remain.
 enum OfflineMetadataDecoder {
+
     static func decode<Value: Decodable>(_ type: Value.Type, from data: Data) throws -> Value {
         do {
             return try JSONDecoder().decode(type, from: data)

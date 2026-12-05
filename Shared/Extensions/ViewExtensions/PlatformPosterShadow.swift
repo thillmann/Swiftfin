@@ -9,6 +9,8 @@
 import SwiftUI
 
 extension View {
+
+    @ContentBuilder
     func posterShadow() -> some View {
         shadow(radius: 4, y: 2)
     }

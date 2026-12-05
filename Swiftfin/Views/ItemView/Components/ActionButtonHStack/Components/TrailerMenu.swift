@@ -47,6 +47,7 @@ extension PlatformItemView {
 
         // MARK: - Body
 
+        @ContentBuilder
         var body: some View {
             Group {
                 switch localTrailers.count + externalTrailers.count {
@@ -61,7 +62,7 @@ extension PlatformItemView {
 
         // MARK: - Single Trailer Button
 
-        @ViewBuilder
+        @ContentBuilder
         private var trailerButton: some View {
             Button(
                 L10n.trailers,
@@ -79,10 +80,9 @@ extension PlatformItemView {
 
         // MARK: - Multiple Trailers Menu Button
 
-        @ViewBuilder
+        @ContentBuilder
         private var trailerMenu: some View {
             Menu(L10n.trailers, systemImage: "movieclapper") {
-
                 if showLocalTrailers {
                     Section(L10n.local) {
                         ForEach(localTrailers) { trailer in

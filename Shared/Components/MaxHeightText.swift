@@ -21,6 +21,7 @@ struct MaxHeightText: View {
     let text: String
     let maxHeight: CGFloat
 
+    @ContentBuilder
     var body: some View {
         Text(text)
             .fixedSize(horizontal: false, vertical: true)

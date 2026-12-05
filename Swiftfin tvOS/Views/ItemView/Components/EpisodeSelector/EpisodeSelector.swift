@@ -13,6 +13,7 @@ import SwiftUI
 struct SeriesEpisodeSelector: View {
 
     enum FocusRegion {
+
         case seasons
         case episodes
     }
@@ -35,6 +36,7 @@ struct SeriesEpisodeSelector: View {
 
     // MARK: - Body
 
+    @ContentBuilder
     var body: some View {
         VStack(spacing: 0) {
             if viewModel.seasons.isEmpty {

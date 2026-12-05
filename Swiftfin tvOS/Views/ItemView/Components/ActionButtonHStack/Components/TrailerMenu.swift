@@ -50,6 +50,7 @@ extension PlatformItemView {
             enabledTrailers.contains(.external) && externalTrailers.isNotEmpty
         }
 
+        @ContentBuilder
         var body: some View {
             Group {
                 switch localTrailers.count + externalTrailers.count {
@@ -62,6 +63,7 @@ extension PlatformItemView {
             .errorMessage($error)
         }
 
+        @ContentBuilder
         private var trailerButton: some View {
             Button {
                 if showLocalTrailers, let firstTrailer = localTrailers.first {
@@ -78,10 +80,9 @@ extension PlatformItemView {
             .accessibilityLabel(L10n.trailers)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var trailerMenu: some View {
             Menu {
-
                 if showLocalTrailers {
                     Section(L10n.local) {
                         ForEach(localTrailers) { trailer in
@@ -129,11 +130,7 @@ extension PlatformItemView {
         // MARK: Play External Trailer
 
         private func playExternalTrailer(_ trailer: NamedURL) {
-            guard let urlString = trailer.url else {
-                error = ErrorMessage(L10n.unableToOpenTrailer)
-                return
-            }
-            guard let externalURL = ExternalTrailerURL(string: urlString) else {
+            guard let urlString = trailer.url, let externalURL = ExternalTrailerURL(string: urlString) else {
                 error = ErrorMessage(L10n.unableToOpenTrailer)
                 return
             }

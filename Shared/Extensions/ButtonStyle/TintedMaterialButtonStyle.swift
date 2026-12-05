@@ -37,13 +37,14 @@ struct TintedMaterialButtonStyle: ButtonStyle {
     let tint: Color
     let foregroundColor: Color
 
+    @ContentBuilder
     func makeBody(configuration: Configuration) -> some View {
         ZStack {
             TintedMaterial(tint: buttonTint)
                 .id(isSelected)
-            #if !os(tvOS)
+                #if !os(tvOS)
                 .cornerRadius(10)
-            #endif
+                #endif
 
             configuration.label
                 .foregroundStyle(foregroundStyle)

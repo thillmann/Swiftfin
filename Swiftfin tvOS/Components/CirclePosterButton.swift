@@ -10,6 +10,7 @@ import JellyfinAPI
 import SwiftUI
 
 enum CirclePosterButtonDefaults {
+
     static let focusedScale: CGFloat = 1.2
     static let labelSpacing: CGFloat = 10
     static let rowAspectRatio: CGFloat = 0.75
@@ -17,10 +18,12 @@ enum CirclePosterButtonDefaults {
 }
 
 protocol CirclePosterRepresentable: PlatformPoster {
+
     var circlePoster: PlatformAnyPoster { get }
 }
 
 struct CirclePosterButton<Item: CirclePosterRepresentable>: View {
+
     @FocusState
     private var isFocused: Bool
 
@@ -47,6 +50,7 @@ struct CirclePosterButton<Item: CirclePosterRepresentable>: View {
         return CirclePosterButtonDefaults.labelSpacing + (isFocused ? focusedBottomGrowth : 0)
     }
 
+    @ContentBuilder
     private func posterButton(length: CGFloat) -> some View {
         Button(action: action) {
             PlatformPosterImage(
@@ -68,6 +72,7 @@ struct CirclePosterButton<Item: CirclePosterRepresentable>: View {
         .containerShape(.circle)
     }
 
+    @ContentBuilder
     var body: some View {
         GeometryReader { proxy in
             VStack(spacing: effectiveLabelSpacing(posterLength: proxy.size.width)) {
@@ -89,10 +94,12 @@ struct CirclePosterButton<Item: CirclePosterRepresentable>: View {
 }
 
 private struct CirclePosterLabel: View {
+
     let title: String
     let subtitle: String?
     let isFocused: Bool
 
+    @ContentBuilder
     var body: some View {
         VStack(spacing: 2) {
             Text(title)
@@ -169,6 +176,7 @@ private struct CircleChannelPoster: PlatformPoster {
             .appending(channel.portraitImageSources(maxWidth: maxWidth, quality: quality))
     }
 
+    @ContentBuilder
     func transform(image: Image) -> some View {
         image
             .resizable()
@@ -213,6 +221,7 @@ private struct CirclePersonPoster: PlatformPoster {
         person.portraitImageSources(maxWidth: maxWidth, quality: quality)
     }
 
+    @ContentBuilder
     func transform(image: Image) -> some View {
         image
             .resizable()
@@ -252,6 +261,7 @@ private struct CircleSearchResultPoster: PlatformPoster {
         item.squareImageSources(maxWidth: maxWidth, quality: quality)
     }
 
+    @ContentBuilder
     func transform(image: Image) -> some View {
         image
             .resizable()

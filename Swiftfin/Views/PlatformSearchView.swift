@@ -20,6 +20,7 @@ struct PlatformSearchView: View {
     private static let iPadSearchFieldHeight: CGFloat = 64
 
     private struct GenrePalette {
+
         let background: [Color]
         let tint: Color
         let glow: Color
@@ -63,7 +64,7 @@ struct PlatformSearchView: View {
     }
     #endif
 
-    @ViewBuilder
+    @ContentBuilder
     private var genreBrowseView: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 24) {
@@ -81,16 +82,16 @@ struct PlatformSearchView: View {
             }
             .edgePadding(.horizontal)
             #if os(iOS)
-                .padding(.top, UIDevice.isPad ? Self.iPadSearchFieldHeight + 12 : 12)
-                .edgePadding(.bottom)
+            .padding(.top, UIDevice.isPad ? Self.iPadSearchFieldHeight + 12 : 12)
+            .edgePadding(.bottom)
             #else
-                .edgePadding(.vertical)
+            .edgePadding(.vertical)
             #endif
         }
         .scrollDismissesKeyboard(.interactively)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func genreSection(
         title: String,
         genres: [MediaGenre],
@@ -127,7 +128,7 @@ struct PlatformSearchView: View {
         return 3
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func genreButton(
         _ genre: MediaGenre,
         itemTypes: [BaseItemKind]
@@ -141,6 +142,7 @@ struct PlatformSearchView: View {
         }
     }
 
+    @ContentBuilder
     private func genreButtonContent(
         _ genre: MediaGenre,
         itemTypes: [BaseItemKind]
@@ -164,7 +166,7 @@ struct PlatformSearchView: View {
         .accessibilityLabel(genre.displayTitle)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func genrePosterContent(for genre: MediaGenre) -> some View {
         let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
         let content = ZStack(alignment: .bottomLeading) {
@@ -254,6 +256,7 @@ struct PlatformSearchView: View {
         }
     }
 
+    @ContentBuilder
     private func abstractGenreArtwork(palette: GenrePalette) -> some View {
         LinearGradient(
             colors: palette.background,
@@ -311,7 +314,7 @@ struct PlatformSearchView: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var resultsView: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 20) {
@@ -402,7 +405,7 @@ struct PlatformSearchView: View {
             }
             .edgePadding(.vertical)
             #if os(iOS)
-                .padding(.top, UIDevice.isPad ? Self.iPadSearchFieldHeight : 0)
+            .padding(.top, UIDevice.isPad ? Self.iPadSearchFieldHeight : 0)
             #endif
         }
         .scrollDismissesKeyboard(.immediately)
@@ -411,8 +414,7 @@ struct PlatformSearchView: View {
     private func select(_ item: BaseItemDto, in namespace: Namespace.ID) {
         switch item.type {
         case .program, .tvChannel:
-            guard let userSession = viewModel.userSession else { return }
-            guard let intent = item.getPlaybackIntent(userSession: userSession) else { return }
+            guard let userSession = viewModel.userSession, let intent = item.getPlaybackIntent(userSession: userSession) else { return }
 
             playMedia(intent: intent)
 
@@ -430,7 +432,7 @@ struct PlatformSearchView: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func itemsSection(
         title: String,
         type: BaseItemKind,
@@ -453,7 +455,7 @@ struct PlatformSearchView: View {
         )
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func episodeItemsSection(_ episodes: [BaseItemDto]) -> some View {
         PlatformPosterHStack(
             title: L10n.episodes,
@@ -479,7 +481,7 @@ struct PlatformSearchView: View {
         )
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func unifiedItemsSection(
         title: String,
         type: BaseItemKind,
@@ -509,7 +511,7 @@ struct PlatformSearchView: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var searchContent: some View {
         ZStack {
             switch viewModel.state {
@@ -546,7 +548,7 @@ struct PlatformSearchView: View {
     }
 
     #if os(iOS)
-    @ViewBuilder
+    @ContentBuilder
     private var iPadSearchField: some View {
         let shape = Capsule(style: .continuous)
         let field = HStack(spacing: 10) {
@@ -589,7 +591,7 @@ struct PlatformSearchView: View {
     }
     #endif
 
-    @ViewBuilder
+    @ContentBuilder
     private var platformContent: some View {
         #if os(iOS)
         if UIDevice.isPad {
@@ -608,12 +610,13 @@ struct PlatformSearchView: View {
         #endif
     }
 
+    @ContentBuilder
     var body: some View {
         platformContent
             .animation(.linear(duration: 0.2), value: viewModel.state)
-        #if os(tvOS)
+            #if os(tvOS)
             .navigationTitle(L10n.search)
-        #endif
+            #endif
             .navigationBarTitleDisplayMode(.inline)
             .refreshable {
                 viewModel.refreshSearch()
@@ -622,31 +625,31 @@ struct PlatformSearchView: View {
                 viewModel: viewModel.filterViewModel,
                 types: enabledDrawerFilters
             )
-        #if os(iOS)
+            #if os(iOS)
             .background {
                 SearchQueryObserver { query in
                     viewModel.search(query: query)
                 }
             }
-        #endif
-        #if os(tvOS)
+            #endif
+            #if os(tvOS)
             .searchable(
-            text: searchQuery,
-            placement: .navigationBarDrawer(displayMode: .always),
-            prompt: L10n.search
-        )
-        .backport
-        .searchFocused($isSearchFocused)
-        .onChange(of: searchQuery.wrappedValue) { newValue in
-            viewModel.search(query: newValue)
-        }
-        .onReceive(tabItemSelected) { event in
-            if event.isRepeat, event.isRoot {
-                isSearchFocused = true
+                text: searchQuery,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: L10n.search
+            )
+            .backport
+            .searchFocused($isSearchFocused)
+            .onChange(of: searchQuery.wrappedValue) { newValue in
+                viewModel.search(query: newValue)
             }
-        }
-        #endif
-        .sheet(item: $pendingSeerRequestItem) { item in
+            .onReceive(tabItemSelected) { event in
+                if event.isRepeat, event.isRoot {
+                    isSearchFocused = true
+                }
+            }
+            #endif
+            .sheet(item: $pendingSeerRequestItem) { item in
                 SeerrRequestView(item: item) {
                     viewModel.refreshSearch()
                 }
@@ -662,6 +665,7 @@ private struct SearchQueryObserver: View {
 
     let action: (String) -> Void
 
+    @ContentBuilder
     var body: some View {
         Color.clear
             .frame(width: 0, height: 0)

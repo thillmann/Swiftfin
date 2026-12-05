@@ -12,26 +12,31 @@ import SwiftUI
 extension PlatformItemView {
 
     enum CinematicFocusRegion {
+
         case header
         case belowHeader
         case episodes
     }
 
     enum CinematicScrollTarget: Hashable {
+
         case header
         case episodeSelector
     }
 
     struct CinematicFocusRegionActionKey: EnvironmentKey {
+
         static let defaultValue: (CinematicFocusRegion) -> Void = { _ in }
     }
 
     struct CinematicScrollTargetActionKey: EnvironmentKey {
+
         static let defaultValue: (CinematicScrollTarget) -> Void = { _ in }
     }
 }
 
 extension EnvironmentValues {
+
     var cinematicFocusRegionChanged: (PlatformItemView.CinematicFocusRegion) -> Void {
         get { self[PlatformItemView.CinematicFocusRegionActionKey.self] }
         set { self[PlatformItemView.CinematicFocusRegionActionKey.self] = newValue }
@@ -70,14 +75,14 @@ extension PlatformItemView {
         private var backgroundItem: BaseItemDto {
             if viewModel.item.type == .person || viewModel.item.type == .musicArtist,
                let typeViewModel = viewModel as? CollectionItemViewModel,
-               let randomItem = typeViewModel.randomItem()
-            {
+               let randomItem = typeViewModel.randomItem() {
                 return randomItem
             }
 
             return viewModel.item
         }
 
+        @ContentBuilder
         var body: some View {
             GeometryReader { proxy in
                 let expandedHeaderHeight = max(proxy.size.height - 150, 0)
@@ -193,6 +198,7 @@ extension PlatformItemView {
     struct CinematicHeaderView: View {
 
         enum CinematicHeaderFocusLayer: Hashable {
+
             case top
             case playButton
             case actionButtons
@@ -281,9 +287,9 @@ extension PlatformItemView {
             }
         }
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .trailing, spacing: 0) {
-
                 Color.clear
                     .focusable()
                     .focused($focusedLayer, equals: .top)

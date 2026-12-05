@@ -13,6 +13,7 @@ import JellyfinAPI
 final class ProgramsViewModel: ViewModel, PlatformStateful {
 
     enum ProgramSection {
+
         case kids
         case movies
         case news
@@ -32,6 +33,7 @@ final class ProgramsViewModel: ViewModel, PlatformStateful {
     // MARK: Action
 
     enum Action: Equatable {
+
         case backgroundRefresh
         case error(ErrorMessage)
         case refresh
@@ -40,6 +42,7 @@ final class ProgramsViewModel: ViewModel, PlatformStateful {
     // MARK: State
 
     enum State: Hashable {
+
         case content
         case error(ErrorMessage)
         case initial
@@ -155,7 +158,6 @@ final class ProgramsViewModel: ViewModel, PlatformStateful {
             of: (ProgramSection, [BaseItemDto]).self,
             returning: [ProgramSection: [BaseItemDto]].self
         ) { group in
-
             // sections
             for section in ProgramSection.categories {
                 group.addTask {
@@ -181,7 +183,6 @@ final class ProgramsViewModel: ViewModel, PlatformStateful {
     }
 
     private func getOnNowPrograms() async throws -> [BaseItemDto] {
-
         var parameters = Paths.GetRecommendedProgramsParameters()
         parameters.fields = .MinimumFields
             .appending(.channelInfo)
@@ -195,7 +196,6 @@ final class ProgramsViewModel: ViewModel, PlatformStateful {
     }
 
     private func getRecommendedPrograms(for section: ProgramSection) async throws -> [BaseItemDto] {
-
         var parameters = Paths.GetRecommendedProgramsParameters()
         parameters.fields = .MinimumFields
             .appending(.channelInfo)
@@ -225,7 +225,6 @@ final class ProgramsViewModel: ViewModel, PlatformStateful {
     }
 
     private func getChannels() async throws -> [BaseItemDto] {
-
         var parameters = Paths.GetLiveTvChannelsParameters()
         parameters.fields = .MinimumFields
         parameters.enableFavoriteSorting = true
@@ -245,7 +244,6 @@ final class ProgramsViewModel: ViewModel, PlatformStateful {
         for programs: [BaseItemDto],
         merging channels: [BaseItemDto]
     ) async throws -> [String: BaseItemDto] {
-
         let channelIDs = Array(Set(programs.compactMap(\.channelID)))
         var channelsByID = Self.channelsByID(from: channels)
 

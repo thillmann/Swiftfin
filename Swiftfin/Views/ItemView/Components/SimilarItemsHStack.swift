@@ -28,6 +28,7 @@ extension PlatformItemView {
             self._viewModel = StateObject(wrappedValue: PlatformPagingLibraryViewModel(items, parent: BaseItemDto(name: L10n.recommended)))
         }
 
+        @ContentBuilder
         var body: some View {
             PlatformPosterHStack(
                 title: L10n.recommended,

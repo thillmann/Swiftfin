@@ -118,6 +118,7 @@ extension TabItem {
 }
 
 extension TabItem {
+
     static var adminDashboard: TabItem {
         TabItem(
             id: "admin-dashboard",

@@ -29,8 +29,8 @@ struct HomeView: View {
 
     @StateObject
     private var viewModel = HomeViewModel()
-    // These references must outlive HomeView redraws, but HomeView itself
-    // must not subscribe to the backdrop's frame-rate scroll updates.
+    /// These references must outlive HomeView redraws, but HomeView itself
+    /// must not subscribe to the backdrop's frame-rate scroll updates.
     @State
     private var heroCarouselState = HeroCarouselState()
     @State
@@ -40,7 +40,7 @@ struct HomeView: View {
         viewModel.state == .refreshing && viewModel.resumeItems.isEmpty
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func contentView(heroHeight: CGFloat) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -80,6 +80,7 @@ struct HomeView: View {
         }
     }
 
+    @ContentBuilder
     private var homeSections: some View {
         VStack(alignment: .leading, spacing: 32) {
             NextUpView(viewModel: viewModel.nextUpViewModel)
@@ -94,6 +95,7 @@ struct HomeView: View {
         }
     }
 
+    @ContentBuilder
     private var lowerContent: some View {
         homeSections
             .padding(.top, 32)
@@ -101,6 +103,7 @@ struct HomeView: View {
             .background(Color.systemBackground)
     }
 
+    @ContentBuilder
     private func resumeHeroLoadingPlaceholder(height: CGFloat) -> some View {
         ZStack {
             LinearGradient(
@@ -119,7 +122,7 @@ struct HomeView: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var heroHeader: some View {
         if !UIDevice.isPad {
             HStack(alignment: .center) {
@@ -138,7 +141,7 @@ struct HomeView: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var contentHeader: some View {
         if !UIDevice.isPad {
             HStack(alignment: .center) {
@@ -154,7 +157,7 @@ struct HomeView: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var headerTrailingContent: some View {
         if !UIDevice.isPad, viewModel.backgroundStates.contains(.refresh) {
             ProgressView()
@@ -170,6 +173,7 @@ struct HomeView: View {
         }
     }
 
+    @ContentBuilder
     var body: some View {
         GeometryReader { proxy in
             let heroHeightRatio: CGFloat = UIDevice.isPad && proxy.size.isPortrait ? 0.4 : 0.8
@@ -232,7 +236,7 @@ struct HomeView: View {
 
 private struct HomeScrollEdgeEffectModifier: ViewModifier {
 
-    @ViewBuilder
+    @ContentBuilder
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
             if UIDevice.isPad {

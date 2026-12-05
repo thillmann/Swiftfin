@@ -41,9 +41,9 @@ struct PlatformCinematicItemSelector<Item: PlatformPoster>: View {
         currentFocusedItem ?? viewModel.currentItem?._poster as? Item ?? items.first
     }
 
+    @ContentBuilder
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-
             if let selectedItem {
                 topContent(selectedItem)
                     .eraseToAnyView()
@@ -116,7 +116,7 @@ extension PlatformCinematicItemSelector {
 
 extension PlatformCinematicItemSelector {
 
-    func topContent(@ViewBuilder _ content: @escaping (Item) -> any View) -> Self {
+    func topContent(@ContentBuilder _ content: @escaping (Item) -> any View) -> Self {
         copy(modifying: \.topContent, with: content)
     }
 }

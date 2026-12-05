@@ -122,6 +122,7 @@ struct PosterVGrid<Element: PlatformPoster>: View {
         itemWidth(containerWidth: containerWidth) / posterAspectRatio
     }
 
+    @ContentBuilder
     private func gridCell(for item: Element, containerWidth: CGFloat) -> some View {
         Group {
             if let unifiedItem = item as? UnifiedMediaResult {
@@ -147,6 +148,7 @@ struct PosterVGrid<Element: PlatformPoster>: View {
         )
     }
 
+    @ContentBuilder
     private func listCell(for item: Element) -> some View {
         Button {
             onSelect(item)
@@ -171,7 +173,7 @@ struct PosterVGrid<Element: PlatformPoster>: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func cell(for item: Element, containerWidth: CGFloat) -> some View {
         if layout == .grid {
             gridCell(for: item, containerWidth: containerWidth)
@@ -180,6 +182,7 @@ struct PosterVGrid<Element: PlatformPoster>: View {
         }
     }
 
+    @ContentBuilder
     var body: some View {
         GeometryReader { proxy in
             ScrollView {
@@ -199,11 +202,13 @@ struct PosterVGrid<Element: PlatformPoster>: View {
 }
 
 private enum PosterVGridItemID: Hashable {
+
     case item(Int)
     case offset(Int)
 }
 
 private struct PosterVGridItem<Element> {
+
     let id: PosterVGridItemID
     let item: Element
 }

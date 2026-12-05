@@ -33,7 +33,6 @@ extension PlatformItemView {
             }
 
             return VStack(alignment: .leading, spacing: 20) {
-
                 HStack {
                     Text(L10n.episodes)
                         .font(.headline)
@@ -57,6 +56,7 @@ extension PlatformItemView {
 
         // MARK: - Default PlatformPoster HStack
 
+        @ContentBuilder
         private func posterHStack(element: Element) -> some View {
             PlatformPosterHStack(
                 title: element.key.pluralDisplayTitle,
@@ -68,13 +68,14 @@ extension PlatformItemView {
             .focusSection()
 
             // TODO: Is this possible?
-            /* .trailing {
-                 SeeMoreButton() {
-                     router.route(to: .library(viewModel: element.value))
-                 }
-             } */
+            // .trailing {
+            //    SeeMoreButton() {
+            //        router.route(to: .library(viewModel: element.value))
+            //    }
+            // }
         }
 
+        @ContentBuilder
         var body: some View {
             VStack(spacing: 40) {
                 ForEach(

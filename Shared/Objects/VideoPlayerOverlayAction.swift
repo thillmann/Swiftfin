@@ -158,7 +158,6 @@ final class PlayNextItemObserver {
             withdraw()
             return
         }
-
         guard !isDismissed else { return }
 
         let title = nextItem.item.type == .episode ? L10n.nextEpisode : L10n.nextItem

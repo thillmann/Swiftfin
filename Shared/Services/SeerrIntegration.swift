@@ -12,6 +12,7 @@ import Foundation
 import JellyfinAPI
 
 enum SeerrIntegration {
+
     static var serverURLString: String {
         Defaults[.Integrations.Seerr.serverURL]
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -57,10 +58,7 @@ enum SeerrIntegration {
     }
 
     static func upcomingEpisodePillLabel(for item: BaseItemDto, userSession: UserSession) async -> String? {
-        guard isAvailable else {
-            return nil
-        }
-        guard let tmdbID = await tmdbProviderID(for: item, userSession: userSession) else {
+        guard isAvailable, let tmdbID = await tmdbProviderID(for: item, userSession: userSession) else {
             return nil
         }
 
@@ -68,10 +66,7 @@ enum SeerrIntegration {
 
         switch result {
         case let .success(details):
-            guard let nextEpisode = details.nextEpisodeToAir else {
-                return nil
-            }
-            guard let label = nextEpisode.upcomingEpisodePillLabel else {
+            guard let nextEpisode = details.nextEpisodeToAir, let label = nextEpisode.upcomingEpisodePillLabel else {
                 return nil
             }
 

@@ -19,9 +19,10 @@ extension EnvironmentValues {
 
 extension View {
 
+    @ContentBuilder
     func posterOverlay<V>(
         for type: V.Type,
-        @ViewBuilder content: @escaping (V) -> some View
+        @ContentBuilder content: @escaping (V) -> some View
     ) -> some View {
         modifier(
             EnvironmentView.Registar(

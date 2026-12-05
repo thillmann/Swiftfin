@@ -364,25 +364,25 @@ private struct ItemLibraryBody<Content: View>: View {
                     .User.libraryGrouping(id: viewModel.library.parent.pagingLibraryID, default: grouping)
                 ] = grouping
             }
-        #if os(tvOS)
+            #if os(tvOS)
             .filterBar(
                 viewModel: filterViewModel,
                 types: filterTypes
             )
-        #endif
+            #endif
             .letterPickerBar(filterViewModel: filterViewModel)
-        #if os(tvOS)
+            #if os(tvOS)
             .background(alignment: .top) {
                 if !router.isRootOfPath {
                     FocusedPosterCinematicBackgroundView()
                 }
             }
-        #else
+            #else
             .navigationBarFilterDrawer(
                 viewModel: filterViewModel,
                 types: filterTypes
             )
-        #endif
+            #endif
     }
 
     private func rememberFilters(from filters: ItemFilterCollection) {

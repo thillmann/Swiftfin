@@ -13,6 +13,7 @@ import SwiftUI
 struct SeerrTrendingView: View {
 
     enum MediaType: Hashable {
+
         case movies
         case tv
     }
@@ -33,6 +34,7 @@ struct SeerrTrendingView: View {
         viewModel.inLibraryItems.isEmpty && viewModel.availableItems.isEmpty
     }
 
+    @ContentBuilder
     private var tabContent: some View {
         ZStack {
             if let error = viewModel.error, hasNoItems {
@@ -51,6 +53,7 @@ struct SeerrTrendingView: View {
         }
     }
 
+    @ContentBuilder
     var body: some View {
         TabView(selection: $selectedMediaType) {
             tabContent
@@ -78,6 +81,7 @@ struct SeerrTrendingView: View {
         }
     }
 
+    @ContentBuilder
     private var contentView: some View {
         GeometryReader { proxy in
             ScrollView {
@@ -174,7 +178,9 @@ extension SeerrTrendingView {
             let resultsPageResult = await getResultsPage()
 
             guard case let .success(pageResults) = resultsPageResult else {
-                if case let .failure(error) = resultsPageResult { self.error = error }
+                if case let .failure(error) = resultsPageResult {
+                    self.error = error
+                }
                 return
             }
 
@@ -187,7 +193,9 @@ extension SeerrTrendingView {
         private func getResultsPage() async -> Result<[SeerrClient.MediaResult], SeerrClient.ProbeError> {
             let firstPageResult = await SeerrClient.discoverTrending(page: 1, language: "en")
             guard case let .success(firstPage) = firstPageResult else {
-                if case let .failure(error) = firstPageResult { return .failure(error) }
+                if case let .failure(error) = firstPageResult {
+                    return .failure(error)
+                }
                 return .success([])
             }
 
@@ -219,8 +227,10 @@ extension SeerrTrendingView {
             var seenIDs = Set<String>()
 
             return results.filter { item in
-                guard item.originalLanguage == "en", isReleased(item) else { return false }
-                guard let mediaType = item.mediaType, mediaType != .person else { return false }
+                guard item.originalLanguage == "en",
+                      isReleased(item),
+                      let mediaType = item.mediaType,
+                      mediaType != .person else { return false }
 
                 return seenIDs.insert(SeerrLibraryMatcher.key(for: item)).inserted
             }

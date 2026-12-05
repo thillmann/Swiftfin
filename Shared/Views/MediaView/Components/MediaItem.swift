@@ -69,7 +69,7 @@ extension MediaView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var titleLabel: some View {
             Text(type.displayTitle)
                 .font(.title2)
@@ -79,6 +79,7 @@ extension MediaView {
                 .frame(alignment: .center)
         }
 
+        @ContentBuilder
         private func titleLabelOverlay(with content: some View) -> some View {
             ZStack {
                 content
@@ -95,6 +96,7 @@ extension MediaView {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
         }
 
+        @ContentBuilder
         private var primaryButtonContent: some View {
             Button {
                 action(namespace)
@@ -126,7 +128,7 @@ extension MediaView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var primaryButton: some View {
             #if os(iOS)
             if #available(iOS 26.0, *) {
@@ -142,7 +144,7 @@ extension MediaView {
             #endif
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var mediaItemVisual: some View {
             #if os(iOS)
             let content = primaryButton
@@ -168,7 +170,7 @@ extension MediaView {
             #endif
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var styledMediaItemVisual: some View {
             #if os(iOS)
             mediaItemVisual
@@ -178,6 +180,7 @@ extension MediaView {
             #endif
         }
 
+        @ContentBuilder
         var body: some View {
             styledMediaItemVisual
                 .onFirstAppear(perform: setImageSources)

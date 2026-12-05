@@ -14,6 +14,7 @@ extension SeriesEpisodeSelector {
 
         let action: () -> Void
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading) {
                 Button {

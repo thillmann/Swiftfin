@@ -25,7 +25,9 @@ extension MediaStream {
     func url(with client: JellyfinClient) -> URL? {
         guard let deliveryURL else { return nil }
 
-        if let localURL = URL(string: deliveryURL), localURL.isFileURL { return localURL }
+        if let localURL = URL(string: deliveryURL), localURL.isFileURL {
+            return localURL
+        }
 
         let deliveryPath = deliveryURL.removingFirst(if: client.configuration.url.absoluteString.last == "/")
 

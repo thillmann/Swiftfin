@@ -147,8 +147,7 @@ extension BaseItemDto {
 
         let tag = tag ?? getImageTag(for: type)
 
-        guard tag != nil || !requireTag else { return nil }
-        guard let client = Container.shared.currentUserSession()?.client else { return nil }
+        guard tag != nil || !requireTag, let client = Container.shared.currentUserSession()?.client else { return nil }
 
         let parameters = Paths.GetItemImageParameters(
             maxWidth: scaleWidth,
@@ -207,9 +206,9 @@ extension BaseItemDto {
 
     func trimsTransparentPixels(for type: ImageType) -> Bool {
         #if os(tvOS)
-        return type == .logo
+        type == .logo
         #else
-        return false
+        false
         #endif
     }
 }

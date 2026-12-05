@@ -20,7 +20,7 @@ extension PlatformItemView {
 
         init(
             viewModel: ItemViewModel,
-            @ViewBuilder content: () -> Content
+            @ContentBuilder content: () -> Content
         ) {
             self.content = content()
             self.viewModel = viewModel
@@ -36,13 +36,11 @@ extension PlatformItemView {
         }
 
         private func withHeaderImageItem(
-            @ViewBuilder content: @escaping (ImageSource, Color) -> some View
+            @ContentBuilder content: @escaping (ImageSource, Color) -> some View
         ) -> some View {
-
             let item: BaseItemDto = if viewModel.item.type == .person || viewModel.item.type == .musicArtist,
                                        let typeViewModel = viewModel as? CollectionItemViewModel,
-                                       let randomItem = typeViewModel.randomItem()
-            {
+                                       let randomItem = typeViewModel.randomItem() {
                 randomItem
             } else {
                 viewModel.item
@@ -58,7 +56,7 @@ extension PlatformItemView {
                 .animation(.linear(duration: 0.1), value: imageSource.url?.hashValue)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var headerView: some View {
             withHeaderImageItem { imageSource, bottomColor in
                 GeometryReader { proxy in
@@ -75,6 +73,7 @@ extension PlatformItemView {
             }
         }
 
+        @ContentBuilder
         var body: some View {
             OffsetScrollView(heightRatio: 0.8, portraitHeightRatio: 0.4) {
                 headerView
@@ -108,6 +107,7 @@ extension PlatformItemView.iPadOSCinematicScrollView {
         @ObservedObject
         var viewModel: ItemViewModel
 
+        @ContentBuilder
         var body: some View {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 18) {
@@ -131,13 +131,14 @@ extension PlatformItemView.iPadOSCinematicScrollView {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var upcomingEpisodePill: some View {
             if let label = (viewModel as? SeriesItemViewModel)?.upcomingEpisodePillLabel {
                 UpcomingEpisodePill(label: label)
             }
         }
 
+        @ContentBuilder
         private var logo: some View {
             CinematicLogoImageView(
                 source: viewModel.imageSource(.logo, maxWidth: 600),
@@ -154,6 +155,7 @@ extension PlatformItemView.iPadOSCinematicScrollView {
             .allowsHitTesting(false)
         }
 
+        @ContentBuilder
         private var mediaTypeAndGenres: some View {
             DotFlowLayout(items: metadataLabels, rowAlignment: .leading)
                 .font(.callout.weight(.medium))
@@ -164,6 +166,7 @@ extension PlatformItemView.iPadOSCinematicScrollView {
             [viewModel.item.type == .movie ? L10n.movie : L10n.tvShow] + (viewModel.item.genres ?? [])
         }
 
+        @ContentBuilder
         private var actions: some View {
             HStack(spacing: FeatureButtonTokens.actionSpacing) {
                 if viewModel.item.presentPlayButton {
@@ -177,7 +180,7 @@ extension PlatformItemView.iPadOSCinematicScrollView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var description: some View {
             let item = descriptionItem
 
@@ -200,6 +203,7 @@ extension PlatformItemView.iPadOSCinematicScrollView {
             (viewModel as? SeriesItemViewModel)?.episodeOverviewItem ?? viewModel.item
         }
 
+        @ContentBuilder
         private var releaseMetadata: some View {
             DotHStack {
                 if let premiereYear = viewModel.item.premiereDateYear {

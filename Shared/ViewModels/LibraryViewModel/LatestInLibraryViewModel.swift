@@ -18,7 +18,6 @@ final class LatestInLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto
     #endif
 
     override func get(page: Int) async throws -> [BaseItemDto] {
-
         let parameters = try parameters(user: authenticatedUser)
         let request = Paths.getLatestMedia(parameters: parameters)
         let response = try await send(request)
@@ -35,7 +34,6 @@ final class LatestInLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto
 
     #if os(tvOS)
     private func seriesItems(for latestItems: [BaseItemDto]) async throws -> [BaseItemDto] {
-
         var seenSeriesIDs: Set<String> = []
         let seriesIDs = latestItems
             .compactMap { item in
@@ -66,7 +64,6 @@ final class LatestInLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto
     #endif
 
     private func parameters(user: UserState) -> Paths.GetLatestMediaParameters {
-
         var parameters = Paths.GetLatestMediaParameters()
         parameters.parentID = parent?.id
         parameters.fields = .MinimumFields

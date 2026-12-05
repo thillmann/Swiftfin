@@ -14,6 +14,7 @@ extension HomeView {
     struct CinematicResumeView: View {
 
         private enum ActionFocus: Hashable {
+
             case play
             case favorite
             case info
@@ -21,6 +22,7 @@ extension HomeView {
         }
 
         private struct PendingSelection {
+
             let index: Int
             let backgroundTransition: RotateContentView.Transition
         }
@@ -87,6 +89,7 @@ extension HomeView {
             presentation == .hero ? 0 : -nextSectionRevealHeight
         }
 
+        @ContentBuilder
         var body: some View {
             ZStack(alignment: .topLeading) {
                 CinematicBackgroundView(
@@ -152,6 +155,7 @@ extension HomeView {
             }
         }
 
+        @ContentBuilder
         private func heroContent(for item: BaseItemDto, actionItem: BaseItemDto) -> some View {
             CinematicItemHeroView(item: item) { itemViewModel in
                 PlatformItemView.PlayButton(
@@ -219,6 +223,7 @@ extension HomeView {
             .accessibilityLabel(L10n.favorited)
         }
 
+        @ContentBuilder
         private func infoButton(for item: BaseItemDto) -> some View {
             Button {
                 router.route(to: .item(item: item))
@@ -230,6 +235,7 @@ extension HomeView {
             .accessibilityLabel(L10n.info)
         }
 
+        @ContentBuilder
         private var pageIndicators: some View {
             HStack(spacing: 12) {
                 ForEach(items.indices, id: \.self) { index in
@@ -338,11 +344,7 @@ extension HomeView {
         }
 
         private func refreshDetailedSelectedItem() async {
-            guard let selectedItem else {
-                detailedSelectedItem = nil
-                return
-            }
-            guard let userSession = viewModel.userSession else {
+            guard let selectedItem, let userSession = viewModel.userSession else {
                 detailedSelectedItem = nil
                 return
             }

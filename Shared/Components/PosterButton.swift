@@ -100,17 +100,17 @@ struct PosterButton<Item: Poster>: View {
         .buttonStyle(.borderless)
         .buttonBorderShape(.roundedRectangle)
         #if os(tvOS)
-            .focusedValue(\.focusedPoster, AnyPoster(item))
-            .trackingSize($posterSize)
-            .posterContextMenu(for: item) {
-                contextMenuPreview(width: posterSize.width)
-                    .withViewContext(viewContext)
-            }
+        .focusedValue(\.focusedPoster, AnyPoster(item))
+        .trackingSize($posterSize)
+        .posterContextMenu(for: item) {
+            contextMenuPreview(width: posterSize.width)
+                .withViewContext(viewContext)
+        }
         #else
-            .posterContextMenu(for: item) { size in
-                contextMenuPreview(width: size.width)
-                    .withViewContext(viewContext)
-            }
+        .posterContextMenu(for: item) { size in
+            contextMenuPreview(width: size.width)
+                .withViewContext(viewContext)
+        }
         #endif
     }
 }

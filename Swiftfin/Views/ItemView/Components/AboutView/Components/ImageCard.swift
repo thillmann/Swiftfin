@@ -24,6 +24,7 @@ extension PlatformItemView.AboutView {
 
         // MARK: - Body
 
+        @ContentBuilder
         var body: some View {
             PlatformPosterButton(
                 item: viewModel.item,
@@ -37,13 +38,12 @@ extension PlatformItemView.AboutView {
             }
         }
 
-        // Switch case to allow other funcitonality if we need to expand this beyond episode > series
+        /// Switch case to allow other funcitonality if we need to expand this beyond episode > series
         private func action(namespace: Namespace.ID) {
             switch viewModel.item.type {
             case .episode:
                 if let episodeViewModel = viewModel as? EpisodeItemViewModel,
-                   let seriesItem = episodeViewModel.seriesItem
-                {
+                   let seriesItem = episodeViewModel.seriesItem {
                     router.route(to: .item(item: seriesItem), in: namespace)
                 }
 

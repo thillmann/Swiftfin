@@ -14,6 +14,7 @@ struct PillHStack<Item: Displayable>: View {
     let items: [Item]
     let action: (Item) -> Void
 
+    @ContentBuilder
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title)

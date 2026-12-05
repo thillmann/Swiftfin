@@ -15,8 +15,8 @@ enum MediaPlayerType: String, CaseIterable, Displayable, Storable {
     case mpv
     case aether
 
-    // Raw values are persisted in Defaults and offline metadata.
-    // VLC has been removed; its stored values fall back to MPV.
+    /// Raw values are persisted in Defaults and offline metadata.
+    /// VLC has been removed; its stored values fall back to MPV.
     init?(rawValue: String) {
         switch rawValue {
         case "native", "avPlayer": self = .avPlayer

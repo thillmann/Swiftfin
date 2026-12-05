@@ -13,6 +13,7 @@ import JellyfinAPI
 import SwiftUI
 
 enum DownloadControlState: Equatable {
+
     case available
     case resolving
     case active(Double)
@@ -55,7 +56,9 @@ struct DownloadStatusIndicator: View {
     }
 
     private var isActive: Bool {
-        if case .active = state { return true }
+        if case .active = state {
+            return true
+        }
         return false
     }
 
@@ -70,6 +73,7 @@ struct DownloadStatusIndicator: View {
         return isComplete ? 1 : 0.01
     }
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             if showsBackground {
@@ -134,6 +138,7 @@ struct DownloadStatusControl: View {
     var isMonochrome = false
     let action: () -> Void
 
+    @ContentBuilder
     var body: some View {
         Button(action: action) {
             DownloadStatusIndicator(
@@ -234,6 +239,7 @@ struct DownloadTaskButton: View {
         }
     }
 
+    @ContentBuilder
     var body: some View {
         Group {
             if isResolvingSource {
@@ -399,6 +405,7 @@ struct SeriesDownloadButton: View {
         return summary.controlState
     }
 
+    @ContentBuilder
     var body: some View {
         Button {
             isPickerPresented = true
@@ -498,6 +505,7 @@ struct SeriesDownloadPickerView: View {
             .sorted { ($0.indexNumber ?? -1) < ($1.indexNumber ?? -1) }
     }
 
+    @ContentBuilder
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -585,7 +593,7 @@ struct SeriesDownloadPickerView: View {
             .first
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func seasonArtwork(_ season: BaseItemDto) -> some View {
         if isUsingFallbackSeasons, let imageURL = fallbackSeasonImageURL(season) {
             ImageView(imageURL)
@@ -672,6 +680,7 @@ private struct SeasonDownloadPickerView: View {
         return episodes.contains(where: downloadManager.isPreparingAutomaticDownload(for:))
     }
 
+    @ContentBuilder
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 0) {
@@ -710,6 +719,7 @@ private struct SeasonDownloadPickerView: View {
         }
     }
 
+    @ContentBuilder
     private var seasonHeader: some View {
         HStack(spacing: 16) {
             seasonArtwork
@@ -755,14 +765,13 @@ private struct SeasonDownloadPickerView: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var seasonArtwork: some View {
         if let imageURL = episodes
             .lazy
             .compactMap({ downloadManager.task(for: $0)?.record })
             .compactMap(DownloadStorage.seriesPrimaryImageURL(for:))
-            .first
-        {
+            .first {
             ImageView(imageURL)
         } else {
             ImageView(season.portraitImageSources(maxWidth: 120))
@@ -770,17 +779,31 @@ private struct SeasonDownloadPickerView: View {
     }
 
     private var seasonActionTitle: String {
-        if summary.isActive { return L10n.stopDownload }
-        if summary.isComplete { return L10n.removeDownload }
-        if summary.failedCount > 0 { return L10n.retryDownload }
-        if summary.hasDownloads { return L10n.downloadRemaining }
+        if summary.isActive {
+            return L10n.stopDownload
+        }
+        if summary.isComplete {
+            return L10n.removeDownload
+        }
+        if summary.failedCount > 0 {
+            return L10n.retryDownload
+        }
+        if summary.hasDownloads {
+            return L10n.downloadRemaining
+        }
         return L10n.downloadSeason
     }
 
     private var seasonActionIcon: String {
-        if summary.isActive { return "stop.fill" }
-        if summary.isComplete { return "trash" }
-        if summary.failedCount > 0 { return "arrow.clockwise" }
+        if summary.isActive {
+            return "stop.fill"
+        }
+        if summary.isComplete {
+            return "trash"
+        }
+        if summary.failedCount > 0 {
+            return "arrow.clockwise"
+        }
         return "arrow.down"
     }
 
@@ -864,7 +887,9 @@ private struct DownloadEpisodeRow: View {
     }
 
     private var actionTitle: String {
-        if isSourceResolutionActive { return L10n.stopDownload }
+        if isSourceResolutionActive {
+            return L10n.stopDownload
+        }
         guard let task else { return L10n.download }
 
         switch task.state {
@@ -880,7 +905,9 @@ private struct DownloadEpisodeRow: View {
     }
 
     private var actionIcon: String {
-        if isSourceResolutionActive { return "stop.fill" }
+        if isSourceResolutionActive {
+            return "stop.fill"
+        }
         guard let task else { return "arrow.down" }
 
         switch task.state {
@@ -895,6 +922,7 @@ private struct DownloadEpisodeRow: View {
         }
     }
 
+    @ContentBuilder
     var body: some View {
         HStack(spacing: 16) {
             NavigationLink {
@@ -964,19 +992,18 @@ private struct DownloadEpisodeRow: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var episodeDetailView: some View {
         if let task,
            case .complete = task.state,
-           let record = task.record
-        {
+           let record = task.record {
             PlatformItemView(downloadRecord: record)
         } else {
             PlatformItemView(item: item)
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var episodeArtwork: some View {
         if let downloadedEpisodeImageURL {
             ImageView(downloadedEpisodeImageURL)

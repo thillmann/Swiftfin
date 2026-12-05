@@ -57,10 +57,10 @@ extension SelectUserView {
                 .buttonStyle(.glassProminent.shadow(false))
                 .tint(theme.accentColor)
                 #if os(iOS)
-                    .controlSize(.large)
-                    .frame(minHeight: viewLayout.controlHeight)
+                .controlSize(.large)
+                .frame(minHeight: viewLayout.controlHeight)
                 #else
-                    .frame(height: viewLayout.controlHeight)
+                .frame(height: viewLayout.controlHeight)
                 #endif
             }
             .frame(maxWidth: viewLayout.value(standard: viewLayout.isAccessibilitySize ? 400 : 250, large: 400))

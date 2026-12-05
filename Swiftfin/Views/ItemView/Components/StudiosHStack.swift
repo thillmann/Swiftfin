@@ -18,6 +18,7 @@ extension PlatformItemView {
 
         let studios: [NameIDPair]
 
+        @ContentBuilder
         var body: some View {
             PillHStack(
                 title: L10n.studios,

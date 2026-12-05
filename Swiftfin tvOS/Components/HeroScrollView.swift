@@ -9,6 +9,7 @@
 import SwiftUI
 
 enum HeroScrollPresentation: Hashable {
+
     case hero
     case belowHero
 }
@@ -16,6 +17,7 @@ enum HeroScrollPresentation: Hashable {
 /// A request to scroll to one of the hero positions. Each request is new, so asking
 /// for the same position again scrolls again.
 struct HeroScrollRequest: Equatable {
+
     let target: HeroScrollPresentation
     let id = UUID()
 }
@@ -31,7 +33,7 @@ struct HeroScrollView<Content: View>: View {
         scrollRequest: HeroScrollRequest?,
         heroAnchor: UnitPoint = .top,
         belowHeroAnchor: UnitPoint = .top,
-        @ViewBuilder content: () -> Content
+        @ContentBuilder content: () -> Content
     ) {
         self.scrollRequest = scrollRequest
         self.heroAnchor = heroAnchor
@@ -39,6 +41,7 @@ struct HeroScrollView<Content: View>: View {
         self.content = content()
     }
 
+    @ContentBuilder
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.vertical, showsIndicators: false) {

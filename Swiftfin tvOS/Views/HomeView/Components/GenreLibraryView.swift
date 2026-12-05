@@ -53,6 +53,7 @@ struct GenreLibraryView: View {
         ))
     }
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             if let error = viewModel.error, hasNoItems {
@@ -80,6 +81,7 @@ struct GenreLibraryView: View {
         }
     }
 
+    @ContentBuilder
     private var contentView: some View {
         GeometryReader { proxy in
             ScrollView {
@@ -107,7 +109,7 @@ struct GenreLibraryView: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func mediaSection(
         title: String,
         items: [UnifiedMediaResult],
@@ -252,8 +254,9 @@ private final class GenreLibraryViewModel: ViewModel {
 
     func markRequested(_ requestedItem: SeerrClient.MediaResult) {
         availableItems = availableItems.map { item in
-            guard case let .seerr(seerrItem) = item else { return item }
-            guard seerrItem.id == requestedItem.id, seerrItem.mediaType == requestedItem.mediaType else { return item }
+            guard case let .seerr(seerrItem) = item,
+                  seerrItem.id == requestedItem.id,
+                  seerrItem.mediaType == requestedItem.mediaType else { return item }
 
             return .seerr(seerrItem.updatingStatus(.pending))
         }

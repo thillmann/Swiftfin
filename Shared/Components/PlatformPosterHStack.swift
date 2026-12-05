@@ -11,6 +11,7 @@ import SwiftUI
 
 struct PlatformPosterHStack<Element: PlatformPoster, Data: Collection, PosterButtonView: View>: View where Data.Element == Element,
 Data.Index == Int {
+
     private var data: Data
     private var header: AnyView?
     private var title: String?
@@ -153,6 +154,7 @@ Data.Index == Int {
     }
 
     #if os(tvOS)
+    @ContentBuilder
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             if let title {
@@ -192,7 +194,7 @@ Data.Index == Int {
         .focusSection()
     }
     #else
-    @ViewBuilder
+    @ContentBuilder
     private var stack: some View {
         GeometryReader { proxy in
             let itemWidth = itemWidth(for: proxy.size.width)
@@ -215,6 +217,7 @@ Data.Index == Int {
         .frame(height: railHeight(for: railAvailableWidth), alignment: .top)
     }
 
+    @ContentBuilder
     var body: some View {
         VStack(alignment: .leading) {
             HStack {
@@ -240,11 +243,13 @@ Data.Index == Int {
 }
 
 private enum PosterHStackItemID: Hashable {
+
     case item(Int)
     case offset(Int)
 }
 
 private struct PosterHStackItem<Element> {
+
     let id: PosterHStackItemID
     let item: Element
 }
@@ -292,7 +297,7 @@ extension PlatformPosterHStack where PosterButtonView == PlatformPosterButton<
         items: Data,
         headerAction: (() -> Void)? = nil,
         action: @escaping (Element, Namespace.ID) -> Void,
-        @ViewBuilder label: @escaping (Element) -> any View = { PosterButtonTitleSubtitleContentView(item: $0) }
+        @ContentBuilder label: @escaping (Element) -> any View = { PosterButtonTitleSubtitleContentView(item: $0) }
     ) {
         self.init(
             data: items,
@@ -325,7 +330,7 @@ extension PlatformPosterHStack {
         type: PosterDisplayType,
         items: Data,
         headerAction: (() -> Void)? = nil,
-        @ViewBuilder posterButton: @escaping (Element) -> PosterButtonView
+        @ContentBuilder posterButton: @escaping (Element) -> PosterButtonView
     ) {
         #if os(iOS)
         let header = AnyView(PosterHStackDefaultHeader(title: title, action: headerAction))
@@ -346,7 +351,7 @@ extension PlatformPosterHStack {
         )
     }
 
-    func trailing(@ViewBuilder _ content: @escaping () -> some View) -> Self {
+    func trailing(@ContentBuilder _ content: @escaping () -> some View) -> Self {
         copy(modifying: \.trailingContent, with: Optional.some { AnyView(content()) })
     }
 
@@ -368,6 +373,7 @@ private struct PosterHStackDefaultHeader: View {
     let title: String?
     let action: (() -> Void)?
 
+    @ContentBuilder
     var body: some View {
         if let title {
             if let action {

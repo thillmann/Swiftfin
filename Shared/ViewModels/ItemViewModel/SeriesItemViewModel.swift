@@ -16,6 +16,7 @@ import JellyfinAPI
 final class SeriesItemViewModel: ItemViewModel {
 
     enum SeasonsState {
+
         case initial
         case loading
         case content
@@ -60,8 +61,7 @@ final class SeriesItemViewModel: ItemViewModel {
     @MainActor
     func selectorSeasonID(for episode: BaseItemDto) -> SeasonItemViewModel.ID {
         if let seasonID = episode.seasonID ?? episode.parentID,
-           seasons.contains(where: { $0.id == seasonID })
-        {
+           seasons.contains(where: { $0.id == seasonID }) {
             return seasonID
         }
 
@@ -73,7 +73,6 @@ final class SeriesItemViewModel: ItemViewModel {
     // MARK: - Override Response
 
     override func respond(to action: ItemViewModel.Action) -> ItemViewModel.State {
-
         switch action {
         case .backgroundRefresh, .refresh:
             let parentState = super.respond(to: action)
@@ -199,7 +198,6 @@ final class SeriesItemViewModel: ItemViewModel {
     // MARK: - Get Next Up Item
 
     private func getNextUp() async throws -> BaseItemDto? {
-
         var parameters = Paths.GetNextUpParameters()
         parameters.fields = .MinimumFields
         parameters.seriesID = item.id
@@ -217,7 +215,6 @@ final class SeriesItemViewModel: ItemViewModel {
     // MARK: - Get Resumable Item
 
     private func getResumeItem() async throws -> BaseItemDto? {
-
         var parameters = Paths.GetResumeItemsParameters()
         parameters.fields = .MinimumFields
         parameters.limit = 1
@@ -232,7 +229,6 @@ final class SeriesItemViewModel: ItemViewModel {
     // MARK: - Get First Available Item
 
     private func getFirstAvailableItem() async throws -> BaseItemDto? {
-
         var parameters = Paths.GetItemsParameters()
         parameters.fields = .MinimumFields
         parameters.includeItemTypes = [.episode]

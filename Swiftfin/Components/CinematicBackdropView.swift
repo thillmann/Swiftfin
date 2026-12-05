@@ -32,6 +32,7 @@ struct CinematicBackdropView: View {
         self.alignment = alignment
     }
 
+    @ContentBuilder
     var body: some View {
         SmartCropImageView(
             source,

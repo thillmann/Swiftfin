@@ -43,9 +43,9 @@ extension PlatformItemView {
 
         // MARK: - Body
 
+        @ContentBuilder
         var body: some View {
             HStack(alignment: .center, spacing: FeatureButtonTokens.actionSpacing) {
-
                 // MARK: Toggle Played
 
                 if viewModel.item.canBePlayed {

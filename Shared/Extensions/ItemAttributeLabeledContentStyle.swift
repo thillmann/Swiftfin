@@ -17,6 +17,7 @@ extension LabeledContentStyle where Self == ItemAttributeLabeledContentStyle {
 
 struct ItemAttributeLabeledContentStyle: LabeledContentStyle {
 
+    @ContentBuilder
     func makeBody(configuration: Configuration) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             configuration.label

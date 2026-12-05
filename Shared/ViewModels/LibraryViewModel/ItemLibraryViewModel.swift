@@ -46,7 +46,6 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
     // MARK: get
 
     override func get(page: Int) async throws -> [BaseItemDto] {
-
         // Jellyfin treats multiple genre values as alternatives. Preserve that
         // behavior for taxonomy aliases, while normal user-selected filters
         // must match every selected genre, which is checked on the client.
@@ -55,8 +54,7 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
 
         if let filters = filterViewModel?.currentFilters,
            filters.genres.count > 1,
-           !matchesAnyGenre
-        {
+           !matchesAnyGenre {
             requiredGenres = Set(filters.genres.map { $0.value.lowercased() })
             fields += [.genres]
         } else {
@@ -101,7 +99,6 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
     }
 
     private func processedItems(_ items: [BaseItemDto]) -> [BaseItemDto] {
-
         // 1 - only care to keep collections that hold valid items
         // 2 - drop series Jellyfin made from downloads it could not match
         // 3 - if parent is type `folder`, then we are in a folder-view
@@ -127,7 +124,6 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
     // MARK: item parameters
 
     private func itemParameters(for page: Int?) -> Paths.GetItemsParameters {
-
         var parameters = Paths.GetItemsParameters()
 
         parameters.enableUserData = true
@@ -139,7 +135,7 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
         parameters.sortOrder = [.ascending]
         parameters.sortBy = [ItemSortBy.name]
 
-        /// Recursive should only apply to parents/folders and not to baseItems
+        // Recursive should only apply to parents/folders and not to baseItems
         parameters.isRecursive = (parent as? BaseItemDto)?.isRecursiveCollection ?? true
 
         // Parent
@@ -178,8 +174,7 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
             } else {
                 parameters.nameStartsWith = filters.letter
                     .map(\.value)
-                    .filter { $0 != "#" }
-                    .first
+                    .first(where: { $0 != "#" })
             }
 
             // Random sort won't take into account previous items, so

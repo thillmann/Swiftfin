@@ -14,8 +14,10 @@ import OrderedCollections
 @MainActor
 @Stateful
 final class PlatformSearchViewModel: ViewModel {
+
     @CasePathable
     enum Action {
+
         case getSuggestions
         case search(query: String)
         case actuallySearch(query: String)
@@ -34,6 +36,7 @@ final class PlatformSearchViewModel: ViewModel {
     }
 
     enum State {
+
         case error
         case initial
         case searching
@@ -98,7 +101,6 @@ final class PlatformSearchViewModel: ViewModel {
 
     @Function(\Action.Cases.actuallySearch)
     private func _actuallySearch(_ query: String) async throws {
-
         guard self.canSearch else {
             resetSearchResults()
             return
@@ -108,7 +110,6 @@ final class PlatformSearchViewModel: ViewModel {
             of: (BaseItemKind, [BaseItemDto]).self,
             returning: [BaseItemKind: [BaseItemDto]].self
         ) { group in
-
             // Base items
             let retrievingItemTypes: [BaseItemKind] = [
                 .boxSet,
@@ -199,8 +200,7 @@ final class PlatformSearchViewModel: ViewModel {
     private func mergeSeerResults(_ seerResults: [SeerrClient.MediaResult]) {
         var groupedSeer: [BaseItemKind: [SeerrClient.MediaResult]] = [:]
         for result in seerResults {
-            guard let kind = UnifiedMediaResult.seerr(result).kind else { continue }
-            guard kind != .person else { continue }
+            guard let kind = UnifiedMediaResult.seerr(result).kind, kind != .person else { continue }
 
             groupedSeer[kind, default: []].append(result)
         }
@@ -241,8 +241,7 @@ final class PlatformSearchViewModel: ViewModel {
 
         unifiedItems = unifiedItems.mapValues { items in
             items.map { unifiedItem in
-                guard case let .seerr(item) = unifiedItem else { return unifiedItem }
-                guard item.id == id else { return unifiedItem }
+                guard case let .seerr(item) = unifiedItem, item.id == id else { return unifiedItem }
 
                 return .seerr(item.updatingStatus(.pending))
             }
@@ -250,7 +249,6 @@ final class PlatformSearchViewModel: ViewModel {
     }
 
     private func _getItems(query: String, itemType: BaseItemKind) async throws -> [BaseItemDto] {
-
         var parameters = Paths.GetItemsParameters()
         parameters.enableUserData = true
         parameters.fields = .MinimumFields
@@ -273,8 +271,7 @@ final class PlatformSearchViewModel: ViewModel {
         } else {
             parameters.nameStartsWith = filters.letter
                 .map(\.value)
-                .filter { $0 != "#" }
-                .first
+                .first(where: { $0 != "#" })
         }
 
         let request = Paths.getItems(parameters: parameters)
@@ -317,7 +314,6 @@ final class PlatformSearchViewModel: ViewModel {
     }
 
     private func _getPeople(query: String) async throws -> [BaseItemDto] {
-
         var parameters = Paths.GetPersonsParameters()
         parameters.limit = 20
         parameters.searchTerm = query
@@ -332,7 +328,6 @@ final class PlatformSearchViewModel: ViewModel {
 
     @Function(\Action.Cases.getSuggestions)
     private func _getSuggestions() async throws {
-
         await filterViewModel.getQueryFilters()
 
         var parameters = Paths.GetItemsParameters()

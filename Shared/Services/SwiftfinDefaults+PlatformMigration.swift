@@ -11,6 +11,7 @@ import Foundation
 
 @MainActor
 enum PlatformSettingsMigration {
+
     static func migrate() {
         let suite = UserDefaults.currentUserSuite
         func needsMigration(_ destination: String, _ source: [String]) -> Bool {
@@ -31,9 +32,15 @@ enum PlatformSettingsMigration {
             configuration.isTitlePresented = Defaults[.Customization.showPosterLabels]
             configuration.unplayedStyle = Defaults[.Customization.Indicators.showUnplayed]
             configuration.useSeriesLandscapeBackdrop = Defaults[.Customization.Episodes.useSeriesLandscapeBackdrop]
-            if !Defaults[.Customization.Indicators.showFavorited] { configuration.indicators.remove(.favorited) }
-            if !Defaults[.Customization.Indicators.showProgress] { configuration.indicators.remove(.progress) }
-            if !Defaults[.Customization.Indicators.showPlayed] { configuration.indicators.remove(.played) }
+            if !Defaults[.Customization.Indicators.showFavorited] {
+                configuration.indicators.remove(.favorited)
+            }
+            if !Defaults[.Customization.Indicators.showProgress] {
+                configuration.indicators.remove(.progress)
+            }
+            if !Defaults[.Customization.Indicators.showPlayed] {
+                configuration.indicators.remove(.played)
+            }
             Defaults[.Customization.Poster.configuration] = configuration
         }
         if needsMigration("libraryStyle", ["libraryViewType", "libraryPosterType", "listColumnCount"]) {

@@ -214,8 +214,9 @@ extension Notifications.Key {
     }
 }
 
-// Platform views keep their snapshot-based refresh and focus behavior.
+/// Platform views keep their snapshot-based refresh and focus behavior.
 extension Notifications.Key {
+
     static var didChangeUserSession: Key<Void> {
         Key("didChangeUserSession")
     }

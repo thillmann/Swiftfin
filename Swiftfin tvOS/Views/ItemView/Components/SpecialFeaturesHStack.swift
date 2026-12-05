@@ -18,6 +18,7 @@ extension PlatformItemView {
 
         let items: [BaseItemDto]
 
+        @ContentBuilder
         var body: some View {
             PlatformPosterHStack(
                 title: L10n.specialFeatures,

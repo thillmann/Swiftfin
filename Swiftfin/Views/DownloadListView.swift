@@ -40,7 +40,9 @@ fileprivate enum DownloadGrouping {
         }
         switch (leftIndexes, rightIndexes) {
         case let (left?, right?) where left != right:
-            if left.0 != right.0 { return left.0 < right.0 }
+            if left.0 != right.0 {
+                return left.0 < right.0
+            }
             return left.1 < right.1
 
         case (_?, nil):
@@ -51,7 +53,9 @@ fileprivate enum DownloadGrouping {
 
         default:
             let comparison = lhs.item.displayTitle.localizedStandardCompare(rhs.item.displayTitle)
-            if comparison != .orderedSame { return comparison == .orderedAscending }
+            if comparison != .orderedSame {
+                return comparison == .orderedAscending
+            }
             return lhs.id < rhs.id
         }
     }
@@ -65,6 +69,7 @@ struct DownloadListView: View {
     @State
     private var selectedSeries: DownloadLibraryItem?
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             Color.systemBackground
@@ -117,7 +122,9 @@ struct DownloadListView: View {
             .filter { $0.item.type == .movie }
             .sorted {
                 let comparison = $0.item.displayTitle.localizedStandardCompare($1.item.displayTitle)
-                if comparison != .orderedSame { return comparison == .orderedAscending }
+                if comparison != .orderedSame {
+                    return comparison == .orderedAscending
+                }
                 return $0.id < $1.id
             }
     }
@@ -143,7 +150,9 @@ struct DownloadListView: View {
         }
         .sorted {
             let titleComparison = $0.title.localizedStandardCompare($1.title)
-            if titleComparison != .orderedSame { return titleComparison == .orderedAscending }
+            if titleComparison != .orderedSame {
+                return titleComparison == .orderedAscending
+            }
             return $0.id < $1.id
         }
     }
@@ -216,6 +225,7 @@ extension DownloadListView {
             }
         }
 
+        @ContentBuilder
         var body: some View {
             HStack(spacing: 16) {
                 Button(action: showDetails) {
@@ -269,7 +279,7 @@ extension DownloadListView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var metadata: some View {
             DotHStack {
                 if let productionYear = downloadTask.item.premiereDateYear {
@@ -286,7 +296,7 @@ extension DownloadListView {
             .foregroundStyle(.secondary)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var statusControl: some View {
             if case .complete = downloadTask.state {
                 Menu {
@@ -319,8 +329,7 @@ extension DownloadListView {
 
         private func showDetails() {
             if case .complete = downloadTask.state,
-               let record = downloadTask.record
-            {
+               let record = downloadTask.record {
                 router.route(to: .downloadedItem(record: record))
             } else {
                 router.route(to: .item(item: downloadTask.item))
@@ -360,6 +369,7 @@ extension DownloadListView {
             return downloadManager.summary(for: item.tasks.map(\.item))
         }
 
+        @ContentBuilder
         var body: some View {
             Button(action: action) {
                 HStack(spacing: 16) {
@@ -459,6 +469,7 @@ struct DownloadedSeriesView: View {
             .sorted(by: DownloadGrouping.episodeSort)
     }
 
+    @ContentBuilder
     var body: some View {
         SeriesDownloadPickerView(
             viewModel: seriesViewModel,

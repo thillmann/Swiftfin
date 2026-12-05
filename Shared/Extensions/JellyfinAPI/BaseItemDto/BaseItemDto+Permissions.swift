@@ -57,8 +57,8 @@ extension BaseItemDto {
     }
 }
 
-// Not main-actor isolated: `DownloadManager` evaluates sources outside the main actor.
-// Reads the persisted profile, which `UserSession` keeps in sync with `userData`.
+/// Not main-actor isolated: `DownloadManager` evaluates sources outside the main actor.
+/// Reads the persisted profile, which `UserSession` keeps in sync with `userData`.
 extension BaseItemDto {
 
     /// Indicates whether the item can be downloaded by the current user
@@ -70,8 +70,8 @@ extension BaseItemDto {
     /// Jellyfin's item `canDownload` only covers file-backed item paths; finite
     /// HTTP media sources are delivered through the static video proxy.
     func canBeDownloaded(mediaSource: MediaSourceInfo?) -> Bool {
-        guard let userPolicy = Container.shared.currentUserSession()?.user.data.policy else { return false }
-        guard userPolicy.enableContentDownloading == true,
+        guard let userPolicy = Container.shared.currentUserSession()?.user.data.policy,
+              userPolicy.enableContentDownloading == true,
               [.movie, .episode].contains(type),
               let mediaSource
         else { return false }

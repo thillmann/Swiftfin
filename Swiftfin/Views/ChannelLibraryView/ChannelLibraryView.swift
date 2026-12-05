@@ -41,19 +41,21 @@ struct ChannelLibraryView: View {
 
     // MARK: item view
 
+    @ContentBuilder
     private func compactChannelView(channel: ChannelProgram) -> some View {
         CompactChannelView(channel: channel.channel) {
-            guard let userSession = viewModel.userSession else { return }
-            guard let intent = channel.channel.getPlaybackIntent(userSession: userSession) else { return }
+            guard let userSession = viewModel.userSession,
+                  let intent = channel.channel.getPlaybackIntent(userSession: userSession) else { return }
 
             playMedia(intent: intent)
         }
     }
 
+    @ContentBuilder
     private func detailedChannelView(channel: ChannelProgram) -> some View {
         DetailedChannelView(channel: channel) {
-            guard let userSession = viewModel.userSession else { return }
-            guard let intent = channel.channel.getPlaybackIntent(userSession: userSession) else { return }
+            guard let userSession = viewModel.userSession,
+                  let intent = channel.channel.getPlaybackIntent(userSession: userSession) else { return }
 
             playMedia(intent: intent)
         }
@@ -80,7 +82,7 @@ struct ChannelLibraryView: View {
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var contentView: some View {
         PosterVGrid(
             data: viewModel.items,
@@ -100,6 +102,7 @@ struct ChannelLibraryView: View {
         }
     }
 
+    @ContentBuilder
     var body: some View {
         ZStack {
             Color.clear
@@ -136,7 +139,6 @@ struct ChannelLibraryView: View {
             }
         }
         .topBarTrailing {
-
             if viewModel.backgroundStates.contains(.gettingNextPage) {
                 ProgressView()
             }
@@ -144,7 +146,6 @@ struct ChannelLibraryView: View {
             Menu {
                 // We repurposed `LibraryDisplayType` but want different labels
                 Picker(L10n.channelDisplay, selection: $channelDisplayType) {
-
                     Label(L10n.compact, systemImage: LibraryDisplayType.grid.systemImage)
                         .tag(LibraryDisplayType.grid)
 

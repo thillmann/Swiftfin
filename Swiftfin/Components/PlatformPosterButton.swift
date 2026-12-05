@@ -51,7 +51,7 @@ struct PlatformPosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>
     private let menuItem: BaseItemDto?
     private let fallback: () -> Fallback
     private let overlay: () -> Overlay
-    private let label: (any View)?
+    private let label: any View?
 
     private init(
         item: Item,
@@ -61,9 +61,9 @@ struct PlatformPosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>
         action: @escaping () -> Void,
         transitionAction: ((Namespace.ID) -> Void)? = nil,
         menuItem: BaseItemDto? = nil,
-        @ViewBuilder fallback: @escaping () -> Fallback,
-        @ViewBuilder overlay: @escaping () -> Overlay,
-        label: (any View)?
+        @ContentBuilder fallback: @escaping () -> Fallback,
+        @ContentBuilder overlay: @escaping () -> Overlay,
+        label: any View?
     ) {
         self.item = item
         posterType = type
@@ -86,8 +86,8 @@ struct PlatformPosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>
         usesContextMenu: Bool = true,
         usesDelayedOverlayFocus _: Bool = true,
         action: @escaping () -> Void,
-        @ViewBuilder fallback: @escaping () -> Fallback,
-        @ViewBuilder overlay: @escaping () -> Overlay
+        @ContentBuilder fallback: @escaping () -> Fallback,
+        @ContentBuilder overlay: @escaping () -> Overlay
     ) {
         self.init(
             item: item,
@@ -101,12 +101,13 @@ struct PlatformPosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>
         )
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func posterContent(overlay: some View) -> some View {
         primaryButton
             .overlay { overlay }
     }
 
+    @ContentBuilder
     private var primaryButtonContent: some View {
         Button {
             if let transitionAction {
@@ -136,7 +137,7 @@ struct PlatformPosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>
     }
 
     /// Adds a shallow, feathered continuation below landscape artwork for its metadata.
-    @ViewBuilder
+    @ContentBuilder
     private var landscapeOverlayExtension: some View {
         if posterType == .landscape {
             LandscapePosterOverlayExtension(
@@ -150,7 +151,7 @@ struct PlatformPosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var primaryButton: some View {
         if #available(iOS 26.0, *) {
             primaryButtonContent
@@ -161,7 +162,7 @@ struct PlatformPosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func iOSPosterView(overlay: some View) -> some View {
         VStack(alignment: .leading) {
             sizedPosterVisual(overlay: overlay)
@@ -178,7 +179,7 @@ struct PlatformPosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func sizedPosterVisual(overlay: some View) -> some View {
         if let fixedPosterButtonSize {
             posterVisual(overlay: overlay)
@@ -191,7 +192,7 @@ struct PlatformPosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func posterVisual(
         overlay: some View,
         usesContextMenuPreviewShape: Bool = true
@@ -206,7 +207,7 @@ struct PlatformPosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>
         }
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var poster: some View {
         if posterType == .portrait {
             iOSPosterView(overlay: EmptyView())
@@ -226,7 +227,7 @@ struct PlatformPosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>
         return PosterButtonMenuActions.supports(menuItem)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var contextMenuContent: some View {
         if let registeredContextMenu {
             registeredContextMenu.items
@@ -237,6 +238,7 @@ struct PlatformPosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>
         }
     }
 
+    @ContentBuilder
     var body: some View {
         if usesContextMenu, registeredContextMenu != nil || shouldShowPosterMenu {
             poster
@@ -259,8 +261,7 @@ struct PlatformPosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>
                         VStack(alignment: .leading, spacing: 2) {
                             if let baseItem = item as? BaseItemDto,
                                baseItem.type == .episode,
-                               let seasonEpisodeLabel = baseItem.seasonEpisodeLabel
-                            {
+                               let seasonEpisodeLabel = baseItem.seasonEpisodeLabel {
                                 Text(seasonEpisodeLabel)
                                     .font(.footnote)
                                     .foregroundStyle(.secondary)
@@ -316,7 +317,7 @@ extension PlatformPosterButton where Fallback == PosterFallbackContentView {
         usesContextMenu: Bool = true,
         usesDelayedOverlayFocus: Bool = true,
         action: @escaping () -> Void,
-        @ViewBuilder overlay: @escaping () -> Overlay
+        @ContentBuilder overlay: @escaping () -> Overlay
     ) {
         self.init(
             item: item,
@@ -349,7 +350,7 @@ extension PlatformPosterButton where Overlay == PosterButtonDefaultOverlay<Item>
         usesContextMenu: Bool = true,
         usesDelayedOverlayFocus: Bool = true,
         action: @escaping () -> Void,
-        @ViewBuilder fallback: @escaping () -> Fallback
+        @ContentBuilder fallback: @escaping () -> Fallback
     ) {
         self.init(
             item: item,
@@ -413,7 +414,7 @@ extension PlatformPosterButton where Overlay == PosterButtonDefaultOverlay<Item>
         item: Item,
         type: PosterDisplayType,
         action: @escaping (Namespace.ID) -> Void,
-        @ViewBuilder label: @escaping () -> some View
+        @ContentBuilder label: @escaping () -> some View
     ) {
         self.init(
             item: item,
@@ -455,6 +456,7 @@ struct PosterButtonOverlayMenu: View {
         self.showsSeriesDestination = showsSeriesDestination
     }
 
+    @ContentBuilder
     var body: some View {
         Menu {
             PosterButtonMenuActions(item: item, showsSeriesDestination: showsSeriesDestination)
@@ -482,6 +484,7 @@ private struct PosterDownloadedIndicator: View {
     @ObservedObject
     var downloadTask: DownloadTask
 
+    @ContentBuilder
     var body: some View {
         if case .complete = downloadTask.state {
             Image(systemName: "arrow.down.circle.fill")
@@ -546,6 +549,7 @@ struct PosterButtonMenuActions: View {
             : "Mark as Watched"
     }
 
+    @ContentBuilder
     var body: some View {
         Button {
             router.route(to: .item(item: item))

@@ -27,6 +27,7 @@ struct TintedMaterialShapeStyle: ShapeStyle {
 
 extension Shape {
 
+    @ContentBuilder
     func fill(_ style: TintedMaterialShapeStyle) -> some View {
         fill(style.material)
             .background {

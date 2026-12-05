@@ -31,6 +31,7 @@ struct BrowseByOptionView: View {
         _viewModel = StateObject(wrappedValue: BrowseByOptionViewModel(option: option))
     }
 
+    @ContentBuilder
     var body: some View {
         GeometryReader { proxy in
             ZStack {
@@ -91,6 +92,7 @@ struct BrowseByOptionView: View {
         }
     }
 
+    @ContentBuilder
     private var header: some View {
         BrowseByLogoView(
             option: option,
@@ -232,8 +234,9 @@ extension BrowseByOptionView {
 
         private func filtered(_ results: [SeerrClient.MediaResult]) -> [SeerrClient.MediaResult] {
             results.filter { item in
-                guard item.mediaType == option.kind.mediaType, item.originalLanguage == "en" else { return false }
-                guard let releaseDate = (item.releaseDate ?? item.firstAirDate).flatMap(releaseDateParser.date(from:)) else {
+                guard item.mediaType == option.kind.mediaType,
+                      item.originalLanguage == "en",
+                      let releaseDate = (item.releaseDate ?? item.firstAirDate).flatMap(releaseDateParser.date(from:)) else {
                     return false
                 }
 
@@ -242,8 +245,7 @@ extension BrowseByOptionView {
         }
 
         private func shouldLoadNextPage(currentItem: UnifiedMediaResult) -> Bool {
-            guard hasNextPage, !isLoadingNextPage else { return false }
-            guard let index = items.firstIndex(of: currentItem) else { return false }
+            guard hasNextPage, !isLoadingNextPage, let index = items.firstIndex(of: currentItem) else { return false }
 
             let thresholdIndex = items.index(
                 items.endIndex,

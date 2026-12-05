@@ -55,8 +55,7 @@ extension UIImage {
             }
         }
 
-        guard maxX >= minX, maxY >= minY else { return self }
-        guard minX > 0 || minY > 0 || maxX < width - 1 || maxY < height - 1 else { return self }
+        guard maxX >= minX, maxY >= minY, minX > 0 || minY > 0 || maxX < width - 1 || maxY < height - 1 else { return self }
 
         let cropRect = CGRect(
             x: minX,

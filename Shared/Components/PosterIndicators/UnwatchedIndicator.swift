@@ -22,6 +22,7 @@ struct UnwatchedIndicator: View {
     private let bottomLeadingRadius: CGFloat = 10
     #endif
 
+    @ContentBuilder
     var body: some View {
         ZStack(alignment: .topTrailing) {
             Color.clear

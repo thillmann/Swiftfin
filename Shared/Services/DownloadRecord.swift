@@ -11,12 +11,14 @@ import Foundation
 import JellyfinAPI
 
 enum DownloadTransferStrategy: String, Codable, Hashable {
+
     case directHTTPSource
     case itemDownload
     case staticHTTPStream
 }
 
 enum DownloadSourceKind: Equatable {
+
     case disc
     case file
     case finiteHTTP
@@ -90,12 +92,18 @@ enum DownloadSourceClassifier {
     ) -> MediaSourceInfo? {
         if let eTag = selected.eTag, !eTag.isEmpty {
             let matches = availableSources.filter { $0.eTag == eTag }
-            if matches.count == 1 { return matches[0] }
-            if matches.count > 1 { return nil }
+            if matches.count == 1 {
+                return matches[0]
+            }
+            if matches.count > 1 {
+                return nil
+            }
         }
         if let id = selected.id, !id.isEmpty {
             let matches = availableSources.filter { $0.id == id }
-            if matches.count == 1 { return matches[0] }
+            if matches.count == 1 {
+                return matches[0]
+            }
             let exactMatches = matches.filter { $0 == selected }
             return exactMatches.count == 1 ? exactMatches[0] : nil
         }
@@ -118,9 +126,13 @@ enum DownloadSourceClassifier {
     }
 
     private static func isHLS(_ source: MediaSourceInfo) -> Bool {
-        if source.transcodingSubProtocol == .hls { return true }
+        if source.transcodingSubProtocol == .hls {
+            return true
+        }
         let container = source.container?.lowercased() ?? ""
-        if container.contains("m3u8") || container.contains("hls") { return true }
+        if container.contains("m3u8") || container.contains("hls") {
+            return true
+        }
         let pathExtension = source.path.flatMap { URL(string: $0)?.pathExtension.lowercased() }
         return pathExtension == "m3u8" || pathExtension == "m3u"
     }
@@ -145,11 +157,21 @@ enum DownloadSourceClassifier {
     private static func extensionForMIMEType(_ mimeType: String?) -> String? {
         guard let mimeType = mimeType?.lowercased() else { return nil }
 
-        if mimeType.contains("matroska") { return "mkv" }
-        if mimeType.contains("mp4") { return "mp4" }
-        if mimeType.contains("quicktime") { return "mov" }
-        if mimeType.contains("webm") { return "webm" }
-        if mimeType.contains("mpeg") { return "mpeg" }
+        if mimeType.contains("matroska") {
+            return "mkv"
+        }
+        if mimeType.contains("mp4") {
+            return "mp4"
+        }
+        if mimeType.contains("quicktime") {
+            return "mov"
+        }
+        if mimeType.contains("webm") {
+            return "webm"
+        }
+        if mimeType.contains("mpeg") {
+            return "mpeg"
+        }
         return nil
     }
 }
@@ -160,6 +182,7 @@ enum DownloadSourceClassifier {
 struct DownloadRecord: Codable, Hashable, Identifiable {
 
     enum Status: String, Codable, Hashable {
+
         case resolving
         case queued
         case downloading
@@ -172,6 +195,7 @@ struct DownloadRecord: Codable, Hashable, Identifiable {
     }
 
     struct OfflineProgress: Codable, Hashable {
+
         var positionTicks: Int
         var isPlayed: Bool
         var updatedAt: Date
@@ -348,6 +372,7 @@ enum DownloadStorage {
 }
 
 extension DownloadRecord {
+
     /// AVPlayer cannot render these local containers or subtitle sidecars; MPV plays them instead.
     var preferredMediaPlayerType: MediaPlayerType {
         let preferred = Defaults[.VideoPlayer.mediaPlayerType]

@@ -43,6 +43,7 @@ extension DownloadTaskView {
             }
         }
 
+        @ContentBuilder
         var body: some View {
             VStack(spacing: 0) {
                 HStack(spacing: 16) {
@@ -103,18 +104,17 @@ extension DownloadTaskView {
             .padding(.vertical, 16)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var artwork: some View {
             if let record = downloadTask.record,
-               let imageURL = DownloadStorage.imageURL(for: record, type: .primary)
-            {
+               let imageURL = DownloadStorage.imageURL(for: record, type: .primary) {
                 ImageView(imageURL)
             } else {
                 ImageView(downloadTask.item.portraitImageSources(maxWidth: 240))
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var metadata: some View {
             DotHStack {
                 if let firstGenre = downloadTask.item.genres?.first {
@@ -134,7 +134,7 @@ extension DownloadTaskView {
             .foregroundStyle(.secondary)
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var statusControl: some View {
             if case .complete = downloadTask.state {
                 Menu {
@@ -155,8 +155,7 @@ extension DownloadTaskView {
 
         private func showDetails() {
             if case .complete = downloadTask.state,
-               let record = downloadTask.record
-            {
+               let record = downloadTask.record {
                 router.route(to: .downloadedItem(record: record))
             } else {
                 router.route(to: .item(item: downloadTask.item))

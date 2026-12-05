@@ -13,6 +13,7 @@ import SwiftUI
 struct CinematicBackgroundView: View {
 
     private enum Source {
+
         case item(PlatformAnyPoster?)
         case selection(Proxy, initialItem: PlatformAnyPoster?)
     }
@@ -22,7 +23,7 @@ struct CinematicBackgroundView: View {
     private let source: Source
 
     init(
-        item: (any PlatformPoster)?,
+        item: any PlatformPoster?,
         showsShadowGradient: Bool = false,
         showsBlur: Bool = true
     ) {
@@ -33,7 +34,7 @@ struct CinematicBackgroundView: View {
 
     init(
         viewModel: Proxy,
-        initialItem: (any PlatformPoster)?,
+        initialItem: any PlatformPoster?,
         showsShadowGradient: Bool = false,
         showsBlur: Bool = true
     ) {
@@ -45,6 +46,7 @@ struct CinematicBackgroundView: View {
         )
     }
 
+    @ContentBuilder
     var body: some View {
         Group {
             switch source {
@@ -82,6 +84,7 @@ private extension CinematicBackgroundView {
         @State
         private var currentImageSources: [ImageSource]?
 
+        @ContentBuilder
         var body: some View {
             RotateContentView(proxy: proxy)
                 .overlay {
@@ -109,7 +112,7 @@ private extension CinematicBackgroundView {
         }
 
         private func updateBackground(
-            for item: (any PlatformPoster)?,
+            for item: any PlatformPoster?,
             transition: RotateContentView.Transition
         ) {
             let imageSources = CinematicBackgroundImageProvider.imageSources(for: item)
@@ -137,6 +140,7 @@ private extension CinematicBackgroundView {
         @StateObject
         private var proxy: RotateContentView.Proxy = .init()
 
+        @ContentBuilder
         var body: some View {
             RotateContentView(proxy: proxy)
                 .overlay {
@@ -170,7 +174,7 @@ private extension CinematicBackgroundView {
 private enum CinematicBackgroundImageProvider {
 
     @MainActor
-    static func imageSources(for item: (any PlatformPoster)?) -> [ImageSource] {
+    static func imageSources(for item: any PlatformPoster?) -> [ImageSource] {
         (
             homeImageSources(for: item) +
                 (item?.cinematicImageSources(maxWidth: nil) ?? []) +
@@ -180,7 +184,7 @@ private enum CinematicBackgroundImageProvider {
     }
 
     @MainActor
-    private static func homeImageSources(for item: (any PlatformPoster)?) -> [ImageSource] {
+    private static func homeImageSources(for item: any PlatformPoster?) -> [ImageSource] {
         guard let item, let item = item as? BaseItemDto else {
             return []
         }
@@ -198,6 +202,7 @@ private enum CinematicBackgroundImageProvider {
     }
 }
 
+@ContentBuilder
 private var cinematicBackgroundBlur: some View {
     GeometryReader { proxy in
         BlurView(style: .dark)
@@ -217,6 +222,7 @@ private var cinematicBackgroundBlur: some View {
     .allowsHitTesting(false)
 }
 
+@ContentBuilder
 private var cinematicBackgroundShadowGradient: some View {
     LinearGradient(
         stops: [
@@ -233,7 +239,7 @@ private var cinematicBackgroundShadowGradient: some View {
 
 @MainActor
 private func updateCinematicBackground(
-    for item: (any PlatformPoster)?,
+    for item: any PlatformPoster?,
     transition: RotateContentView.Transition,
     proxy: RotateContentView.Proxy
 ) {
@@ -288,6 +294,7 @@ extension CinematicBackgroundView {
     class Proxy: ObservableObject {
 
         struct Selection: Equatable {
+
             let item: PlatformAnyPoster?
             let transition: RotateContentView.Transition
         }

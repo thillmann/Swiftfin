@@ -9,6 +9,7 @@
 import SwiftUI
 
 extension PlatformItemView {
+
     struct SeriesItemContentView: View {
 
         private let castAndCrewSectionSpacing: CGFloat = 20
@@ -26,7 +27,7 @@ extension PlatformItemView {
             }
         }
 
-        @ViewBuilder
+        @ContentBuilder
         private var remainingSections: some View {
             if viewModel.additionalParts.isNotEmpty {
                 AdditionalPartsHStack(items: viewModel.additionalParts)
@@ -43,6 +44,7 @@ extension PlatformItemView {
             PlatformItemView.AboutView(viewModel: viewModel)
         }
 
+        @ContentBuilder
         var body: some View {
             VStack(spacing: sectionSpacing) {
                 // Loading placeholders only while seasons are still on their way;

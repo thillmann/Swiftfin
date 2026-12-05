@@ -18,6 +18,7 @@ final class HomeViewModel: ViewModel, PlatformStateful {
 
     #if os(tvOS)
     struct Genre: Hashable, Identifiable {
+
         let id: String
         let genre: MediaGenre
         let itemTypes: [BaseItemKind]
@@ -45,6 +46,7 @@ final class HomeViewModel: ViewModel, PlatformStateful {
     // MARK: Action
 
     enum Action: Equatable {
+
         case backgroundRefresh
         case error(ErrorMessage)
         case setIsPlayed(Bool, BaseItemDto)
@@ -55,12 +57,14 @@ final class HomeViewModel: ViewModel, PlatformStateful {
     // MARK: BackgroundState
 
     enum BackgroundState: Hashable {
+
         case refresh
     }
 
     // MARK: State
 
     enum State: Hashable {
+
         case content
         case error(ErrorMessage)
         case initial
@@ -118,7 +122,6 @@ final class HomeViewModel: ViewModel, PlatformStateful {
     func respond(to action: Action) -> State {
         switch action {
         case .backgroundRefresh:
-
             backgroundRefreshTask?.cancel()
             backgroundStates.insert(.refresh)
 
@@ -225,7 +228,6 @@ final class HomeViewModel: ViewModel, PlatformStateful {
             #endif
 
         case let .toggleIsFavorite(item):
-
             Task {
                 let beforeIsFavorite = item.userData?.isFavorite ?? false
 
@@ -248,7 +250,6 @@ final class HomeViewModel: ViewModel, PlatformStateful {
     }
 
     private func refresh() async throws {
-
         #if os(tvOS)
         await nextUpViewModel.send(.refresh)
         await recentlyAddedViewModel.send(.refresh)
@@ -395,7 +396,6 @@ final class HomeViewModel: ViewModel, PlatformStateful {
     #endif
 
     private func getLibraries() async throws -> [LatestInLibraryViewModel] {
-
         let parameters = try Paths.GetUserViewsParameters(userID: authenticatedUser.id)
         let userViewsPath = Paths.getUserViews(parameters: parameters)
         async let userViews = try await send(userViewsPath)
@@ -518,8 +518,7 @@ final class HomeViewModel: ViewModel, PlatformStateful {
     }
 
     private func releaseDate(for item: UnifiedMediaResult) -> String? {
-        guard case let .seerr(item) = item else { return nil }
-        guard let date = item.releaseDate ?? item.firstAirDate, date.isNotEmpty else { return nil }
+        guard case let .seerr(item) = item, let date = item.releaseDate ?? item.firstAirDate, date.isNotEmpty else { return nil }
 
         return date
     }

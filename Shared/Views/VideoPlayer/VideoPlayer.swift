@@ -26,8 +26,7 @@ struct VideoPlayer: View {
     /// Downloads may need a different engine than the preference, without rewriting it.
     private var preferredPlayerType: MediaPlayerType {
         if let recordID = mediaSession.intent.configuration.offlineRecordID,
-           let record = FactoryKit.Container.shared.downloadManager().record(id: recordID)
-        {
+           let record = FactoryKit.Container.shared.downloadManager().record(id: recordID) {
             return record.preferredMediaPlayerType
         }
 
@@ -88,12 +87,12 @@ struct VideoPlayer: View {
         }
         #if os(tvOS)
         .overlay {
-            if isLoading {
-                LoadingIndicator()
-                    .allowsHitTesting(false)
+                if isLoading {
+                    LoadingIndicator()
+                        .allowsHitTesting(false)
+                }
             }
-        }
-        .animation(.easeInOut(duration: 0.2), value: isLoading)
+            .animation(.easeInOut(duration: 0.2), value: isLoading)
         #endif
         .onAppear {
             // PiP restoration can make the view appear again with playback still active.
@@ -158,6 +157,7 @@ private extension VideoPlayer {
 
     struct LoadingIndicator: View {
 
+        @ContentBuilder
         var body: some View {
             ProgressView()
                 .controlSize(.large)

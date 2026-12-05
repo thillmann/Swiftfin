@@ -29,14 +29,14 @@ struct SupplementPosterButton<Item: PlatformPoster, Label: View>: View {
     init(
         item: Item,
         action: @escaping () -> Void,
-        @ViewBuilder label: @escaping () -> Label
+        @ContentBuilder label: @escaping () -> Label
     ) {
         self.item = item
         self.action = action
         self.label = label()
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func overlay(for posterItem: Item) -> some View {
         if isSelected {
             ContainerRelativeShape()
@@ -55,6 +55,7 @@ struct SupplementPosterButton<Item: PlatformPoster, Label: View>: View {
         #endif
     }
 
+    @ContentBuilder
     var body: some View {
         #if os(tvOS)
         VStack(alignment: .leading, spacing: 5) {
