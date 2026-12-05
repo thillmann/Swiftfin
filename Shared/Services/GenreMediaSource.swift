@@ -125,8 +125,8 @@ final class GenreMediaSource {
                 parameters.includeItemTypes = itemTypes
                 parameters.isRecursive = true
                 parameters.limit = 100
-                parameters.sortBy = [ItemSortBy.sortName]
-                parameters.sortOrder = [.ascending]
+                parameters.sortBy = [ItemSortBy.premiereDate]
+                parameters.sortOrder = [.descending]
                 parameters.startIndex = startIndex
 
                 let items = try await viewModel.send(Paths.getItems(parameters: parameters)).value.items ?? []
@@ -140,7 +140,8 @@ final class GenreMediaSource {
             }
         }
 
-        return fetchedItems.sorted { ($0.sortName ?? $0.displayTitle) < ($1.sortName ?? $1.displayTitle) }
+        // Newest release first; the aliases are fetched separately, so sort the merged list.
+        return fetchedItems.sorted { ($0.premiereDate ?? .distantPast) > ($1.premiereDate ?? .distantPast) }
     }
 
     private func availableSeerrItems(from items: [SeerrClient.MediaResult]) async -> [SeerrClient.MediaResult] {
@@ -163,11 +164,20 @@ final class GenreMediaSource {
     }
 
     private func getSeerrItems(page: Int) async -> (items: [SeerrClient.MediaResult], hasNextPage: Bool) {
+        // Newest releases first, capped at today so unreleased titles don't fill the first pages.
+        let today = Self.releaseDateFormatter.string(from: .now)
+
         var results: [SeerrClient.MediaResult] = []
         var hasNextPage = false
 
         for movieGenreID in genre.seerrMovieGenreIDs {
-            switch await SeerrClient.discoverMovies(page: page, language: "en", genreID: movieGenreID) {
+            switch await SeerrClient.discoverMovies(
+                page: page,
+                language: "en",
+                genreID: movieGenreID,
+                sortBy: "primary_release_date.desc",
+                releasedBefore: today
+            ) {
             case let .success(response):
                 results.append(contentsOf: response.results)
                 hasNextPage = hasNextPage || page < (response.totalPages ?? page)
@@ -178,7 +188,13 @@ final class GenreMediaSource {
         }
 
         for tvGenreID in genre.seerrTVGenreIDs {
-            switch await SeerrClient.discoverTV(page: page, language: "en", genreID: tvGenreID) {
+            switch await SeerrClient.discoverTV(
+                page: page,
+                language: "en",
+                genreID: tvGenreID,
+                sortBy: "first_air_date.desc",
+                firstAiredBefore: today
+            ) {
             case let .success(response):
                 results.append(contentsOf: response.results)
                 hasNextPage = hasNextPage || page < (response.totalPages ?? page)
@@ -193,10 +209,21 @@ final class GenreMediaSource {
                 item.originalLanguage == "en" &&
                     SeerrLibraryMatcher.jellyfinItemType(for: item) != nil &&
                     matchesGenre(item)
-            }),
+            })
+            // Movies and series arrive as separate lists; interleave them by date
+            // ("yyyy-MM-dd" strings sort chronologically).
+            .sorted { ($0.releaseDate ?? $0.firstAirDate ?? "") > ($1.releaseDate ?? $1.firstAirDate ?? "") },
             hasNextPage
         )
     }
+
+    private static let releaseDateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
 
     /// Seerr's discover results drift away from the requested genre on later pages,
     /// so check each result's own TMDB genres. Results without genre data are kept.
