@@ -26,10 +26,11 @@ final class LatestInLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto
         #if os(tvOS)
         if parent?.supportedItemTypes == [.series] {
             return try await seriesItems(for: response.value)
+                .filter { !$0.isUnmatchedSeriesPlaceholder }
         }
         #endif
 
-        return response.value
+        return response.value.filter { !$0.isUnmatchedSeriesPlaceholder }
     }
 
     #if os(tvOS)

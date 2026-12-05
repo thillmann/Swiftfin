@@ -673,3 +673,16 @@ extension BaseItemDto {
         }
     }
 }
+
+extension BaseItemDto {
+
+    /// A series Jellyfin created from a download it could not match, named after the
+    /// file (e.g. "Show.2026.S01E02.1080p.WEB-DL…"). These have no artwork, year or
+    /// premiere date, unlike a matched series, and only clutter "latest" rows.
+    var isUnmatchedSeriesPlaceholder: Bool {
+        type == .series &&
+            (imageTags ?? [:]).isEmpty &&
+            productionYear == nil &&
+            premiereDate == nil
+    }
+}

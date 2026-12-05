@@ -37,7 +37,7 @@ final class RecentlyAddedLibraryViewModel: PlatformPagingLibraryViewModel<BaseIt
         let request = Paths.getItems(parameters: parameters)
         let response = try await send(request)
 
-        return response.value.items ?? []
+        return (response.value.items ?? []).filter { !$0.isUnmatchedSeriesPlaceholder }
     }
 
     private func parameters(for page: Int, user: UserState) -> Paths.GetItemsParameters {
