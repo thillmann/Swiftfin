@@ -145,10 +145,6 @@ extension VideoPlayer {
             let player: (VideoLayout) -> AnyView
             let videoSize: () -> CGSize
 
-            private var shouldPresentDimOverlay: Bool {
-                VideoPlayerDimmingOverlay.isPresented(in: viewState)
-            }
-
             #if os(iOS)
             private var isPresentingOverlay: Bool {
                 viewState.presentation != .hidden
@@ -171,36 +167,12 @@ extension VideoPlayer {
                 VideoViewport(videoSize: videoSize) { videoLayout in
                     player(videoLayout)
                 }
-                #if os(iOS)
                 // Players that draw their own dimming below their captions
                 // report it, so captions are not dimmed as well.
                 .overlayPreferenceValue(VideoPlayerDrawsDimmingKey.self) { playerDrawsDimming in
-                        Color.black
-                            .opacity(shouldPresentDimOverlay && !playerDrawsDimming ? 0.5 : 0.0)
-                            .accessibilityHidden(true)
+                    if !playerDrawsDimming {
+                        VideoPlayerDimmingOverlay(reportsDrawing: false)
                     }
-                #endif
-                    .overlay {
-                    Group {
-                        if viewState.isPresentingFullScreenSupplement {
-                            Color.black.opacity(0.8)
-                        } else {
-                            GeometryReader { geometry in
-                                LinearGradient(stops: [
-                                    .init(color: .clear, location: 0),
-                                    .init(color: .black.opacity(0.04), location: 0.25),
-                                    .init(color: .black.opacity(0.18), location: 0.45),
-                                    .init(color: .black.opacity(0.42), location: 0.68),
-                                    .init(color: .black.opacity(0.68), location: 0.86),
-                                    .init(color: .black.opacity(0.82), location: 1),
-                                ], startPoint: .top, endPoint: .bottom)
-                                    .frame(height: geometry.size.height * 0.55)
-                                    .frame(maxHeight: .infinity, alignment: .bottom)
-                            }
-                        }
-                    }
-                    .isVisible(shouldPresentDimOverlay)
-                    .accessibilityHidden(true)
                 }
                 .allowsHitTesting(false)
                 #if os(iOS)

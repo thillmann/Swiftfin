@@ -20,28 +20,59 @@ struct VideoPlayerDrawsDimmingKey: PreferenceKey {
     }
 }
 
-/// The dimming shown behind the iOS player controls. Player views place it
-/// above the video and below their caption overlay.
+/// The dimming and bottom gradient shown behind the player controls.
+///
+/// The container draws it over the whole player view by default. Players that
+/// draw their own captions place it above the video and below those captions
+/// instead, so captions keep full contrast while the controls are visible.
 struct VideoPlayerDimmingOverlay: View {
 
     /// Absent outside the player, such as in the Picture in Picture overlay.
     @Environment(VideoPlayer.ViewState.self)
     private var viewState: VideoPlayer.ViewState?
 
+    /// Marks the overlay as drawn by the player view. The container's own copy
+    /// passes `false` so it does not suppress itself.
+    var reportsDrawing = true
+
     static func isPresented(in viewState: VideoPlayer.ViewState) -> Bool {
-        #if os(iOS)
         !viewState.isTabletop && viewState.visibleElements.contains(.dimming)
-        #else
-        false
-        #endif
     }
 
     @ContentBuilder
     var body: some View {
-        Color.black
-            .opacity(viewState.map(Self.isPresented) == true ? 0.5 : 0)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-            .preference(key: VideoPlayerDrawsDimmingKey.self, value: viewState != nil)
+        ZStack {
+            if let viewState {
+                let isPresented = Self.isPresented(in: viewState)
+
+                #if os(iOS)
+                Color.black
+                    .opacity(isPresented ? 0.5 : 0)
+                #endif
+
+                Group {
+                    if viewState.isPresentingFullScreenSupplement {
+                        Color.black.opacity(0.8)
+                    } else {
+                        GeometryReader { geometry in
+                            LinearGradient(stops: [
+                                .init(color: .clear, location: 0),
+                                .init(color: .black.opacity(0.04), location: 0.25),
+                                .init(color: .black.opacity(0.18), location: 0.45),
+                                .init(color: .black.opacity(0.42), location: 0.68),
+                                .init(color: .black.opacity(0.68), location: 0.86),
+                                .init(color: .black.opacity(0.82), location: 1),
+                            ], startPoint: .top, endPoint: .bottom)
+                                .frame(height: geometry.size.height * 0.55)
+                                .frame(maxHeight: .infinity, alignment: .bottom)
+                        }
+                    }
+                }
+                .isVisible(isPresented)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .preference(key: VideoPlayerDrawsDimmingKey.self, value: reportsDrawing && viewState != nil)
     }
 }
