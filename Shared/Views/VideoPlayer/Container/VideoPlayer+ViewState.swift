@@ -33,9 +33,14 @@ extension VideoPlayer {
         var supplementHeight: CGFloat = 0
         var supplementVisibleHeight: CGFloat = 0
         var playbackButtonsInsets: EdgeInsets = .zero
-        /// Fork: height of the bottom edge covered by the progress region and
-        /// everything below it, so captions can sit above the scrubber.
-        var bottomControlsCoverage: CGFloat = 0
+        /// Fork: top edge of the progress region in global (window) coordinates,
+        /// so captions can sit above the scrubber. The player and the controls are
+        /// separate layers that need not line up, so both sides use global space.
+        var progressTopInGlobal: CGFloat?
+        /// Fork: bottom edge of the controls layer in global coordinates. It always
+        /// matches the visible screen, unlike the player layer, which can extend
+        /// past it in landscape.
+        var controlsBottomInGlobal: CGFloat?
         #endif
 
         enum Presentation: Equatable {

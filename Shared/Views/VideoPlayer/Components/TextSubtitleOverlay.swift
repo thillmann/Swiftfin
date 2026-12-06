@@ -47,6 +47,8 @@ private struct TextSubtitleOverlayContent: View {
     private var captionStyle = Self.currentSystemStyle
     @State
     private var overlaySize: CGSize = .zero
+    @State
+    private var overlayGlobalFrame: CGRect = .zero
 
     /// Absent outside the player, such as in the Picture in Picture overlay.
     @Environment(VideoPlayer.ViewState.self)
@@ -71,10 +73,21 @@ private struct TextSubtitleOverlayContent: View {
 
         return 0
         #else
-        // The scrubber region and everything below it (supplement tabs, home indicator).
-        guard viewState.isPresentingProgress, viewState.bottomControlsCoverage > 0 else { return 0 }
+        guard overlayGlobalFrame != .zero else { return 0 }
 
-        return viewState.bottomControlsCoverage + 8
+        // The lowest point captions may reach: above the home indicator, and above
+        // the scrubber while it is shown. The player layer can extend past the
+        // screen in landscape, so measure against the controls layer instead.
+        var visibleBottom = (viewState.controlsBottomInGlobal ?? overlayGlobalFrame.maxY) - viewState.systemInsets.bottom
+        var gap: CGFloat = 24
+
+        if viewState.isPresentingProgress, let progressTop = viewState.progressTopInGlobal {
+            visibleBottom = min(visibleBottom, progressTop)
+            gap = 16
+        }
+
+        let covered = overlayGlobalFrame.maxY - visibleBottom
+        return covered > 0 ? covered + gap : 0
         #endif
     }
 
@@ -138,6 +151,7 @@ private struct TextSubtitleOverlayContent: View {
             .lineSpacing(pointSize * 0.12)
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { overlaySize = $0 }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { overlayGlobalFrame = $0 }
         .animation(.easeInOut(duration: 0.25), value: bottomLift)
         .task {
             for await _ in CaptionPreferences.updates {

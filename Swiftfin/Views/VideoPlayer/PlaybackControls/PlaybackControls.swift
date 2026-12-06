@@ -23,22 +23,8 @@ extension VideoPlayer {
         @Environment(MediaSession.self)
         private var mediaSession
 
-        private static let coordinateSpaceName = "VideoPlayer.PlaybackControls"
-
-        @State
-        private var controlsHeight: CGFloat = 0
-        @State
-        private var progressTop: CGFloat = 0
-
         private var isScrubbing: Bool {
             viewState.isScrubbing
-        }
-
-        private func updateBottomControlsCoverage() {
-            let coverage = max(0, controlsHeight - progressTop)
-            if viewState.bottomControlsCoverage != coverage {
-                viewState.bottomControlsCoverage = coverage
-            }
         }
 
         @ContentBuilder
@@ -82,11 +68,10 @@ extension VideoPlayer {
                             EmptyHitTestView()
                         }
                     }
-                    .onGeometryChange(for: CGFloat.self) {
-                        $0.frame(in: .named(Self.coordinateSpaceName)).minY
-                    } action: {
-                        progressTop = $0
-                        updateBottomControlsCoverage()
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { top in
+                        if viewState.progressTopInGlobal != top {
+                            viewState.progressTopInGlobal = top
+                        }
                     }
             } progressBackground: {
                 Color.black
@@ -106,10 +91,10 @@ extension VideoPlayer {
                         .transition(.offset(y: -20).combined(with: .opacity))
                 }
             }
-            .coordinateSpace(.named(Self.coordinateSpaceName))
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
-                controlsHeight = $0
-                updateBottomControlsCoverage()
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { bottom in
+                if viewState.controlsBottomInGlobal != bottom {
+                    viewState.controlsBottomInGlobal = bottom
+                }
             }
             .modifier(VideoPlayer.KeyCommandsModifier())
             .environmentObject(viewState.toastProxy)
