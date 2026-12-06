@@ -33,6 +33,9 @@ extension VideoPlayer {
         var supplementHeight: CGFloat = 0
         var supplementVisibleHeight: CGFloat = 0
         var playbackButtonsInsets: EdgeInsets = .zero
+        /// Fork: height of the bottom edge covered by the progress region and
+        /// everything below it, so captions can sit above the scrubber.
+        var bottomControlsCoverage: CGFloat = 0
         #endif
 
         enum Presentation: Equatable {

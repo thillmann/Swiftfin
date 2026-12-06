@@ -55,29 +55,34 @@ private struct TextSubtitleOverlayContent: View {
     let snapshot: TextSubtitleSnapshot
     let videoLayout: VideoPlayer.VideoLayout
 
-    /// Fork: the share of the overlay covered by player UI along the bottom edge,
-    /// so automatically placed captions sit above it rather than behind it.
-    private var bottomInsetFraction: CGFloat {
-        #if os(tvOS)
-        guard let viewState else { return 0 }
+    /// Fork: how far player UI covers the overlay's bottom edge, in points,
+    /// so captions sit above it rather than behind it.
+    private var bottomLift: CGFloat {
+        guard let viewState, overlaySize != .zero else { return 0 }
 
+        #if os(tvOS)
         if viewState.visibleElements.contains(.toolbar) {
-            return 0.3
+            return overlaySize.height * 0.3
         }
 
         if viewState.visibleElements.contains(.progress) || viewState.overlayActions.isNotEmpty {
-            return 0.18
+            return overlaySize.height * 0.18
         }
-        #endif
 
         return 0
+        #else
+        // The scrubber region and everything below it (supplement tabs, home indicator).
+        guard viewState.isPresentingProgress, viewState.bottomControlsCoverage > 0 else { return 0 }
+
+        return viewState.bottomControlsCoverage + 8
+        #endif
     }
 
     /// Insets for unpositioned captions. `nil` keeps MPVUI's default margins
     /// (8% of each axis, at least 24 points); a lift only raises the bottom one.
     private var captionInsets: EdgeInsets? {
-        let fraction = bottomInsetFraction
-        guard fraction > 0, overlaySize != .zero else { return nil }
+        let lift = bottomLift
+        guard lift > 0 else { return nil }
 
         let horizontal = max(24, overlaySize.width * 0.08)
         let vertical = max(24, overlaySize.height * 0.08)
@@ -85,7 +90,7 @@ private struct TextSubtitleOverlayContent: View {
         return EdgeInsets(
             top: vertical,
             leading: horizontal,
-            bottom: max(vertical, overlaySize.height * fraction),
+            bottom: max(vertical, lift),
             trailing: horizontal
         )
     }
@@ -94,7 +99,7 @@ private struct TextSubtitleOverlayContent: View {
     /// WebVTT cues usually carry an authored position. While player UI covers the
     /// bottom edge, place primary captions by role so the lift takes effect.
     private var placementPolicy: MPVSubtitlePlacementPolicy {
-        bottomInsetFraction > 0 ? .roles : .primaryAuthored
+        captionInsets != nil ? .roles : .primaryAuthored
     }
 
     private var basePointSize: CGFloat {
@@ -133,7 +138,7 @@ private struct TextSubtitleOverlayContent: View {
             .lineSpacing(pointSize * 0.12)
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { overlaySize = $0 }
-        .animation(.easeInOut(duration: 0.25), value: bottomInsetFraction)
+        .animation(.easeInOut(duration: 0.25), value: bottomLift)
         .task {
             for await _ in CaptionPreferences.updates {
                 refreshCaptionStyle()

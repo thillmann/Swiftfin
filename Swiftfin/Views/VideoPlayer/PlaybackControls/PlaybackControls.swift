@@ -23,8 +23,22 @@ extension VideoPlayer {
         @Environment(MediaSession.self)
         private var mediaSession
 
+        private static let coordinateSpaceName = "VideoPlayer.PlaybackControls"
+
+        @State
+        private var controlsHeight: CGFloat = 0
+        @State
+        private var progressTop: CGFloat = 0
+
         private var isScrubbing: Bool {
             viewState.isScrubbing
+        }
+
+        private func updateBottomControlsCoverage() {
+            let coverage = max(0, controlsHeight - progressTop)
+            if viewState.bottomControlsCoverage != coverage {
+                viewState.bottomControlsCoverage = coverage
+            }
         }
 
         @ContentBuilder
@@ -68,6 +82,12 @@ extension VideoPlayer {
                             EmptyHitTestView()
                         }
                     }
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.frame(in: .named(Self.coordinateSpaceName)).minY
+                    } action: {
+                        progressTop = $0
+                        updateBottomControlsCoverage()
+                    }
             } progressBackground: {
                 Color.black
                     .mask(gradient: .linear) {
@@ -85,6 +105,11 @@ extension VideoPlayer {
                         .environmentObject(viewState.toastProxy)
                         .transition(.offset(y: -20).combined(with: .opacity))
                 }
+            }
+            .coordinateSpace(.named(Self.coordinateSpaceName))
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                controlsHeight = $0
+                updateBottomControlsCoverage()
             }
             .modifier(VideoPlayer.KeyCommandsModifier())
             .environmentObject(viewState.toastProxy)
