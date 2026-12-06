@@ -47,8 +47,12 @@ struct MPVVideoPlayerView: View {
             .offset(layout.renderOffset)
             .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
             .overlay {
-                if !isPictureInPictureActive, let snapshot = textSubtitles.snapshot {
-                    TextSubtitleOverlay(snapshot: snapshot, videoLayout: layout, reportCaptions: nil)
+                ZStack {
+                    VideoPlayerDimmingOverlay()
+
+                    if !isPictureInPictureActive, let snapshot = textSubtitles.snapshot {
+                        TextSubtitleOverlay(snapshot: snapshot, videoLayout: layout, reportCaptions: nil)
+                    }
                 }
             }
             .modifier(

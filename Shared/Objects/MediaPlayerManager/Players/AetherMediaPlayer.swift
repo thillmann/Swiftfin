@@ -394,6 +394,8 @@ extension AetherMediaPlayer {
                     .scaleEffect(layout.renderScale)
                     .offset(layout.renderOffset)
 
+                VideoPlayerDimmingOverlay()
+
                 AetherSubtitleOverlay(engine: engine, layout: layout)
             }
             .onAppear { engine.videoGravity = .resizeAspect }

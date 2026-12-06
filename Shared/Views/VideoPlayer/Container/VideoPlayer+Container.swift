@@ -146,7 +146,7 @@ extension VideoPlayer {
             let videoSize: () -> CGSize
 
             private var shouldPresentDimOverlay: Bool {
-                !viewState.isTabletop && viewState.visibleElements.contains(.dimming)
+                VideoPlayerDimmingOverlay.isPresented(in: viewState)
             }
 
             #if os(iOS)
@@ -172,9 +172,11 @@ extension VideoPlayer {
                     player(videoLayout)
                 }
                 #if os(iOS)
-                .overlay {
+                // Players that draw their own dimming below their captions
+                // report it, so captions are not dimmed as well.
+                .overlayPreferenceValue(VideoPlayerDrawsDimmingKey.self) { playerDrawsDimming in
                         Color.black
-                            .opacity(shouldPresentDimOverlay ? 0.5 : 0.0)
+                            .opacity(shouldPresentDimOverlay && !playerDrawsDimming ? 0.5 : 0.0)
                             .accessibilityHidden(true)
                     }
                 #endif
