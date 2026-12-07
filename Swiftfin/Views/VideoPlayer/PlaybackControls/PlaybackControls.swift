@@ -85,11 +85,7 @@ extension VideoPlayer {
             } supplements: {
                 supplementContent
             } toast: {
-                if viewState.toastProxy.isPresenting {
-                    OverlayToastContent()
-                        .environmentObject(viewState.toastProxy)
-                        .transition(.offset(y: -20).combined(with: .opacity))
-                }
+                ToastSlot(proxy: viewState.toastProxy)
             }
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { bottom in
                 if viewState.controlsBottomInGlobal != bottom {
@@ -100,8 +96,32 @@ extension VideoPlayer {
             .environmentObject(viewState.toastProxy)
             .animation(.linear(duration: 0.1), value: isScrubbing)
             .animation(.bouncy(duration: 0.25), value: viewState.presentation)
-            .animation(.easeInOut(duration: 0.2), value: viewState.toastProxy.isPresenting)
             .disabled(mediaSession.state == .error)
+        }
+    }
+}
+
+extension VideoPlayer.PlaybackControls {
+
+    /// Fork: `ViewState` is `@Observable` but `ToastProxy` is an `ObservableObject`,
+    /// so reading `viewState.toastProxy.isPresenting` from `PlaybackControls` does not
+    /// subscribe to it. Showing a toast usually happened alongside another redraw, but
+    /// the timed dismissal did not, so toasts stayed until tapped. Observe the proxy here.
+    private struct ToastSlot: View {
+
+        @ObservedObject
+        var proxy: ToastProxy
+
+        @ContentBuilder
+        var body: some View {
+            ZStack {
+                if proxy.isPresenting {
+                    OverlayToastContent()
+                        .environmentObject(proxy)
+                        .transition(.offset(y: -20).combined(with: .opacity))
+                }
+            }
+            .animation(.easeInOut(duration: 0.2), value: proxy.isPresenting)
         }
     }
 }
