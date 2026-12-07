@@ -22,7 +22,7 @@ extension UserSession {
     var userLibraryChanges: AnyPublisher<Void, Never> {
         users.changes
             .compactMap { [userID = user.id] change -> UserDto? in
-                guard case let .updated(data) = change, data.id == userID else { return nil }
+                guard case let .updated(data) = change, UserStore.isSameUser(data.id, userID) else { return nil }
 
                 return data
             }
@@ -41,7 +41,7 @@ extension UserSession {
     func getUser(id: String) async throws -> UserRecord {
         let request = Paths.getUserByID(userID: id)
         let response = try await send(request)
-        guard response.value.id == id else { throw UserStore.StoreError.invalidUserID }
+        guard UserStore.isSameUser(response.value.id, id) else { throw UserStore.StoreError.invalidUserID }
 
         let record = try users.record(for: response.value)
         guard record.value != nil else { throw UserStore.StoreError.userUnavailable }
@@ -70,7 +70,7 @@ extension UserSession {
                       self.users.isActive,
                       case let .updated(data) = change,
                       let storedUser = StoredValues[.User.users].first(where: {
-                          $0.id == data.id && $0.serverID == self.server.id
+                          UserStore.isSameUser($0.id, data.id) && $0.serverID == self.server.id
                       }) else { return }
 
                 storedUser.updateUserData(data)

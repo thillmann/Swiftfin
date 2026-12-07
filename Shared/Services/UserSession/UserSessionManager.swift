@@ -354,10 +354,10 @@ final class UserSessionManager: ObservableObject {
 
                 switch change {
                 case let .updated(user):
-                    guard user.id == session.user.id, user.policy?.isDisabled == true else { return }
+                    guard UserStore.isSameUser(user.id, session.user.id), user.policy?.isDisabled == true else { return }
 
                 case let .deleted(id):
-                    guard id == session.user.id else { return }
+                    guard UserStore.isSameUser(id, session.user.id) else { return }
                 }
 
                 Task { @MainActor [weak self, weak session] in

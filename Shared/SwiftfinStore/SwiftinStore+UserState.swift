@@ -122,7 +122,7 @@ extension UserState {
 
     @MainActor
     func updateUserData(_ userData: UserDto) {
-        guard userData.id == id else { return }
+        guard UserStore.isSameUser(userData.id, id) else { return }
 
         let users = StoredValues[.User.users]
         guard let currentUser = users.first(where: { $0.id == id && $0.serverID == serverID }) else { return }

@@ -40,21 +40,38 @@ final class UserStore {
 
     private(set) var isActive = true
 
+    /// Fork: Jellyfin formats the same user ID with or without dashes depending on the
+    /// endpoint (`AuthenticateByName` and some `/Users/Me` replies use dashes, `/Users/{id}`
+    /// does not). Compare and key users by this form so one account is one record.
+    nonisolated static func canonicalID(_ id: String) -> String {
+        id.trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacing("-", with: "")
+            .lowercased()
+    }
+
+    nonisolated static func isSameUser(_ lhs: String?, _ rhs: String?) -> Bool {
+        guard let lhs, let rhs else { return false }
+
+        return canonicalID(lhs) == canonicalID(rhs)
+    }
+
     var changes: AnyPublisher<Change, Never> {
         changeSubject.eraseToAnyPublisher()
     }
 
     func record(for value: UserDto) throws -> UserRecord {
         guard isActive else { throw StoreError.invalidSession }
-        guard let id = value.id, !id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        guard let rawID = value.id, !rawID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw StoreError.invalidUserID
         }
+
+        let id = Self.canonicalID(rawID)
 
         if let record = records[id] {
             return record
         }
 
-        let record = UserRecord(id: id, value: deletedIDs.contains(id) ? nil : value)
+        let record = UserRecord(id: rawID, value: deletedIDs.contains(id) ? nil : value)
         records[id] = record
 
         return record
@@ -73,7 +90,7 @@ final class UserStore {
         guard isActive, token.storeID == id else { throw StoreError.invalidSession }
 
         let record = try record(for: value)
-        guard !deletedIDs.contains(record.id) else { throw StoreError.userUnavailable }
+        guard !deletedIDs.contains(Self.canonicalID(record.id)) else { throw StoreError.userUnavailable }
 
         if record.replace(with: value, revision: token.revision) {
             changeSubject.send(.updated(value))
@@ -102,11 +119,13 @@ final class UserStore {
     }
 
     func delete(id: String) {
-        guard isActive,
-              !id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              deletedIDs.insert(id).inserted else { return }
+        let canonicalID = Self.canonicalID(id)
 
-        records[id]?.invalidate()
+        guard isActive,
+              !canonicalID.isEmpty,
+              deletedIDs.insert(canonicalID).inserted else { return }
+
+        records[canonicalID]?.invalidate()
         changeSubject.send(.deleted(id))
     }
 
