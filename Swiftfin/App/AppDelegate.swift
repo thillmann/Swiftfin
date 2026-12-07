@@ -41,18 +41,24 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
         // Everything is portrait on iPhone except the video player. The player can be
         // presented over a sheet and is wrapped by its presentation transition, so
-        // look for its container anywhere in the top-most presentation.
-        var topPresented = window?.rootViewController?.presentedViewController
-        while let next = topPresented?.presentedViewController, !next.isBeingDismissed {
-            topPresented = next
+        // look for its container anywhere in the presentation chain.
+        var presentations: [UIViewController] = []
+        var next = window?.rootViewController?.presentedViewController
+        while let presented = next, !presented.isBeingDismissed {
+            presentations.append(presented)
+            next = presented.presentedViewController
         }
 
-        if let topPresented, !topPresented.isBeingDismissed {
-            if let playerContainer = topPresented.firstDescendant(ofType: VideoPlayer.UIContainerViewController.self) {
+        // Fork: menus and alerts are presented above the player. Checking only the
+        // top-most presentation reported portrait while one was open, so a menu opened
+        // from the landscape player was laid out off-screen and never appeared.
+        // Use the top-most presentation that decides the orientation instead.
+        for presented in presentations.reversed() {
+            if let playerContainer = presented.firstDescendant(ofType: VideoPlayer.UIContainerViewController.self) {
                 return playerContainer.supportedInterfaceOrientations
             }
 
-            if let preferencesHostingController = topPresented as? UIPreferencesHostingController {
+            if let preferencesHostingController = presented as? UIPreferencesHostingController {
                 return preferencesHostingController.supportedInterfaceOrientations
             }
         }
