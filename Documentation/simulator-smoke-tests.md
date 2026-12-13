@@ -86,8 +86,16 @@ Do these on a real device, or on the tvOS simulator where noted. The iPhone simu
 | 03 Movie library and detail | pass | pass |
 | 04 Series, season and episode | pass | pass |
 | 05 Search | pass | pass |
-| 06 Playback | pass (opens and closes) | **fail**: the clock stays at 0:00 with a loading spinner, three attempts |
+| 06 Playback | pass (the player opens and closes; video isn't checked) | pass (the clock advances) |
 | 07 Downloads list | pass | n/a |
 | 08 Settings and switch user | pass | pass |
 
-The tvOS playback failure is **not caused by the merge**. Pre-merge `main` (`4a24c7f9b`) fails the same test in the same way. On one earlier attempt the player reached 0:01 with a black frame and then stalled. The cause isn't known yet: it could be the demo server, the simulator's network, or a pre-existing MPV/tvOS playback problem. Check it by playing something from your own server in the tvOS simulator. If that also stalls, it's a fork bug.
+**Playback is slow on the demo server, not broken.** At first, test 06 failed on tvOS because the clock stayed at 0:00. The app's logs and network timings show why:
+
+1. With the default Auto bitrate, the app first downloads `Playback/BitrateTest?size=5000000` from the server. Against the demo server this takes about 13 seconds and measures about 3.0 Mbit/s.
+2. *Caminandes: Llama Drama* is 3.12 Mbit/s, just over that limit, so `PlaybackInfo` refuses direct play (`TranscodeReasons=ContainerBitrateExceedsLimit`) and returns an HLS transcode.
+3. The demo server takes about 10 seconds to produce the first transcoded segment.
+
+That adds up to roughly 25 seconds before the first frame. The test used to give up after 10 seconds and press Back. It now waits 45 seconds and passes. Pre-merge `main` behaves the same way, so the merge didn't cause any of this. On iOS the player sits at 0:00 for the same reason. The iOS test only checks that the player opens and closes, because the iPhone simulator can't render MPV video anyway.
+
+Worth considering separately: a 13-second bitrate test before every playback is noticeable on slow servers. The player shows only a spinner during it.

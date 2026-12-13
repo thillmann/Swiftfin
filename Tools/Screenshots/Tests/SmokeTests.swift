@@ -153,7 +153,7 @@ final class SmokeTests: XCTestCase {
         // tvOS plays video in the simulator: check that the clock advances.
         // Playback can stall on its first load in the simulator (upstream's robot retries too),
         // so back out and start again up to twice.
-        var samples = elapsedSamples(over: 10)
+        var samples = elapsedSamples(over: 45)
 
         for _ in 0 ..< 2 where !advanced(samples) {
             checkpoint("06 Stalled playback, retrying")
