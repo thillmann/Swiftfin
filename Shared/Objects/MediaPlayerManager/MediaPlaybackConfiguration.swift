@@ -43,8 +43,6 @@ struct MediaPlaybackConfiguration {
     /// Plays a completed download from local storage instead of resolving with the server.
     var offlineRecordID: String?
 
-    init() {}
-
     func mediaSource(in item: BaseItemDto) -> MediaSourceInfo? {
         if let mediaSourceID {
             return item.mediaSources?.first { $0.id == mediaSourceID }
