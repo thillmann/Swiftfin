@@ -41,9 +41,15 @@ final class SmokeTests: XCTestCase {
     func test02_HomeLoads() {
         launchSignedIn()
 
-        // Home shows media rows once loaded: more than the tab bar's buttons.
-        let posters = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", "Caminandes", "Pioneer"))
-        XCTAssertTrue(posters.firstMatch.waitForExistence(timeout: 30), "Home did not show any demo-server items")
+        // Home shows its rows once loaded. Which items appear depends on the demo server's
+        // shared watch history, so look for a section heading rather than a particular title.
+        let sections = app.staticTexts.matching(NSPredicate(
+            format: "label BEGINSWITH %@ OR label BEGINSWITH %@ OR label BEGINSWITH %@",
+            "Latest",
+            L10n.nextUp,
+            "Continue"
+        ))
+        XCTAssertTrue(sections.firstMatch.waitForExistence(timeout: 30), "Home did not show any rows")
         checkpoint("02 Home loaded")
     }
 
