@@ -8,6 +8,7 @@
 
 import JellyfinAPI
 import SwiftUI
+@_spi(Advanced) import SwiftUIIntrospect
 
 struct ItemOverviewView: View {
 
@@ -24,25 +25,38 @@ struct ItemOverviewView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: viewLayout.value(standard: .leading, large: .center), spacing: 10) {
-                if let firstTagline = item.taglines?.first {
+                if let firstTagline = item.firstTagline {
                     Text(firstTagline)
                         .font(.title3)
                         .fontWeight(.semibold)
                         .multilineTextAlignment(.leading)
                 }
 
-                if let itemOverview = item.overview {
+                if let overview = $item.overview {
                     let prefix = item.seasonEpisodeLabel.map { "\($0): " } ?? ""
 
-                    (Text(prefix).fontWeight(.bold) + Text(itemOverview))
+                    (Text(prefix).fontWeight(.bold) + Text(overview.attributedString))
                         .font(.body)
                         .multilineTextAlignment(.leading)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .edgePadding()
+            #if os(tvOS)
+            .focusable()
+            #endif
         }
         .scrollIndicators(.hidden)
+        #if os(tvOS)
+        .introspect(.scrollView, on: .tvOS(.v26...)) { scrollView in
+            // The Siri Remote can pan static text once the content has focus and accepts indirect touches.
+            let pan = scrollView.panGestureRecognizer
+            let remoteTouch = NSNumber(value: UITouch.TouchType.indirect.rawValue)
+            if !pan.allowedTouchTypes.contains(remoteTouch) {
+                pan.allowedTouchTypes.append(remoteTouch)
+            }
+        }
+        #endif
         .navigationTitle(item.displayTitle)
         .toolbarTitleDisplayMode(.inline)
         .navigationBarCloseButton {
