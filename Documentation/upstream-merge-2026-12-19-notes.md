@@ -8,10 +8,12 @@
 | Branch | `merge/upstream-2026-12-19` (based on local `main` at `cb06c99e6`, which equals `origin/main`) |
 | Upstream commits merged | 13 (`d3471c502..c662a3526`): 4 feature/fix PRs and 9 Weblate translation commits |
 | Merge committed | Yes (`3e6712ef5`): `Merge upstream/main into fork`. Eight files conflicted; all are resolved. |
-| iOS simulator build | Not run (`AGENTS.md`: no builds by default) |
-| tvOS simulator build | Not run |
+| iOS simulator build (Xcode 27.3, generic iOS Simulator, Debug) | Succeeded. None of the build's warnings are in the merged or hand-resolved files. |
+| tvOS simulator build (Xcode 27.3, generic tvOS Simulator, Debug, `ARCHS=arm64`) | Succeeded, including the Top Shelf extension |
 
-The checkout was clean and local `main` matched `origin/main`. Nothing here has been compiled yet. Section 5 lists what to check.
+The checkout was clean and local `main` matched `origin/main`. The builds did not reformat any files, so there is no SwiftFormat normalization commit.
+
+The first tvOS build used the generic destination's default architectures. It compiled, but failed to link the x86_64 slice, because the prebuilt `libdovi.a` only contains arm64. The merge didn't cause this, and the 2026-12-14 builds were arm64 only too. Building with `ARCHS=arm64` succeeds. At the end of every run, xcodebuild also printed `Internal Error: DecodingError.dataCorrupted … Corrupted JSON`. It appeared after `** BUILD SUCCEEDED **` and did not affect the result.
 
 ## 2. What upstream changed
 
@@ -70,7 +72,7 @@ Nothing changed here. See `upstream-merge-2026-12-14-notes.md`, section 4.
 
 ## 5. Check before merging to `main`
 
-- **Build iOS and tvOS first.** Not done here. The new files (`FolderMediaPlayerQueue`, `VideoPlayerButtonMetrics`, `VideoPlayerSupplementLayout`, `RotateActionButton`) and the hand-resolved files have not been compiled.
+- Both simulator builds pass (section 1), but nothing has been run in a simulator or on a device yet.
 - Auto play toggle: the icon switches between `play.square.stack.fill` and `play.square.stack`. The toast shows localized "Auto play On/Off" and disappears on its own (this checks that removing `ToastSlot` is safe).
 - Next-episode and "Up next" prompts: they still use the fork's tab-button style. Their padding should not look doubled.
 - Queue supplement on iPhone: it opens scrolled to the current item, and rows are inset from the screen edges.
@@ -80,4 +82,4 @@ Nothing changed here. See `upstream-merge-2026-12-14-notes.md`, section 4.
 
 ## 6. Next step
 
-Build the `merge/upstream-2026-12-19` branch, then review it. If you're happy with it, fast-forward `main` to it and push. That wasn't done here.
+Review the `merge/upstream-2026-12-19` branch on a device or simulator. If you're happy with it, fast-forward `main` to it and push. That wasn't done here.
