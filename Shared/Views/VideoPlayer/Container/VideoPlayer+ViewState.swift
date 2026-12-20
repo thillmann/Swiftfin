@@ -651,6 +651,12 @@ extension VideoPlayer {
             }
         }
 
+        #if os(iOS)
+        func rotate() {
+            containerView?.rotate()
+        }
+        #endif
+
         func showControls() {
             guard !isGestureLocked else { return }
 

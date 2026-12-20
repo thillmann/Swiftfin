@@ -91,6 +91,22 @@ extension VideoPlayer {
             #endif
         }
 
+        #if os(iOS)
+        func rotate() {
+            guard let windowScene = viewIfLoaded?.window?.windowScene else { return }
+
+            let orientations: UIInterfaceOrientationMask = windowScene.effectiveGeometry.interfaceOrientation.isLandscape ?
+                .portrait : .landscape
+
+            windowScene.requestGeometryUpdate(.iOS(interfaceOrientations: orientations)) { [weak self] error in
+                Task { @MainActor [weak self] in
+                    self?.logger.error("Unable to rotate video player: \(error.localizedDescription)")
+                    self?.viewState.toastProxy.present(L10n.unableToRotate, systemName: "exclamationmark.triangle")
+                }
+            }
+        }
+        #endif
+
         private var tabletopRegion: CGRect? {
             (view as? LayoutView)?.tabletopRegion
         }
@@ -260,6 +276,7 @@ extension VideoPlayer {
 
                         SafeRegionItem { playbackControls }
                             .ignoresSafeRegion(.all)
+                            .environmentObject(viewState.toastProxy)
                     }
                     #else
                     playbackControls
@@ -753,15 +770,16 @@ extension VideoPlayer {
             guard !isPanning, let playerCompactBottomAnchor
             else { return }
 
-            let presentedOffset = supplementContainerOffset()
+            supplementHeight = supplementContainerOffset()
+            view.layoutIfNeeded()
+
+            let offset = didPresent ? -supplementHeight : -dismissedSupplementContainerOffset
             #if os(iOS)
             withAnimation(.spring(response: viewState.isCompact ? 0.75 : 0.6, dampingFraction: 0.8)) {
-                supplementHeight = presentedOffset
-                supplementOffset = didPresent ? -presentedOffset : -dismissedSupplementContainerOffset
+                supplementOffset = offset
             }
             #else
-            supplementHeight = presentedOffset
-            supplementOffset = didPresent ? -presentedOffset : -dismissedSupplementContainerOffset
+            supplementOffset = offset
             #endif
 
             playerCompactBottomAnchor.constant = compactPlayerAnchorOffset

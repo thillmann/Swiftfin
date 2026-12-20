@@ -85,6 +85,8 @@ extension VideoPlayer {
             Button {
                 viewState.performOverlayAction(action.id)
             } label: {
+                // Fork: the tab-button style sizes the label itself, so upstream's
+                // `playerButtonMetrics` padding (#2536) is not applied here.
                 action.label
             }
             .overlayActionButtonStyle()

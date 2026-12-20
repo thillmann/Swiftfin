@@ -75,7 +75,7 @@ extension VideoPlayer.PlaybackControls {
 
                 ActionButtons()
                     .frame(height: viewLayout.toolbarButtonSize)
-                    .padding(.horizontal)
+                    .padding(viewLayout.isLarge ? .horizontal : .leading)
             }
         }
 
@@ -83,7 +83,6 @@ extension VideoPlayer.PlaybackControls {
         var body: some View {
             content
                 .font(.system(size: viewLayout.isLarge ? 30 : 24, weight: .semibold))
-                .menuStyle(OverlayMenuStyle())
                 #if os(iOS)
                 .background {
                     EmptyHitTestView()

@@ -66,33 +66,35 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
             ($item.overview ?? $item.currentProgramOverview)?.plainText
         }
 
+        private var textSpacing: CGFloat {
+            viewLayout.supplementCardInset / 3
+        }
+
         @ContentBuilder
         private var accessoryView: some View {
-            VStack(alignment: .leading) {
-                DotHStack {
-                    if item.type == .episode {
-                        if let premiereDateLabel = item.premiereDateLabel {
-                            Text(premiereDateLabel)
-                        }
-
-                        if !showsLocatorCaption, let seasonEpisodeLocator = item.seasonEpisodeLabel {
-                            Text(seasonEpisodeLocator)
-                        }
-                    } else if let premiereYear = item.premiereDateYear {
-                        Text(premiereYear)
+            DotHStack {
+                if item.type == .episode {
+                    if let premiereDateLabel = item.premiereDateLabel {
+                        Text(premiereDateLabel)
                     }
 
-                    if let runtime = item.runTimeLabel {
-                        Text(runtime)
+                    if !showsLocatorCaption, let seasonEpisodeLocator = item.seasonEpisodeLabel {
+                        Text(seasonEpisodeLocator)
                     }
+                } else if let premiereYear = item.premiereDateYear {
+                    Text(premiereYear)
+                }
 
-                    if let officialRating = item.officialRating {
-                        Text(officialRating)
-                    }
+                if let runtime = item.runTimeLabel {
+                    Text(runtime)
+                }
 
-                    if let endsAtLabel {
-                        Text(endsAtLabel)
-                    }
+                if let officialRating = item.officialRating {
+                    Text(officialRating)
+                }
+
+                if let endsAtLabel {
+                    Text(endsAtLabel)
                 }
             }
             .onChange(of: mediaSession.seconds, initial: true) { _, seconds in
@@ -106,7 +108,7 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
 
         @ContentBuilder
         private var recordButtons: some View {
-            VStack {
+            VStack(spacing: viewLayout.supplementCardInset) {
                 Button(role: recordingViewModel.recordingTimer != nil ? .destructive : nil) {
                     recordingViewModel.toggleRecording()
                 } label: {
@@ -123,7 +125,6 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
                     .font(.subheadline)
                     .fontWeight(.semibold)
                 }
-                .buttonStyle(.supplementAction)
                 .frame(height: viewLayout.supplementLogoHeight)
 
                 if recordingViewModel.program?.isSeries == true {
@@ -140,10 +141,10 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
                         .font(.subheadline)
                         .fontWeight(.semibold)
                     }
-                    .buttonStyle(.supplementAction)
                     .frame(height: viewLayout.supplementLogoHeight)
                 }
             }
+            .buttonStyle(.supplementAction)
             .enabled(recordingViewModel.canManageRecordings)
             #if os(tvOS)
             .focusSection()
@@ -182,10 +183,8 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
                 compactView
             } regularView: {
                 regularContent
-                    .edgePadding()
             }
-            .padding(.leading, viewState.supplementInsets.leading)
-            .padding(.trailing, viewState.supplementInsets.trailing)
+            .padding(viewLayout.supplementContentInsets(safeArea: viewState.supplementInsets))
             .task(id: item.currentProgram?.id) {
                 await recordingViewModel.refresh()
             }
@@ -193,7 +192,7 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
 
         @ContentBuilder
         private var compactView: some View {
-            VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: textSpacing) {
                 Text(item.displayTitle)
                     .fontWeight(.semibold)
                     .lineLimit(2)
@@ -220,21 +219,19 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
                 if !item.isLiveStream {
                     fromBeginningButton
                         .frame(maxWidth: .infinity)
-                        .frame(height: 40)
-                        .padding(.vertical)
+                        .padding(.top, viewLayout.supplementCardInset)
                 } else if item.canBeRecorded {
                     recordButtons
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical)
+                        .padding(.top, viewLayout.supplementCardInset)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
-            .edgePadding()
         }
 
         @ContentBuilder
         private var regularContent: some View {
-            HStack(alignment: viewLayout.value(standard: .bottom, large: .center), spacing: viewLayout.edgePadding) {
+            HStack(alignment: viewLayout.value(standard: .bottom, large: .center), spacing: viewLayout.supplementCardInset) {
                 // TODO: determine what to do with non-portrait (channel, home video) images
                 //       - use aspect ratio?
                 PosterImage(
@@ -242,10 +239,14 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
                     type: item.preferredPosterDisplayType,
                     contentMode: .fit
                 )
-                .posterCornerRadius(item.preferredPosterDisplayType)
+                #if os(tvOS)
+                .clipShape(RoundedRectangle(cornerRadius: viewLayout.supplementCardContentCornerRadius))
+                #else
+                    .posterCornerRadius(item.preferredPosterDisplayType)
+                #endif
                 .withViewContext(.isOverComplexContent)
 
-                VStack(alignment: .leading, spacing: 5) {
+                VStack(alignment: .leading, spacing: textSpacing) {
                     if showsLocatorCaption, let locator = item.episodeLocator {
                         Text(locator)
                             .font(.caption)
@@ -287,9 +288,8 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
                         Label(L10n.fromBeginning, systemImage: "play.fill")
                             .font(.subheadline)
                             .fontWeight(.semibold)
-                            .padding()
-                            .edgePadding(.horizontal)
-                            .frame(height: viewLayout.supplementRowHeight)
+                            .padding(.horizontal, viewLayout.supplementCardInset)
+                            .frame(height: viewLayout.supplementLogoHeight)
                     } content: {
                         fromBeginningButton
                     }
@@ -323,6 +323,8 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
 
         @ContentBuilder
         var largeView: some View {
+            // Fork: keeps its glass panel (`panelBackground`) rather than upstream's
+            // `supplementCard*` material card (#2536).
             regularContent
                 .edgePadding(.horizontal)
                 .padding(.vertical, viewLayout.edgePadding / 2)

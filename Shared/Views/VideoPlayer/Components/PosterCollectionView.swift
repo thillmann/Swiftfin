@@ -59,13 +59,12 @@ extension VideoPlayer {
 
         @ContentBuilder
         private func elementRow(_ element: Data.Element) -> some View {
-            ListRow(insets: .init(horizontal: viewLayout.edgePadding)) {
+            ListRow {
                 PosterImage(item: element, type: displayType, size: size)
                     .overlay { element.posterOverlay(for: displayType).posterStyle(displayType) }
                     .subtleShadow()
                     .hoverEffect(.highlight)
                     .frame(width: 110)
-                    .padding(.vertical, 8)
             } content: {
                 content(element)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -100,12 +99,23 @@ extension VideoPlayer {
                             }
                         }
                     }
-                    // Rows already inset their content horizontally and pad the poster
-                    // by 8pt, so these margins line the first row up with the Info
-                    // panel and the tab buttons. Margins (not padding) keep that gap
-                    // when the list is scrolled to the current element.
-                    .contentMargins(.top, viewLayout.edgePadding / 2, for: .scrollContent)
-                    .contentMargins(.bottom, viewLayout.edgePadding, for: .scrollContent)
+                    // Upstream (#2536) moved the row insets onto the collection, so the
+                    // horizontal margins come from `supplementContentInsets`. The top and
+                    // bottom margins line the first row up with the Info panel and the tab
+                    // buttons. Margins (not padding) keep that gap when the list is
+                    // scrolled to the current element.
+                    .contentMargins(
+                        .leading,
+                        viewLayout.supplementContentInsets(safeArea: viewState.supplementInsets).leading,
+                        for: .scrollContent
+                    )
+                    .contentMargins(
+                        .trailing,
+                        viewLayout.supplementContentInsets(safeArea: viewState.supplementInsets).trailing,
+                        for: .scrollContent
+                    )
+                    .contentMargins(.top, viewLayout.edgePadding / 2 + 8, for: .scrollContent)
+                    .contentMargins(.bottom, viewLayout.edgePadding + 8, for: .scrollContent)
                     // Fade rows out under the tab buttons instead of cutting them off.
                     // At rest this covers only the empty top margin and row padding.
                     .mask {
@@ -124,8 +134,6 @@ extension VideoPlayer {
                         proxy.scrollTo(initialElementID, anchor: .top)
                     }
                 }
-                .padding(.leading, viewState.supplementInsets.leading)
-                .padding(.trailing, viewState.supplementInsets.trailing)
             } regularView: {
                 CollectionHStack(
                     uniqueElements: data,
@@ -135,12 +143,7 @@ extension VideoPlayer {
                 )
                 .initialElement(id: initialElementID)
                 .clipsToBounds(false)
-                .insets(EdgeInsets(
-                    top: 0,
-                    leading: max(viewState.supplementInsets.leading, viewLayout.edgePadding),
-                    bottom: 0,
-                    trailing: max(viewState.supplementInsets.trailing, viewLayout.edgePadding)
-                ))
+                .insets(viewLayout.supplementContentInsets(safeArea: viewState.supplementInsets))
                 .itemSpacing(viewLayout.itemSpacing)
                 .scrollBehavior(.continuousLeadingEdge)
                 .contentInsetAdjustmentBehavior(.never)

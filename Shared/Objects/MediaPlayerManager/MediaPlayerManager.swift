@@ -87,9 +87,19 @@ final class MediaPlayerManager {
         stop()
 
         var intent = intent
-        // Downloads play without a server, so they cannot resolve adjacent episodes.
-        if intent.queue == nil, intent.item.type == .episode, intent.configuration.offlineRecordID == nil {
-            intent.queue = EpisodeMediaPlayerQueue()
+        // Downloads play without a server, so they cannot resolve adjacent episodes
+        // or the other videos in their folder.
+        if intent.queue == nil, intent.configuration.offlineRecordID == nil {
+            if intent.item.type == .episode {
+                intent.queue = EpisodeMediaPlayerQueue()
+            } else if intent.item.type == .video, let parentID = intent.item.parentID?.nilIfBlank {
+                let filters = StoredValues[.User.libraryFilters(parentID: parentID)]
+                intent.queue = FolderMediaPlayerQueue(
+                    parentID: parentID,
+                    sortBy: filters.sortBy,
+                    sortOrder: filters.sortOrder
+                )
+            }
         }
 
         let session = MediaSession(
