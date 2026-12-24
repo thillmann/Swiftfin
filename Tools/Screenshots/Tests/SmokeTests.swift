@@ -291,13 +291,15 @@ final class SmokeTests: XCTestCase {
     }
 
     #if os(tvOS)
+    /// Elapsed-time labels, one per second. Since upstream #2538 the label is the
+    /// spoken runtime (for example "1 minute, 5 seconds"), not "1:05".
     @MainActor
-    private func elapsedSamples(over seconds: Int) -> [Double] {
-        var samples: [Double] = []
+    private func elapsedSamples(over seconds: Int) -> [String] {
+        var samples: [String] = []
 
         for _ in 0 ..< seconds {
             if let label = robot.snapshotElements().first(where: { $0.identifier == "playbackElapsedTime" })?.label {
-                samples.append(timestamp(label))
+                samples.append(label)
             } else {
                 // Controls hidden: bring them back without pausing.
                 XCUIRemote.shared.press(.up)
@@ -309,12 +311,9 @@ final class SmokeTests: XCTestCase {
         return samples
     }
 
-    private func advanced(_ samples: [Double]) -> Bool {
-        (samples.max() ?? 0) - (samples.min() ?? 0) >= 2
-    }
-
-    private func timestamp(_ text: String) -> Double {
-        text.split(separator: ":").compactMap { Double($0) }.reduce(0) { $0 * 60 + $1 }
+    /// The clock advanced by at least two seconds: three or more distinct labels.
+    private func advanced(_ samples: [String]) -> Bool {
+        Set(samples.filter { !$0.isEmpty }).count >= 3
     }
     #endif
 
