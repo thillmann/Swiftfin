@@ -98,12 +98,29 @@ extension VideoPlayer {
             let orientations: UIInterfaceOrientationMask = windowScene.effectiveGeometry.interfaceOrientation.isLandscape ?
                 .portrait : .landscape
 
+            rotate(to: orientations)
+        }
+
+        func rotate(to orientations: UIInterfaceOrientationMask) {
+            guard let windowScene = viewIfLoaded?.window?.windowScene else { return }
+
             windowScene.requestGeometryUpdate(.iOS(interfaceOrientations: orientations)) { [weak self] error in
                 Task { @MainActor [weak self] in
                     self?.logger.error("Unable to rotate video player: \(error.localizedDescription)")
                     self?.viewState.toastProxy.present(L10n.unableToRotate, systemName: "exclamationmark.triangle")
                 }
             }
+        }
+
+        func rotateToLandscapeIfNeeded() {
+            guard UIDevice.isPhone,
+                  Defaults[.VideoPlayer.startInLandscape],
+                  !mediaSession.isRemotePlayback,
+                  let windowScene = viewIfLoaded?.window?.windowScene,
+                  !windowScene.effectiveGeometry.interfaceOrientation.isLandscape
+            else { return }
+
+            rotate(to: .landscape)
         }
         #endif
 
@@ -165,17 +182,6 @@ extension VideoPlayer {
             private var isPresentingOverlay: Bool {
                 viewState.presentation != .hidden
             }
-
-            private var accessibilityValue: String {
-                guard let runtime = mediaSession.item.runtime, runtime > .zero else {
-                    return announcedSeconds.formatted(.spokenRuntime)
-                }
-
-                return L10n.playbackPositionOfTotal(
-                    announcedSeconds.formatted(.spokenRuntime),
-                    runtime.formatted(.spokenRuntime)
-                )
-            }
             #endif
 
             @ContentBuilder
@@ -199,7 +205,7 @@ extension VideoPlayer {
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(L10n.video, isEnabled: !mediaSession.isRemotePlayback)
                 .accessibilityLabel(L10n.unlockPlaybackControls, isEnabled: viewState.isGestureLocked)
-                .accessibilityValue(accessibilityValue)
+                .accessibilityValue(Text(announcedSeconds, format: .playbackPosition(total: mediaSession.item.runtime)))
                 .accessibilityHint(viewState.isGestureLocked ? .empty : L10n.playbackControlsAccessibilityHint)
                 .accessibilityAddTraits(.isButton)
                 .accessibilityIdentifier("videoSurfaceControlsToggle")
@@ -830,6 +836,10 @@ extension VideoPlayer {
                 setupPlayerView()
                 initialHitBlockView.removeFromSuperview()
                 didInitiallyAppear = true
+
+                #if os(iOS)
+                rotateToLandscapeIfNeeded()
+                #endif
             }
 
             #if os(iOS)

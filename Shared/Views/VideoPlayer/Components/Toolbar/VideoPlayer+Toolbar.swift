@@ -108,15 +108,15 @@ extension VideoPlayer.PlaybackControls.Toolbar {
         let isLive: Bool
         let liveChannelName: String
 
-        private var _titleSubtitle: (title: String, subtitle: String?) {
+        private var _titleSubtitle: (title: Text, subtitle: String?) {
             if item.type == .episode, let parentTitle = item.parentTitle {
                 return (
                     title: parentTitle,
-                    subtitle: [item.seasonEpisodeLabel, item.displayTitle].compactMap(\.self).joined(separator: " • ")
+                    subtitle: [item.seasonEpisodeLocator?.displayTitle, item.displayTitle].compactMap(\.self).joined(separator: " • ")
                 )
             }
 
-            return (title: item.displayTitle, subtitle: nil)
+            return (title: item.displayText, subtitle: nil)
         }
 
         @ContentBuilder
@@ -145,7 +145,7 @@ extension VideoPlayer.PlaybackControls.Toolbar {
 
         @ContentBuilder
         var standardView: some View {
-            Text(_titleSubtitle.title)
+            _titleSubtitle.title
                 .fontWeight(.semibold)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -174,7 +174,7 @@ extension VideoPlayer.PlaybackControls.Toolbar {
                         .fontWeight(.medium)
                 }
 
-                Text(_titleSubtitle.title)
+                _titleSubtitle.title
                     .font(.title2)
                     .fontWeight(.semibold)
             }

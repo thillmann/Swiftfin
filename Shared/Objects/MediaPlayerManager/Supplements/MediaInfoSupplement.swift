@@ -14,7 +14,6 @@ import SwiftUI
 @MainActor
 struct MediaInfoSupplement {
 
-    let displayTitle: String = L10n.info
     @SharedBaseItem
     var item: BaseItemDto
 
@@ -27,6 +26,10 @@ struct MediaInfoSupplement {
 }
 
 extension MediaInfoSupplement: VideoPlayerSupplement {
+
+    nonisolated var displayText: Text {
+        L10n.info
+    }
 
     @ContentBuilder
     var body: some View {
@@ -46,15 +49,14 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
         @SharedBaseItem
         private var item: BaseItemDto
 
-        @StateObject
+        @State
         private var recordingViewModel: RecordingTimerViewModel
-
         @State
         private var endsAtLabel: String?
 
         init(item: BaseItemDto) {
             self.item = item
-            self._recordingViewModel = StateObject(wrappedValue: RecordingTimerViewModel(item: item))
+            self.recordingViewModel = RecordingTimerViewModel(item: item)
         }
 
         /// The large layout shows the episode locator as a caption above the title.
@@ -78,15 +80,15 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
                         Text(premiereDateLabel)
                     }
 
-                    if !showsLocatorCaption, let seasonEpisodeLocator = item.seasonEpisodeLabel {
-                        Text(seasonEpisodeLocator)
+                    if !showsLocatorCaption, let seasonEpisodeLocator = item.seasonEpisodeLocator {
+                        seasonEpisodeLocator.displayText
                     }
                 } else if let premiereYear = item.premiereDateYear {
                     Text(premiereYear)
                 }
 
-                if let runtime = item.runTimeLabel {
-                    Text(runtime)
+                if let runtime = item.runtime {
+                    Text(runtime, format: .hourMinuteNarrow)
                 }
 
                 if let officialRating = item.officialRating {
@@ -155,7 +157,7 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
             .onReceive(Notifications[.recordingTimersDidChange].publisher) {
                 recordingViewModel.refresh()
             }
-            .errorMessage($recordingViewModel.error)
+            .errorAlert(recordingViewModel.events)
         }
 
         @ContentBuilder
@@ -193,13 +195,13 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
         @ContentBuilder
         private var compactView: some View {
             VStack(alignment: .leading, spacing: textSpacing) {
-                Text(item.displayTitle)
+                item.displayText
                     .fontWeight(.semibold)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
 
                 if let currentProgram = item.currentProgram {
-                    Text(currentProgram.displayTitle)
+                    currentProgram.displayText
                         .fontWeight(.semibold)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
@@ -248,21 +250,21 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
 
                 VStack(alignment: .leading, spacing: textSpacing) {
                     if showsLocatorCaption, let locator = item.episodeLocator {
-                        Text(locator)
+                        locator.displayText
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .textCase(.uppercase)
                             .lineLimit(1)
                     }
 
-                    Text(item.displayTitle)
+                    item.displayText
                         .font(.callout)
                         .fontWeight(.semibold)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
 
                     if let currentProgram = item.currentProgram {
-                        Text(currentProgram.displayTitle)
+                        currentProgram.displayText
                             .font(.callout)
                             .fontWeight(.semibold)
                             .lineLimit(2)

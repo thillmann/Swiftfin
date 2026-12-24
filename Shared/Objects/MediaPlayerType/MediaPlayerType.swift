@@ -6,8 +6,8 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
-import Defaults
 import JellyfinAPI
+import SwiftUI
 
 enum MediaPlayerType: String, CaseIterable, Displayable, Storable {
 
@@ -24,6 +24,10 @@ enum MediaPlayerType: String, CaseIterable, Displayable, Storable {
         case "aether": self = .aether
         default: return nil
         }
+    }
+
+    var displayText: Text {
+        displayTitle
     }
 
     var displayTitle: String {

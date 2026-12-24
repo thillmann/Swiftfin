@@ -13,26 +13,22 @@ import SwiftUI
 @MainActor
 struct TabItem: Displayable, Identifiable, Hashable {
 
-    var displayTitle: String {
-        title
-    }
-
     let content: AnyView
+    let displayText: Text
     let id: String
-    let title: String
     let systemImage: String
     let labelStyle: any LabelStyle
 
     init(
         id: String,
-        title: String,
+        title: some Displayable,
         systemImage: String,
         labelStyle: some LabelStyle = .titleAndIcon,
         @ContentBuilder content: () -> some View
     ) {
         self.content = AnyView(content())
         self.id = id
-        self.title = title
+        self.displayText = title.displayText
         self.systemImage = systemImage
         self.labelStyle = labelStyle
     }
@@ -138,7 +134,7 @@ extension TabItem {
     ) -> TabItem {
         TabItem(
             id: provider.id,
-            title: provider.displayTitle,
+            title: provider,
             systemImage: "house.fill"
         ) {
             ContentGroupView(provider: provider)

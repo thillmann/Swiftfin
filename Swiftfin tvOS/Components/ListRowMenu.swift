@@ -50,64 +50,15 @@ struct ListRowMenu<Content: View, Subtitle: View>: View {
 
 // MARK: - Initializers
 
-/// Base initializer
-extension ListRowMenu where Subtitle == Text? {
+extension ListRowMenu where Subtitle == Text {
 
     init(
-        _ title: Text,
+        _ title: some Displayable,
+        subtitle: any Displayable? = nil,
         @ContentBuilder content: @escaping () -> Content
     ) {
-        self.title = title
-        self.subtitle = nil
-        self.content = content
-    }
-
-    init(
-        _ title: Text,
-        subtitle: Text?,
-        @ContentBuilder content: @escaping () -> Content
-    ) {
-        self.title = title
-        self.subtitle = subtitle
-        self.content = content
-    }
-
-    init(
-        _ title: Text,
-        subtitle: String?,
-        @ContentBuilder content: @escaping () -> Content
-    ) {
-        self.title = title
-        self.subtitle = subtitle.map { Text($0) }
-        self.content = content
-    }
-
-    init(
-        _ title: String,
-        @ContentBuilder content: @escaping () -> Content
-    ) {
-        self.title = Text(title)
-        self.subtitle = nil
-        self.content = content
-    }
-
-    init(
-        _ title: String,
-        subtitle: String?,
-        @ContentBuilder content: @escaping () -> Content
-    ) {
-        self.title = Text(title)
-        self.subtitle = subtitle.map { Text($0) }
-        self.content = content
-    }
-
-    init(
-        _ title: String,
-        subtitle: Text?,
-        @ContentBuilder content: @escaping () -> Content
-    ) {
-        self.title = Text(title)
-        self.subtitle = subtitle
+        self.title = title.displayText
+        self.subtitle = subtitle?.displayText
         self.content = content
     }
 }
@@ -116,43 +67,25 @@ extension ListRowMenu where Subtitle == Text? {
 extension ListRowMenu {
 
     init(
-        _ title: String,
+        _ title: some Displayable,
         @ContentBuilder subtitle: @escaping () -> Subtitle,
         @ContentBuilder content: @escaping () -> Content
     ) {
-        self.title = Text(title)
-        self.subtitle = subtitle()
-        self.content = content
-    }
-
-    init(
-        _ title: Text,
-        @ContentBuilder subtitle: @escaping () -> Subtitle,
-        @ContentBuilder content: @escaping () -> Content
-    ) {
-        self.title = title
+        self.title = title.displayText
         self.subtitle = subtitle()
         self.content = content
     }
 }
 
-/// Initialize from a CaseIterable Enum
-extension ListRowMenu where Subtitle == Text, Content == AnyView {
+extension ListRowMenu where Subtitle == Text {
 
-    init<ItemType>(
-        _ title: String,
-        selection: Binding<ItemType>
-    ) where ItemType: CaseIterable & Displayable & Hashable,
-        ItemType.AllCases: RandomAccessCollection {
-        self.title = Text(title)
-        self.subtitle = Text(selection.wrappedValue.displayTitle)
-        self.content = {
-            Picker(title, selection: selection) {
-                ForEach(Array(ItemType.allCases), id: \.self) { option in
-                    Text(option.displayTitle).tag(option)
-                }
-            }
-            .eraseToAnyView()
+    init<SelectionValue>(
+        _ title: some Displayable,
+        selection: Binding<SelectionValue>
+    ) where SelectionValue: CaseIterable & Displayable & Hashable,
+        Content == Picker<Text, SelectionValue, _CaseIterablePickerContent<SelectionValue>> {
+        self.init(title, subtitle: selection.wrappedValue) {
+            Picker(title, selection: selection)
         }
     }
 }

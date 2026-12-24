@@ -113,7 +113,7 @@ struct MainTabView: View {
                 tabContent(for: tab.item.id)
                     .tabItem {
                         Label(
-                            tab.item.title,
+                            tab.item,
                             systemImage: tab.item.systemImage
                         )
                         .labelStyle(tab.item.labelStyle)

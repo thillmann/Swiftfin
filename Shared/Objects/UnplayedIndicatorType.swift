@@ -7,7 +7,7 @@
 //
 
 import Defaults
-import Foundation
+import SwiftUI
 
 enum UnplayedIndicatorType: String, CaseIterable, Displayable, Identifiable, Hashable, Storable {
 
@@ -19,7 +19,7 @@ enum UnplayedIndicatorType: String, CaseIterable, Displayable, Identifiable, Has
         rawValue
     }
 
-    var displayTitle: String {
+    var displayText: Text {
         switch self {
         case .none:
             L10n.none

@@ -30,7 +30,7 @@ struct MediaQueueView: @MainActor VideoPlayerSupplement {
         "Queue-\(ObjectIdentifier(queue))"
     }
 
-    var displayTitle: String {
+    var displayText: Text {
         L10n.queue
     }
 
