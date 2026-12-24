@@ -102,6 +102,18 @@ None. Nothing was left conflicted. A few judgment calls are worth a look:
 
 Pre-existing, not from this merge: both builds warn that `TabItem`'s `Hashable`/`Equatable` conformance crosses into main-actor code. The fork's `TabItem` drops upstream's `@MainActor Identifiable, @MainActor Hashable` annotations, as it did on `main`.
 
+## Test results (2026-12-24)
+
+| Suite | Result |
+| --- | --- |
+| `SwiftfinMacros` unit tests (`swift test`) | 18/18 passed |
+| iOS smoke tests (Swiftfin Smoke iPhone 17 Pro Max, iOS 26.5, fresh install) | 8/8 passed |
+| tvOS smoke tests (Swiftfin Smoke Apple TV 4K, tvOS 27.0, fresh install) | 6/7 passed; `test02_HomeLoads` fails |
+
+- **First runs failed with 401s.** Both smoke simulators still had the demo session from the 2026-12-12 run, and the demo server no longer accepts that token. `test01` passed by reusing it, then every content test failed. Removing the app from the smoke simulators fixed this. Before a smoke run, delete the app (`xcrun simctl uninstall <sim> org.jellyfin.swiftfin`) or recreate the simulators.
+- **tvOS `test02_HomeLoads` is not from this merge.** Home stays on its loading spinner past the 30 s timeout. Unmodified `main` (`5f912cbd5`) fails the same way on the same simulator, and it passed on 2026-12-12. It needs its own look: slow sequential tvOS Home refresh against the demo server, or a stuck request.
+- **tvOS `test06_Playback` needed a test fix.** Upstream #2538 renders `Text(_, format: .runtime)` with a spoken accessibility label ("1 minute, 5 seconds"), so the test's `H:MM:SS` parser read 0 for every sample even though video was playing. The test now checks that the elapsed-time label changes. See the "Update tvOS playback smoke test" commit.
+
 ## 5. Still to check on a device
 
 The iPhone simulator can't play video with MPV; the tvOS simulator can.
