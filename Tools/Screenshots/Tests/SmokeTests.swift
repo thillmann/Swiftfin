@@ -43,11 +43,14 @@ final class SmokeTests: XCTestCase {
 
         // Home shows its rows once loaded. Which items appear depends on the demo server's
         // shared watch history, so look for a section heading rather than a particular title.
+        // On tvOS, Next Up hides when empty and the "Latest in" rows are lower in a lazy
+        // stack, so the resume hero can be followed directly by "Recently Added".
         let sections = app.staticTexts.matching(NSPredicate(
-            format: "label BEGINSWITH %@ OR label BEGINSWITH %@ OR label BEGINSWITH %@",
+            format: "label BEGINSWITH[c] %@ OR label BEGINSWITH[c] %@ OR label BEGINSWITH[c] %@ OR label BEGINSWITH[c] %@",
             "Latest",
             L10n.nextUp,
-            "Continue"
+            "Continue",
+            L10n.recentlyAdded
         ))
         XCTAssertTrue(sections.firstMatch.waitForExistence(timeout: 30), "Home did not show any rows")
         checkpoint("02 Home loaded")
