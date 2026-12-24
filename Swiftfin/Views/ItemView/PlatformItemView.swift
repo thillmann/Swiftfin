@@ -205,7 +205,7 @@ extension PlatformItemView {
         @StoredValue(.User.enableItemDeletion)
         private var enableItemDeletion
 
-        @StateObject
+        @State
         private var viewModel: ItemEditorViewModel
 
         @State
@@ -220,7 +220,7 @@ extension PlatformItemView {
         }
 
         init(item: BaseItemDto) {
-            self._viewModel = StateObject(wrappedValue: ItemEditorViewModel(item: item))
+            self._viewModel = State(initialValue: ItemEditorViewModel(item: item))
         }
 
         @ContentBuilder
@@ -303,11 +303,11 @@ extension PlatformItemView {
                     case .metadataRefreshStarted:
                         UIDevice.feedback(.success)
 
-                    case .updated:
+                    case .error, .updated:
                         break
                     }
                 }
-                .errorMessage($viewModel.error)
+                .errorAlert(viewModel.events)
             }
         }
     }

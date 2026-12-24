@@ -15,11 +15,11 @@ struct ItemEditorMenu: View {
     @Router
     private var router
 
-    @StateObject
+    @State
     private var viewModel: ItemEditorViewModel
 
     init(item: BaseItemDto) {
-        self._viewModel = StateObject(wrappedValue: ItemEditorViewModel(item: item))
+        self._viewModel = State(initialValue: ItemEditorViewModel(item: item))
     }
 
     @ContentBuilder
@@ -29,7 +29,7 @@ struct ItemEditorMenu: View {
                 UIDevice.feedback(.success)
                 router.dismiss()
             }
-            .errorMessage($viewModel.error)
+            .errorAlert(viewModel.events)
     }
 
     @ContentBuilder

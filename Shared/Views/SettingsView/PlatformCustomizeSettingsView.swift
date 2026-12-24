@@ -114,12 +114,12 @@ struct PlatformCustomizeSettingsView: View {
     @Router
     private var router
 
-    @StateObject
+    @State
     private var viewModel: ServerUserAdminViewModel
 
     init() {
         _viewModel =
-            StateObject(wrappedValue: ServerUserAdminViewModel(user: Container.shared.currentUserSession()?.user.data ?? UserDto()))
+            State(initialValue: ServerUserAdminViewModel(user: Container.shared.currentUserSession()?.user.data ?? UserDto()))
     }
 
     private func updateConfiguration(_ modify: (inout UserConfiguration) -> Void) {
