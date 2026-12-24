@@ -28,6 +28,11 @@ struct ItemFilterCollection: Hashable, Storable {
     /// The default collection of filters
     static let `default`: ItemFilterCollection = .init()
 
+    /// Keeps the order a library has on the server until another sort is selected.
+    static let library: ItemFilterCollection = .init(
+        sortBy: [ItemSortBy.default]
+    )
+
     static let favorites: ItemFilterCollection = .init(
         traits: [ItemTrait.isFavorite]
     )

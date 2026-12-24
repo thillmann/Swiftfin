@@ -79,7 +79,7 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
     private func select(item: BaseItemDto) {
         switch item.type {
         case .collectionFolder, .folder:
-            let viewModel = ItemLibraryViewModel(parent: item, filters: .default)
+            let viewModel = ItemLibraryViewModel(parent: item, filters: .library)
             router.route(to: .library(viewModel: viewModel))
 
         default:
@@ -131,6 +131,10 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
         )
     }
 
+    private var showsDefaultSort: Bool {
+        viewModel is ItemLibraryViewModel && viewModel.parent is BaseItemDto
+    }
+
     private var showsLastAiredSort: Bool {
         (viewModel.parent as? BaseItemDto)?.collectionType != .movies &&
             viewModel.filterViewModel?.libraryItemTypes != [.movie]
@@ -142,7 +146,7 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
         return AnyView(
             // Leading so that focus moves between the menu and the first item.
             HStack {
-                LibrarySortMenu(viewModel: filterViewModel, showsLastAired: showsLastAiredSort)
+                LibrarySortMenu(viewModel: filterViewModel, showsLastAired: showsLastAiredSort, showsDefault: showsDefaultSort)
 
                 Spacer()
             }
@@ -244,8 +248,9 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
 
             if Defaults[.Customization.Library.rememberSort] {
                 let newStoredFilters = StoredValues[.User.libraryFilters(parentID: id)]
-                    .mutating(\.sortBy, with: newValue.sortBy)
-                    .mutating(\.sortOrder, with: newValue.sortOrder)
+                    // Stored as the name sort, which is read back as no stored sort.
+                        .mutating(\.sortBy, with: newValue.sortBy == [.default] ? [.sortName] : newValue.sortBy)
+                        .mutating(\.sortOrder, with: newValue.sortOrder)
 
                 StoredValues[.User.libraryFilters(parentID: id)] = newStoredFilters
             }

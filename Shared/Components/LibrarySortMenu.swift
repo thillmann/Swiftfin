@@ -14,10 +14,13 @@ struct LibrarySortMenu: View {
     let viewModel: FilterViewModel
     /// Movies don't air, so libraries with only movies leave out last aired.
     let showsLastAired: Bool
+    /// Libraries can have their own order on the server.
+    let showsDefault: Bool
     var labelPadding: CGFloat = 0
 
     private var options: [ItemSortBy] {
         [ItemSortBy.sortName, ItemSortBy.dateCreated, ItemSortBy.premiereDate]
+            .prepending(.default, if: showsDefault)
             .appending(.lastAired, if: showsLastAired)
             .appending(.criticRating)
     }
@@ -29,7 +32,9 @@ struct LibrarySortMenu: View {
             // Newest and highest rated are first, while names start from A.
             viewModel.currentFilters = viewModel.currentFilters
                 .mutating(\.sortBy, with: [newValue])
-                .mutating(\.sortOrder, with: [newValue == .sortName ? .ascending : .descending])
+                .mutating(\.sortOrder, with: [
+                    [.default, .sortName].contains(newValue) ? .ascending : .descending,
+                ])
         }
     }
 
@@ -66,10 +71,12 @@ struct LibrarySortMenu: View {
                 }
             }
 
-            Picker(L10n.order, selection: sortOrder) {
-                ForEach(ItemSortOrder.allCases, id: \.self) { order in
-                    Text(order.displayTitle)
-                        .tag(order)
+            if sortBy.wrappedValue != .default {
+                Picker(L10n.order, selection: sortOrder) {
+                    ForEach(ItemSortOrder.allCases, id: \.self) { order in
+                        Text(order.displayTitle)
+                            .tag(order)
+                    }
                 }
             }
         } label: {

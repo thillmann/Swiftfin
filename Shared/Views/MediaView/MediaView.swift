@@ -43,7 +43,7 @@ struct MediaView: View {
         case let .collectionFolder(item):
             let viewModel = ItemLibraryViewModel(
                 parent: item,
-                filters: .default
+                filters: .library
             )
             router.route(to: .library(viewModel: viewModel), in: namespace)
 

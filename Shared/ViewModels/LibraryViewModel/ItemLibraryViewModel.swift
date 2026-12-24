@@ -23,6 +23,8 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
     private var serverStartIndex = 0
     private var matchesAnyGenre = false
     private var lastAiredOrder: LastAiredOrder?
+    /// Every item, for libraries the server doesn't sort as requested.
+    private var sortedItems: [BaseItemDto]?
 
     convenience init(
         title: String,
@@ -70,8 +72,38 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
             return try await getLastAired(page: page)
         }
 
+        guard let sortBy = filterViewModel?.currentFilters.sortBy.first,
+              [.sortName, .dateCreated].contains(sortBy)
+        else {
+            return try await getItems(page: page)
+        }
+
+        if page == 0 {
+            sortedItems = nil
+
+            let items = try await getItems(page: page)
+
+            if items.count < pageSize {
+                return items.sorted(by: isInSortOrder)
+            } else if isSorted(items) {
+                return items
+            }
+
+            let allItems = try await getAllItems()
+            try Task.checkCancellation()
+            sortedItems = allItems.sorted(by: isInSortOrder)
+        }
+
+        guard let sortedItems else {
+            return try await getItems(page: page)
+        }
+
+        return Array(sortedItems.dropFirst(page * pageSize).prefix(pageSize))
+    }
+
+    private func getItems(page: Int) async throws -> [BaseItemDto] {
         let requiredGenres = requiredGenres
-        let fields = ItemFields.MinimumFields + (requiredGenres.isEmpty ? [] : [.genres])
+        let fields = ItemFields.MinimumFields + [.dateCreated, .sortName] + (requiredGenres.isEmpty ? [] : [.genres])
 
         if page == 0 {
             pendingItems = []
@@ -105,28 +137,14 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
         return items
     }
 
-    // MARK: last aired
-
-    private func getLastAired(page: Int) async throws -> [BaseItemDto] {
-        if page == 0 {
-            lastAiredOrder = nil
-            lastAiredOrder = try await makeLastAiredOrder()
-        }
-
-        guard let lastAiredOrder else { return [] }
-
-        let items = try await lastAiredOrder.prefix((page + 1) * pageSize)
-        return Array(items.dropFirst(page * pageSize))
-    }
-
-    private func makeLastAiredOrder() async throws -> LastAiredOrder {
+    /// Every item in the library, in no particular order.
+    private func getAllItems() async throws -> [BaseItemDto] {
         let requiredGenres = requiredGenres
-        let isAscending = filterViewModel?.currentFilters.sortOrder.first == .ascending
         let batchSize = 500
 
         var parameters = itemParameters(for: nil)
         parameters.enableTotalRecordCount = false
-        parameters.fields = ItemFields.MinimumFields + (requiredGenres.isEmpty ? [] : [.genres])
+        parameters.fields = ItemFields.MinimumFields + [.dateCreated, .sortName] + (requiredGenres.isEmpty ? [] : [.genres])
         parameters.limit = batchSize
         parameters.sortBy = [ItemSortBy.sortName]
         parameters.sortOrder = [.ascending]
@@ -143,8 +161,58 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
             batchCount = batch.count
         }
 
-        return LastAiredOrder(
-            items: processedItems(candidates).filter { matchesGenres($0, requiredGenres) },
+        return processedItems(candidates).filter { matchesGenres($0, requiredGenres) }
+    }
+
+    // MARK: sort
+
+    private var isAscending: Bool {
+        filterViewModel?.currentFilters.sortOrder.first == .ascending
+    }
+
+    /// Whether the first item goes before the second when sorting by name or date added.
+    private func isInSortOrder(_ lhs: BaseItemDto, _ rhs: BaseItemDto) -> Bool {
+        if filterViewModel?.currentFilters.sortBy.first == ItemSortBy.dateCreated {
+            // Items without a date are last in either direction.
+            guard let lhsDate = lhs.dateCreated else { return false }
+            guard let rhsDate = rhs.dateCreated else { return true }
+
+            return isAscending ? lhsDate < rhsDate : lhsDate > rhsDate
+        }
+
+        let result = (lhs.sortName ?? lhs.displayTitle).localizedStandardCompare(rhs.sortName ?? rhs.displayTitle)
+        return result == (isAscending ? .orderedAscending : .orderedDescending)
+    }
+
+    /// Some libraries, such as those made by plugins, have their own order that
+    /// the server returns even if a different sort is requested.
+    ///
+    /// The server compares numbers and symbols differently, so a few items may
+    /// be out of place. Many more are when the items aren't sorted.
+    private func isSorted(_ items: [BaseItemDto]) -> Bool {
+        let misplacedCount = zip(items, items.dropFirst())
+            .count(where: { isInSortOrder($1, $0) })
+
+        return misplacedCount * 4 <= items.count
+    }
+
+    // MARK: last aired
+
+    private func getLastAired(page: Int) async throws -> [BaseItemDto] {
+        if page == 0 {
+            lastAiredOrder = nil
+            lastAiredOrder = try await makeLastAiredOrder()
+        }
+
+        guard let lastAiredOrder else { return [] }
+
+        let items = try await lastAiredOrder.prefix((page + 1) * pageSize)
+        return Array(items.dropFirst(page * pageSize))
+    }
+
+    private func makeLastAiredOrder() async throws -> LastAiredOrder {
+        try await LastAiredOrder(
+            items: getAllItems(),
             isAscending: isAscending,
             parent: parent
         ) { [weak self] parameters in
@@ -214,8 +282,10 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
             } else {
                 parameters.genres = filters.genres.map(\.value)
             }
-            parameters.sortBy = filters.sortBy
-            parameters.sortOrder = filters.sortOrder
+            // Libraries with their own order return it for the name sort.
+            let isDefaultSort = filters.sortBy.first == ItemSortBy.default
+            parameters.sortBy = isDefaultSort ? [ItemSortBy.sortName] : filters.sortBy
+            parameters.sortOrder = isDefaultSort ? [ItemSortOrder.ascending] : filters.sortOrder
             parameters.tags = filters.tags.map(\.value)
             parameters.years = filters.years.compactMap { Int($0.value) }
 

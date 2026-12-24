@@ -95,7 +95,7 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
     private func select(item: BaseItemDto, in namespace: Namespace.ID) {
         switch item.type {
         case .collectionFolder, .folder:
-            let viewModel = ItemLibraryViewModel(parent: item, filters: .default)
+            let viewModel = ItemLibraryViewModel(parent: item, filters: .library)
             router.route(to: .library(viewModel: viewModel), in: namespace)
 
         default:
@@ -233,6 +233,10 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
         }
     }
 
+    private var showsDefaultSort: Bool {
+        viewModel is ItemLibraryViewModel && viewModel.parent is BaseItemDto
+    }
+
     private var showsLastAiredSort: Bool {
         (viewModel.parent as? BaseItemDto)?.collectionType != .movies &&
             viewModel.filterViewModel?.libraryItemTypes != [.movie]
@@ -240,9 +244,14 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
 
     @ContentBuilder
     private func styledSortMenu(filterViewModel: FilterViewModel) -> some View {
-        let menu = LibrarySortMenu(viewModel: filterViewModel, showsLastAired: showsLastAiredSort, labelPadding: 5)
-            .buttonBorderShape(.circle)
-            .foregroundStyle(.primary)
+        let menu = LibrarySortMenu(
+            viewModel: filterViewModel,
+            showsLastAired: showsLastAiredSort,
+            showsDefault: showsDefaultSort,
+            labelPadding: 5
+        )
+        .buttonBorderShape(.circle)
+        .foregroundStyle(.primary)
 
         if #available(iOS 26.0, *) {
             menu.buttonStyle(.glass)
@@ -371,7 +380,7 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
                 .toolbar {
                     if let filterViewModel = viewModel.filterViewModel {
                         ToolbarItem(placement: .topBarTrailing) {
-                            LibrarySortMenu(viewModel: filterViewModel, showsLastAired: showsLastAiredSort)
+                            LibrarySortMenu(viewModel: filterViewModel, showsLastAired: showsLastAiredSort, showsDefault: showsDefaultSort)
                         }
                     }
                 }
@@ -384,8 +393,9 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
 
             if Defaults[.Customization.Library.rememberSort] {
                 let newStoredFilters = StoredValues[.User.libraryFilters(parentID: id)]
-                    .mutating(\.sortBy, with: newValue.sortBy)
-                    .mutating(\.sortOrder, with: newValue.sortOrder)
+                    // Stored as the name sort, which is read back as no stored sort.
+                        .mutating(\.sortBy, with: newValue.sortBy == [.default] ? [.sortName] : newValue.sortBy)
+                        .mutating(\.sortOrder, with: newValue.sortOrder)
 
                 StoredValues[.User.libraryFilters(parentID: id)] = newStoredFilters
             }
