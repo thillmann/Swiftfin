@@ -108,11 +108,13 @@ Pre-existing, not from this merge: both builds warn that `TabItem`'s `Hashable`/
 | --- | --- |
 | `SwiftfinMacros` unit tests (`swift test`) | 18/18 passed |
 | iOS smoke tests (Swiftfin Smoke iPhone 17 Pro Max, iOS 26.5, fresh install) | 8/8 passed |
-| tvOS smoke tests (Swiftfin Smoke Apple TV 4K, tvOS 27.0, fresh install) | 6/7 passed; `test02_HomeLoads` fails |
+| tvOS smoke tests (Swiftfin Smoke Apple TV 4K, tvOS 27.0, fresh install) | 7/7 passed |
 
-- **First runs failed with 401s.** Both smoke simulators still had the demo session from the 2026-12-12 run, and the demo server no longer accepts that token. `test01` passed by reusing it, then every content test failed. Removing the app from the smoke simulators fixed this. Before a smoke run, delete the app (`xcrun simctl uninstall <sim> org.jellyfin.swiftfin`) or recreate the simulators.
-- **tvOS `test02_HomeLoads` is not from this merge.** Home stays on its loading spinner past the 30 s timeout. Unmodified `main` (`5f912cbd5`) fails the same way on the same simulator, and it passed on 2026-12-12. It needs its own look: slow sequential tvOS Home refresh against the demo server, or a stuck request.
-- **tvOS `test06_Playback` needed a test fix.** Upstream #2538 renders `Text(_, format: .runtime)` with a spoken accessibility label ("1 minute, 5 seconds"), so the test's `H:MM:SS` parser read 0 for every sample even though video was playing. The test now checks that the elapsed-time label changes. See the "Update tvOS playback smoke test" commit.
+Three problems came up before these runs, and none were app bugs:
+
+- **Stale test session (401s).** Both smoke simulators still had the demo session from the 2026-12-12 run, and the demo server no longer accepts that token. `test01` passed by reusing it, then every content test failed. Before a smoke run, delete the app (`xcrun simctl uninstall <sim> org.jellyfin.swiftfin`) or recreate the simulators.
+- **tvOS `test02_HomeLoads` heading check.** Home loads in under 10 s. But on tvOS the Next Up row hides when empty, and the demo user's shared watch history currently has no Next Up items. The resume hero is followed directly by "Recently Added", and the "Latest in" rows are further down a lazy stack, so they aren't in the accessibility tree. The test only accepted "Latest", "Next Up" or "Continue", so it also failed on unmodified `main` today. It now also accepts "Recently Added" (case-insensitive).
+- **tvOS `test06_Playback` clock parsing (caused by this merge).** Upstream #2538 renders `Text(_, format: .runtime)` with a spoken accessibility label ("1 minute, 5 seconds"), so the test's `H:MM:SS` parser read 0 for every sample even though video was playing. The test now checks that the elapsed-time label changes.
 
 ## 5. Still to check on a device
 
