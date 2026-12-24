@@ -1070,6 +1070,8 @@ internal enum L10n {
   internal static let larger = L10n.tr("Localizable", "larger", fallback: "Larger")
   /// Largest
   internal static let largest = L10n.tr("Localizable", "largest", fallback: "Largest")
+  /// Last aired
+  internal static let lastAired = L10n.tr("Localizable", "lastAired", fallback: "Last aired")
   /// Last run
   internal static let lastRun = L10n.tr("Localizable", "lastRun", fallback: "Last run")
   /// Last ran %@

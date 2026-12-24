@@ -17,7 +17,72 @@ final class LatestInLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto
     }
     #endif
 
+    /// A separate view model for viewing the latest items in a library, so
+    /// that sorting them doesn't change what is on the home view.
+    ///
+    /// The sort isn't remembered as it would replace the sort of the library itself.
+    func sortable() -> LatestInLibraryViewModel {
+        LatestInLibraryViewModel(
+            parent: parent,
+            filters: .recent,
+            remembersSort: false
+        )
+    }
+
     override func get(page: Int) async throws -> [BaseItemDto] {
+        // The endpoint has no pages.
+        guard page == 0 else { return [] }
+
+        return try await sorted(latestItems())
+    }
+
+    // MARK: sort
+
+    /// The endpoint is always newest first, so other sorts are applied here.
+    private func sorted(_ items: [BaseItemDto]) async throws -> [BaseItemDto] {
+        guard let filters = filterViewModel?.currentFilters,
+              let sortBy = filters.sortBy.first else { return items }
+
+        let isAscending = filters.sortOrder.first == .ascending
+
+        // Items without a value are last in either direction.
+        func sorted<Value>(
+            by value: (BaseItemDto) -> Value?,
+            _ isBefore: (Value, Value) -> Bool
+        ) -> [BaseItemDto] {
+            let valued = items.compactMap { item in value(item).map { (item: item, value: $0) } }
+            let ordered = valued.sorted {
+                isAscending ? isBefore($0.value, $1.value) : isBefore($1.value, $0.value)
+            }
+
+            return ordered.map(\.item) + items.filter { value($0) == nil }
+        }
+
+        switch sortBy {
+        case .sortName:
+            return sorted(by: { $0.sortName ?? $0.name }) { $0.localizedStandardCompare($1) == .orderedAscending }
+
+        case .premiereDate:
+            return sorted(by: \.premiereDate, <)
+
+        case .criticRating:
+            return sorted(by: \.criticRating, <)
+
+        case .lastAired:
+            let order = LastAiredOrder(items: items, isAscending: isAscending, parent: parent) { [weak self] parameters in
+                guard let self else { throw CancellationError() }
+
+                return try await send(Paths.getItems(parameters: parameters)).value.items ?? []
+            }
+
+            return try await order.prefix(items.count)
+
+        default:
+            return isAscending ? items.reversed() : items
+        }
+    }
+
+    private func latestItems() async throws -> [BaseItemDto] {
         let parameters = try parameters(user: authenticatedUser)
         let request = Paths.getLatestMedia(parameters: parameters)
         let response = try await send(request)
@@ -66,7 +131,7 @@ final class LatestInLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto
     private func parameters(user: UserState) -> Paths.GetLatestMediaParameters {
         var parameters = Paths.GetLatestMediaParameters()
         parameters.parentID = parent?.id
-        parameters.fields = .MinimumFields
+        parameters.fields = ItemFields.MinimumFields + [.sortName]
         parameters.enableUserData = true
         parameters.limit = pageSize
 

@@ -124,6 +124,8 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Observ
     }
 
     let pageSize: Int
+    /// Whether the sort is stored for the parent when `rememberSort` is on.
+    let remembersSort: Bool
     var retainsItemsOnRefresh: Bool {
         false
     }
@@ -131,6 +133,8 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Observ
     private(set) var currentPage = -1
     private(set) var hasNextPage = true
     private(set) var isLoading = false
+    /// Changes on refresh, so a page still loading from before is discarded.
+    private var loadGeneration = 0
 
     private let eventSubject: PassthroughSubject<Event, Never> = .init()
     private let isStatic: Bool
@@ -165,6 +169,7 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Observ
         self.isStatic = true
         self.hasNextPage = false
         self.pageSize = DefaultPageSize
+        self.remembersSort = false
         self.parent = parent
 
         super.init()
@@ -197,15 +202,17 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Observ
     init(
         parent: any LibraryParent? = nil,
         filters: ItemFilterCollection? = nil,
-        pageSize: Int = DefaultPageSize
+        pageSize: Int = DefaultPageSize,
+        remembersSort: Bool = true
     ) {
+        self.remembersSort = remembersSort
         self.items = []
         self.isStatic = false
         self.pageSize = pageSize
         self.parent = parent
 
         if var filters {
-            if let id = parent?.id, Defaults[.Customization.Library.rememberSort] {
+            if remembersSort, let id = parent?.id, Defaults[.Customization.Library.rememberSort] {
                 // TODO: see `StoredValues.User.libraryFilters` for TODO
                 //       on remembering other filters
 
@@ -384,6 +391,8 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Observ
             return
         }
 
+        loadGeneration += 1
+        isLoading = false
         items.removeAll()
         currentPage = -1
         hasNextPage = !isStatic
@@ -407,10 +416,13 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Observ
 
         isLoading = true
 
+        let generation = loadGeneration
         let nextPage = currentPage + 1
 
         do {
             let pageItems = try await get(page: nextPage)
+
+            guard generation == loadGeneration else { throw CancellationError() }
 
             currentPage = nextPage
             hasNextPage = pageItems.count >= pageSize
@@ -422,8 +434,10 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Observ
                 try await getNextPage()
             }
         } catch {
-            isLoading = false
-            shouldLoadNextPageAfterCurrentLoad = false
+            if generation == loadGeneration {
+                isLoading = false
+                shouldLoadNextPageAfterCurrentLoad = false
+            }
             throw error
         }
     }

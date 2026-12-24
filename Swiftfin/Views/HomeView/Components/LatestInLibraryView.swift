@@ -39,7 +39,7 @@ extension HomeView {
                         type: latestInLibraryPosterType,
                         items: viewModel.elements,
                         headerAction: {
-                            router.route(to: .library(viewModel: viewModel))
+                            router.route(to: .library(viewModel: viewModel.sortable()))
                         }
                     ) { item, namespace in
                         router.route(to: .item(item: item), in: namespace)

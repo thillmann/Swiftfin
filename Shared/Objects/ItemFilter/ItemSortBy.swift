@@ -10,6 +10,13 @@ import JellyfinAPI
 
 extension ItemSortBy: ItemFilter, SupportedCaseIterable {
 
+    /// When a movie was released or a series last aired an episode.
+    ///
+    /// Jellyfin has no such sort, so `ItemLibraryViewModel` orders these items itself.
+    /// `airTime` only applies to Live TV programs, so it stands in for library items
+    /// and keeps stored filters decodable.
+    static let lastAired: ItemSortBy = .airTime
+
     var displayTitle: String {
         switch self {
         case .airedEpisodeOrder:

@@ -233,6 +233,24 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
         }
     }
 
+    private var showsLastAiredSort: Bool {
+        (viewModel.parent as? BaseItemDto)?.collectionType != .movies &&
+            viewModel.filterViewModel?.libraryItemTypes != [.movie]
+    }
+
+    @ContentBuilder
+    private func styledSortMenu(filterViewModel: FilterViewModel) -> some View {
+        let menu = LibrarySortMenu(viewModel: filterViewModel, showsLastAired: showsLastAiredSort, labelPadding: 5)
+            .buttonBorderShape(.circle)
+            .foregroundStyle(.primary)
+
+        if #available(iOS 26.0, *) {
+            menu.buttonStyle(.glass)
+        } else {
+            menu.buttonStyle(.bordered)
+        }
+    }
+
     @ContentBuilder
     private var libraryHeader: some View {
         if isRootLibrary, navigationTitle.isNotEmpty {
@@ -241,6 +259,10 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
                     .font(.largeTitle.weight(.bold))
 
                 Spacer()
+
+                if let filterViewModel = viewModel.filterViewModel {
+                    styledSortMenu(filterViewModel: filterViewModel)
+                }
 
                 if showsGenreFilter, let filterViewModel = viewModel.filterViewModel {
                     styledGenreFilterButton(filterViewModel: filterViewModel)
@@ -346,12 +368,19 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
             view
                 .navigationTitle(navigationTitle)
                 .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    if let filterViewModel = viewModel.filterViewModel {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            LibrarySortMenu(viewModel: filterViewModel, showsLastAired: showsLastAiredSort)
+                        }
+                    }
+                }
         }
         .refreshable {
             viewModel.send(.refresh)
         }
         .onChange(of: viewModel.filterViewModel?.currentFilters) { newValue in
-            guard let newValue, let id = viewModel.parent?.id else { return }
+            guard viewModel.remembersSort, let newValue, let id = viewModel.parent?.id else { return }
 
             if Defaults[.Customization.Library.rememberSort] {
                 let newStoredFilters = StoredValues[.User.libraryFilters(parentID: id)]

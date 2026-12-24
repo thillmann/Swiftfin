@@ -46,6 +46,10 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
     @StateObject
     private var viewModel: PlatformPagingLibraryViewModel<Element>
 
+    /// Whether items have been shown, after which the sort menu stays
+    /// visible while items are refreshed so that it keeps focus.
+    @State
+    private var hasLoaded = false
     @State
     private var pendingSeerrRequestItem: SeerrClient.MediaResult?
 
@@ -127,6 +131,25 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
         )
     }
 
+    private var showsLastAiredSort: Bool {
+        (viewModel.parent as? BaseItemDto)?.collectionType != .movies &&
+            viewModel.filterViewModel?.libraryItemTypes != [.movie]
+    }
+
+    private var sortHeader: AnyView? {
+        guard let filterViewModel = viewModel.filterViewModel else { return nil }
+
+        return AnyView(
+            // Leading so that focus moves between the menu and the first item.
+            HStack {
+                LibrarySortMenu(viewModel: filterViewModel, showsLastAired: showsLastAiredSort)
+
+                Spacer()
+            }
+            .focusSection()
+        )
+    }
+
     // MARK: Grid View
 
     @ContentBuilder
@@ -138,6 +161,7 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
             columnCount: activeColumnCount,
             overlayOptions: posterOverlayOptions,
             unplayedIndicatorType: showUnplayed,
+            header: sortHeader,
             onNeedsNextPage: { item in
                 viewModel.loadNextPageIfNeeded(currentItem: item)
             }
@@ -163,6 +187,17 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
         }
     }
 
+    private var showsContent: Bool {
+        switch viewModel.state {
+        case .content:
+            viewModel.items.isNotEmpty || viewModel.filterViewModel != nil
+        case .refreshing:
+            hasLoaded && viewModel.filterViewModel != nil
+        case .initial, .error:
+            false
+        }
+    }
+
     // MARK: Body
 
     @ContentBuilder
@@ -171,12 +206,14 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
             Color.clear
                 .ignoresSafeArea()
 
+            if showsContent {
+                contentView
+            }
+
             switch viewModel.state {
             case .content:
                 if viewModel.items.isEmpty {
                     ContentUnavailableView(L10n.noItems.localizedCapitalized, systemImage: "rectangle.on.rectangle.slash")
-                } else {
-                    contentView
                 }
 
             case .initial, .refreshing:
@@ -203,7 +240,7 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
             viewModel.send(.refresh)
         }
         .onChange(of: viewModel.filterViewModel?.currentFilters) { _, newValue in
-            guard let newValue, let id = viewModel.parent?.id else { return }
+            guard viewModel.remembersSort, let newValue, let id = viewModel.parent?.id else { return }
 
             if Defaults[.Customization.Library.rememberSort] {
                 let newStoredFilters = StoredValues[.User.libraryFilters(parentID: id)]
@@ -211,6 +248,11 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
                     .mutating(\.sortOrder, with: newValue.sortOrder)
 
                 StoredValues[.User.libraryFilters(parentID: id)] = newStoredFilters
+            }
+        }
+        .onChange(of: viewModel.state, initial: true) { _, newValue in
+            if newValue == .content {
+                hasLoaded = true
             }
         }
         .onReceive(viewModel.events) { event in

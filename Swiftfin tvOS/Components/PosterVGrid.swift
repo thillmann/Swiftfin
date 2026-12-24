@@ -11,6 +11,11 @@ import SwiftUI
 
 struct PosterVGrid<Element: PlatformPoster>: View {
 
+    /// The header can't be focused at first, as it would otherwise
+    /// take focus from the first item when the grid appears.
+    @State
+    private var isHeaderEnabled = false
+
     private let data: [Element]
 
     private let layout: LibraryDisplayType
@@ -20,6 +25,7 @@ struct PosterVGrid<Element: PlatformPoster>: View {
     private let unplayedIndicatorType: UnplayedIndicatorType
     private let onNeedsNextPage: (Element) -> Void
     private let onSelect: (Element) -> Void
+    private let header: AnyView?
 
     private var gridSpacing: CGFloat {
         if layout == .grid {
@@ -91,6 +97,7 @@ struct PosterVGrid<Element: PlatformPoster>: View {
         self.columnCount = 1
         self.onNeedsNextPage = onNeedsNextPage
         self.onSelect = onSelect
+        self.header = nil
     }
 
     init(
@@ -100,6 +107,7 @@ struct PosterVGrid<Element: PlatformPoster>: View {
         columnCount: Int,
         overlayOptions: PosterButtonOverlayOptions = .default,
         unplayedIndicatorType: UnplayedIndicatorType = .none,
+        header: AnyView? = nil,
         onNeedsNextPage: @escaping (Element) -> Void = { _ in },
         onSelect: @escaping (Element) -> Void
     ) {
@@ -111,6 +119,7 @@ struct PosterVGrid<Element: PlatformPoster>: View {
         self.columnCount = columnCount
         self.onNeedsNextPage = onNeedsNextPage
         self.onSelect = onSelect
+        self.header = header
     }
 
     private func itemWidth(containerWidth: CGFloat) -> CGFloat {
@@ -186,6 +195,17 @@ struct PosterVGrid<Element: PlatformPoster>: View {
     var body: some View {
         GeometryReader { proxy in
             ScrollView {
+                if let header {
+                    header
+                        .disabled(!isHeaderEnabled)
+                        .task {
+                            try? await Task.sleep(for: .milliseconds(500))
+                            isHeaderEnabled = true
+                        }
+                        .padding(.horizontal, horizontalPadding)
+                        .padding(.top, topPadding)
+                }
+
                 LazyVGrid(columns: columns, spacing: gridSpacing) {
                     ForEach(gridItems, id: \.id) { gridItem in
                         cell(for: gridItem.item, containerWidth: proxy.size.width)
@@ -194,8 +214,8 @@ struct PosterVGrid<Element: PlatformPoster>: View {
                             }
                     }
                 }
-                .padding(horizontalPadding)
-                .padding(.top, topPadding)
+                .padding([.horizontal, .bottom], horizontalPadding)
+                .padding(.top, header == nil ? horizontalPadding + topPadding : gridSpacing)
             }
         }
     }

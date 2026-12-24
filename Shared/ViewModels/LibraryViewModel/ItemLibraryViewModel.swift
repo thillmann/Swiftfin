@@ -22,6 +22,7 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
     /// so this drifts from `page * pageSize` once items are filtered out.
     private var serverStartIndex = 0
     private var matchesAnyGenre = false
+    private var lastAiredOrder: LastAiredOrder?
 
     convenience init(
         title: String,
@@ -45,21 +46,32 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
 
     // MARK: get
 
-    override func get(page: Int) async throws -> [BaseItemDto] {
+    /// Genres that every item must have, which is checked on the client.
+    private var requiredGenres: Set<String> {
         // Jellyfin treats multiple genre values as alternatives. Preserve that
         // behavior for taxonomy aliases, while normal user-selected filters
-        // must match every selected genre, which is checked on the client.
-        let requiredGenres: Set<String>
-        var fields = ItemFields.MinimumFields
+        // must match every selected genre.
+        guard let filters = filterViewModel?.currentFilters,
+              filters.genres.count > 1,
+              !matchesAnyGenre else { return [] }
 
-        if let filters = filterViewModel?.currentFilters,
-           filters.genres.count > 1,
-           !matchesAnyGenre {
-            requiredGenres = Set(filters.genres.map { $0.value.lowercased() })
-            fields += [.genres]
-        } else {
-            requiredGenres = []
+        return Set(filters.genres.map { $0.value.lowercased() })
+    }
+
+    private func matchesGenres(_ item: BaseItemDto, _ requiredGenres: Set<String>) -> Bool {
+        guard requiredGenres.isNotEmpty else { return true }
+
+        let itemGenres = Set((item.genres ?? []).map { $0.lowercased() })
+        return requiredGenres.isSubset(of: itemGenres)
+    }
+
+    override func get(page: Int) async throws -> [BaseItemDto] {
+        if filterViewModel?.currentFilters.sortBy.first == ItemSortBy.lastAired {
+            return try await getLastAired(page: page)
         }
+
+        let requiredGenres = requiredGenres
+        let fields = ItemFields.MinimumFields + (requiredGenres.isEmpty ? [] : [.genres])
 
         if page == 0 {
             pendingItems = []
@@ -81,12 +93,7 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
             let candidates = response.value.items ?? []
             serverStartIndex += candidates.count
 
-            let matchingItems = processedItems(candidates).filter { item in
-                guard requiredGenres.isNotEmpty else { return true }
-
-                let itemGenres = Set((item.genres ?? []).map { $0.lowercased() })
-                return requiredGenres.isSubset(of: itemGenres)
-            }
+            let matchingItems = processedItems(candidates).filter { matchesGenres($0, requiredGenres) }
             let availableSlots = pageSize - items.count
 
             items.append(contentsOf: matchingItems.prefix(availableSlots))
@@ -96,6 +103,55 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
         }
 
         return items
+    }
+
+    // MARK: last aired
+
+    private func getLastAired(page: Int) async throws -> [BaseItemDto] {
+        if page == 0 {
+            lastAiredOrder = nil
+            lastAiredOrder = try await makeLastAiredOrder()
+        }
+
+        guard let lastAiredOrder else { return [] }
+
+        let items = try await lastAiredOrder.prefix((page + 1) * pageSize)
+        return Array(items.dropFirst(page * pageSize))
+    }
+
+    private func makeLastAiredOrder() async throws -> LastAiredOrder {
+        let requiredGenres = requiredGenres
+        let isAscending = filterViewModel?.currentFilters.sortOrder.first == .ascending
+        let batchSize = 500
+
+        var parameters = itemParameters(for: nil)
+        parameters.enableTotalRecordCount = false
+        parameters.fields = ItemFields.MinimumFields + (requiredGenres.isEmpty ? [] : [.genres])
+        parameters.limit = batchSize
+        parameters.sortBy = [ItemSortBy.sortName]
+        parameters.sortOrder = [.ascending]
+
+        var candidates: [BaseItemDto] = []
+        var batchCount = batchSize
+
+        while batchCount >= batchSize {
+            try Task.checkCancellation()
+
+            parameters.startIndex = candidates.count
+            let batch = try await send(Paths.getItems(parameters: parameters)).value.items ?? []
+            candidates += batch
+            batchCount = batch.count
+        }
+
+        return LastAiredOrder(
+            items: processedItems(candidates).filter { matchesGenres($0, requiredGenres) },
+            isAscending: isAscending,
+            parent: parent
+        ) { [weak self] parameters in
+            guard let self else { throw CancellationError() }
+
+            return try await send(Paths.getItems(parameters: parameters)).value.items ?? []
+        }
     }
 
     private func processedItems(_ items: [BaseItemDto]) -> [BaseItemDto] {
