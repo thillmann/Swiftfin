@@ -118,8 +118,10 @@ struct SeerrTrendingView: View {
 
 extension SeerrTrendingView {
 
+    // Fork: upstream made `ViewModel` `@Observable` (#2548). This view model keeps
+    // `@Published` state and Combine publishers, so it stays an `ObservableObject`.
     @MainActor
-    final class TrendingViewModel: ViewModel {
+    final class TrendingViewModel: ViewModel, ObservableObject {
 
         @Published
         private(set) var inLibraryItems: [UnifiedMediaResult] = []

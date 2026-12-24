@@ -56,8 +56,10 @@ protocol LibraryIdentifiable: Identifiable {
 //      `rememberSort` observation and `StoredValues.User.libraryFilters` for TODO
 //      on remembering other filters.
 
+// Fork: upstream made `ViewModel` `@Observable` (#2548). This view model keeps
+// `@Published` state and Combine publishers, so it stays an `ObservableObject`.
 @MainActor
-class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, PlatformEventful, PlatformStateful {
+class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, ObservableObject, PlatformEventful, PlatformStateful {
 
     // MARK: Event
 
@@ -184,7 +186,7 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Platfo
     ) {
         self.init(
             data,
-            parent: TitledLibraryParent(
+            parent: PlatformTitledLibraryParent(
                 displayTitle: title,
                 id: id
             )
@@ -259,7 +261,7 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Platfo
         pageSize: Int = DefaultPageSize
     ) {
         self.init(
-            parent: TitledLibraryParent(
+            parent: PlatformTitledLibraryParent(
                 displayTitle: title,
                 id: id
             ),

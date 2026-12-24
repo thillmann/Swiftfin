@@ -13,8 +13,10 @@ import Get
 import JellyfinAPI
 import OrderedCollections
 
+// Fork: upstream made `ViewModel` `@Observable` (#2548). This view model keeps
+// `@Published` state and Combine publishers, so it stays an `ObservableObject`.
 @MainActor
-final class HomeViewModel: ViewModel, PlatformStateful {
+final class HomeViewModel: ViewModel, ObservableObject, PlatformStateful {
 
     #if os(tvOS)
     struct Genre: Hashable, Identifiable {

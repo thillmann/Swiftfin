@@ -23,7 +23,11 @@ enum ItemDownloadActionAvailability: Equatable {
 
 // TODO: come up with a cleaner, more defined way for item update notifications
 
-class ItemViewModel: ViewModel, PlatformStateful {
+// Fork: upstream made `ViewModel` `@Observable` (#2548). This view model keeps
+
+// `@Published` state and Combine publishers, so it stays an `ObservableObject`.
+
+class ItemViewModel: ViewModel, ObservableObject, PlatformStateful {
 
     static let mediaSourceCatalogueRequestTimeout: TimeInterval = 60
 

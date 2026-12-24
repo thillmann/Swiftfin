@@ -9,7 +9,11 @@
 import FactoryKit
 import SwiftUI
 
-class DownloadListViewModel: ViewModel {
+// Fork: upstream made `ViewModel` `@Observable` (#2548). This view model keeps
+
+// `@Published` state and Combine publishers, so it stays an `ObservableObject`.
+
+class DownloadListViewModel: ViewModel, ObservableObject {
 
     @Injected(\.downloadManager)
     private var downloadManager

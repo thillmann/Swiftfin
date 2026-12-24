@@ -360,8 +360,10 @@ extension HomeView {
 
 extension HomeView.BrowseBySectionView {
 
+    // Fork: upstream made `ViewModel` `@Observable` (#2548). This view model keeps
+    // `@Published` state and Combine publishers, so it stays an `ObservableObject`.
     @MainActor
-    final class BrowseBySectionViewModel: ViewModel, SeerrRequestStateUpdating {
+    final class BrowseBySectionViewModel: ViewModel, ObservableObject, SeerrRequestStateUpdating {
 
         @Published
         private(set) var items: [UnifiedMediaResult] = []

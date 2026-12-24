@@ -10,8 +10,10 @@ import Combine
 import JellyfinAPI
 import OrderedCollections
 
+// Fork: upstream made `ViewModel` `@Observable` (#2548). This view model keeps
+// `@Published` state and Combine publishers, so it stays an `ObservableObject`.
 @MainActor
-final class ItemTypeCollection: ViewModel, PlatformStateful {
+final class ItemTypeCollection: ViewModel, ObservableObject, PlatformStateful {
 
     enum Action {
 

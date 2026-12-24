@@ -11,9 +11,11 @@ import Foundation
 import JellyfinAPI
 import OrderedCollections
 
+// Fork: upstream made `ViewModel` `@Observable` (#2548). This view model keeps
+// `@Published` state and Combine publishers, so it stays an `ObservableObject`.
 @MainActor
 @Stateful
-final class PlatformSearchViewModel: ViewModel {
+final class PlatformSearchViewModel: ViewModel, ObservableObject {
 
     @CasePathable
     enum Action {

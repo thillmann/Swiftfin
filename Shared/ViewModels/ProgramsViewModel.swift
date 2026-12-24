@@ -10,7 +10,11 @@ import Combine
 import Foundation
 import JellyfinAPI
 
-final class ProgramsViewModel: ViewModel, PlatformStateful {
+// Fork: upstream made `ViewModel` `@Observable` (#2548). This view model keeps
+
+// `@Published` state and Combine publishers, so it stays an `ObservableObject`.
+
+final class ProgramsViewModel: ViewModel, ObservableObject, PlatformStateful {
 
     enum ProgramSection {
 

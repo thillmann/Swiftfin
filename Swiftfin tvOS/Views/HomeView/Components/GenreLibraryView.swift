@@ -171,8 +171,10 @@ struct GenreLibraryView: View {
     }
 }
 
+// Fork: upstream made `ViewModel` `@Observable` (#2548). This view model keeps
+// `@Published` state and Combine publishers, so it stays an `ObservableObject`.
 @MainActor
-private final class GenreLibraryViewModel: ViewModel {
+private final class GenreLibraryViewModel: ViewModel, ObservableObject {
 
     @Published
     private(set) var inLibraryItems: [UnifiedMediaResult] = []
