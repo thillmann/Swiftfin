@@ -6,11 +6,17 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+import SwiftUI
+
 enum PlatformItemViewType: String, CaseIterable, Displayable, Storable {
 
     case compactPoster
     case compactLogo
     case cinematic
+
+    var displayText: Text {
+        Text(verbatim: displayTitle)
+    }
 
     var displayTitle: String {
         switch self {

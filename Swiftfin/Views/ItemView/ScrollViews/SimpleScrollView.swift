@@ -38,7 +38,7 @@ extension PlatformItemView {
             VStack(alignment: .center, spacing: 16) {
                 VStack(spacing: 8) {
                     VStack(spacing: 4) {
-                        if let parentTitle = viewModel.item.parentTitle {
+                        if let parentTitle = viewModel.item.parentTitleLabel {
                             if let seriesID = viewModel.item.seriesID, !viewModel.isOffline {
                                 Button {
                                     router.route(

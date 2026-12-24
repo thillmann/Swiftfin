@@ -89,6 +89,10 @@ extension ChannelProgram: Poster, PlatformPoster {
         channel.id?.hashValue ?? 0
     }
 
+    var displayText: Text {
+        channel.displayText
+    }
+
     var displayTitle: String {
         channel.displayTitle
     }

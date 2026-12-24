@@ -32,7 +32,7 @@ extension HomeView {
         var body: some View {
             if viewModel.elements.isNotEmpty {
                 PlatformPosterHStack(
-                    title: L10n.latestWithString(viewModel.parent?.displayTitle ?? .emptyDash),
+                    title: L10n.latestWithString(viewModel.parent?.platformDisplayTitle ?? .emptyDash),
                     type: latestInLibraryPosterType,
                     items: viewModel.elements,
                     overlayOptions: posterButtonOverlayOptions,

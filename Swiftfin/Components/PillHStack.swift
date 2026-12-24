@@ -8,7 +8,7 @@
 
 import SwiftUI
 
-struct PillHStack<Item: Displayable>: View {
+struct PillHStack<Item: Displayable & Hashable>: View {
 
     let title: String
     let items: [Item]
@@ -25,11 +25,11 @@ struct PillHStack<Item: Displayable>: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack {
-                    ForEach(items, id: \.displayTitle) { item in
+                    ForEach(items, id: \.self) { item in
                         Button {
                             action(item)
                         } label: {
-                            Text(item.displayTitle)
+                            item.displayText
                                 .font(.caption)
                                 .fontWeight(.semibold)
                                 .foregroundColor(.primary)

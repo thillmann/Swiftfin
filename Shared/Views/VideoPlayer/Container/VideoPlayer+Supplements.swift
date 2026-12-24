@@ -92,8 +92,10 @@ extension VideoPlayer.UIContainerViewController {
                     #if os(tvOS)
                     HStack(spacing: viewLayout.supplementButtonSpacing) {
                         ForEach(viewState.supplements, id: \.id) { supplement in
-                            Button(supplement.displayTitle) {
+                            Button {
                                 viewState.selectedSupplementID = supplement.id
+                            } label: {
+                                supplement.displayText
                             }
                             .focused($focusedElement, equals: supplement.id)
                             .isSelected((focusedElement ?? viewState.selectedSupplementID) == supplement.id)

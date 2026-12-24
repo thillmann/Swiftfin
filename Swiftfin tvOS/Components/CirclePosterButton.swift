@@ -155,6 +155,10 @@ private struct CircleChannelPoster: PlatformPoster {
         channel.unwrappedIDHashOrZero
     }
 
+    var displayText: Text {
+        Text(verbatim: displayTitle)
+    }
+
     var displayTitle: String {
         channel.displayTitle
     }
@@ -195,6 +199,10 @@ private struct CirclePersonPoster: PlatformPoster {
 
     var unwrappedIDHashOrZero: Int {
         person.unwrappedIDHashOrZero
+    }
+
+    var displayText: Text {
+        Text(verbatim: displayTitle)
     }
 
     var displayTitle: String {
@@ -239,6 +247,10 @@ private struct CircleSearchResultPoster: PlatformPoster {
 
     var unwrappedIDHashOrZero: Int {
         item.unwrappedIDHashOrZero
+    }
+
+    var displayText: Text {
+        Text(verbatim: displayTitle)
     }
 
     var displayTitle: String {

@@ -154,7 +154,7 @@ struct ChannelLibraryView: View {
                 }
             } label: {
                 Label(
-                    channelDisplayType.displayTitle,
+                    channelDisplayType,
                     systemImage: channelDisplayType.systemImage
                 )
             }

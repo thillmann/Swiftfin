@@ -132,7 +132,9 @@ struct PlatformPosterButton<Item: PlatformPoster, Overlay: View, Fallback: View>
             .frame(maxWidth: .infinity)
         }
         .foregroundStyle(.primary, .secondary)
-        .accessibilityLabel(item.platformAccessibility(configuration: accessibilityConfiguration).label)
+        .accessibilityLabel { _ in
+            item.platformAccessibility(configuration: accessibilityConfiguration).label
+        }
         .accessibilityValue(item.platformAccessibility(configuration: accessibilityConfiguration).value)
     }
 

@@ -16,7 +16,8 @@ extension BaseItemPerson: Displayable {
         displayTitle
     }
 
-    private var displayTitle: String {
+    // Fork: internal so `PlatformPoster` and `CirclePersonButton` can use it.
+    var displayTitle: String {
         name ?? .emptyDash
     }
 }

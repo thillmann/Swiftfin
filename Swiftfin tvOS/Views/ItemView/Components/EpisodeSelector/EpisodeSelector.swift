@@ -146,7 +146,7 @@ extension SeriesEpisodeSelector {
             self.seasonID = seasonID
             self.episode = episode
             self.title = episode.displayTitle
-            self.locator = episode.episodeLocator ?? .emptyDash
+            self.locator = episode.episodeLocator?.displayTitle ?? .emptyDash
 
             if episode.isUnaired {
                 self.overview = episode.airDateLabel ?? L10n.noOverviewAvailable

@@ -90,7 +90,7 @@ extension SeriesEpisodeSelector {
                 leadingBottomContent: AnyView(
                     SeriesEpisodeSelector.EpisodeContent(
                         header: episode.displayTitle,
-                        subHeader: isPlaying ? L10n.nowPlaying : episode.episodeLocator ?? .emptyDash,
+                        subHeader: isPlaying ? L10n.nowPlaying : episode.episodeLocator?.displayTitle ?? .emptyDash,
                         content: episodeContent,
                         subHeaderBadgeColor: isPlaying ? accentColor : nil
                     )

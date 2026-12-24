@@ -23,7 +23,7 @@ extension HomeView {
         var viewModel: LatestInLibraryViewModel
 
         private var title: String {
-            L10n.latestWithString(viewModel.parent?.displayTitle ?? .emptyDash)
+            L10n.latestWithString(viewModel.parent?.platformDisplayTitle ?? .emptyDash)
         }
 
         private var isShowingLoadingPlaceholder: Bool {

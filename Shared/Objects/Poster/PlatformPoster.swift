@@ -20,6 +20,10 @@ protocol PlatformPoster: Displayable, Hashable, LibraryIdentifiable, SystemImage
 
     associatedtype PlatformImageBody: View
 
+    /// Fork: `Displayable` now only provides `displayText` (#2538). The platform
+    /// poster views build titles, accessibility labels and initials from a String.
+    var displayTitle: String { get }
+
     var preferredPosterDisplayType: PosterDisplayType { get }
 
     /// Optional subtitle when used as a poster

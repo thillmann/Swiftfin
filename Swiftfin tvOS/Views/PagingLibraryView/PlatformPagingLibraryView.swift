@@ -196,7 +196,7 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
         }
         .frame(maxWidth: .infinity)
         .animation(.linear(duration: 0.1), value: viewModel.state)
-        .navigationTitle(viewModel.parent?.displayTitle ?? "")
+        .navigationTitle(viewModel.parent?.platformDisplayTitle ?? "")
         .ignoresSafeArea(.all, edges: .vertical)
         .letterPickerBar(filterViewModel: viewModel.filterViewModel)
         .refreshable {

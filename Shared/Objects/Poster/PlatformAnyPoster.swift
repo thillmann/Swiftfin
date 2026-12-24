@@ -27,6 +27,10 @@ struct PlatformAnyPoster: PlatformPoster {
         _poster.preferredPosterDisplayType
     }
 
+    var displayText: Text {
+        _poster.displayText
+    }
+
     var displayTitle: String {
         _poster.displayTitle
     }

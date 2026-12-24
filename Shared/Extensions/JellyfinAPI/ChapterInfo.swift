@@ -132,6 +132,11 @@ private struct ChapterPosterLabel: View {
 
 extension ChapterInfo.FullInfo: PlatformPoster {
 
+    // Fork: `PlatformPoster` needs a String title (#2538 removed `displayTitle`).
+    var displayTitle: String {
+        chapterInfo.name ?? .emptyDash
+    }
+
     var unwrappedIDHashOrZero: Int {
         id
     }

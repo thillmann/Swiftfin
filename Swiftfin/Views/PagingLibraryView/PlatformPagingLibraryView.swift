@@ -155,7 +155,7 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
     }
 
     private var navigationTitle: String {
-        viewModel.parent?.displayTitle ?? fallbackNavigationTitle ?? ""
+        viewModel.parent?.platformDisplayTitle ?? fallbackNavigationTitle ?? ""
     }
 
     private var activePosterType: PosterDisplayType {
@@ -396,8 +396,7 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
 
 private struct LibraryGenreFilterButton: View {
 
-    @ObservedObject
-    var viewModel: FilterViewModel
+    let viewModel: FilterViewModel
 
     @Router
     private var router

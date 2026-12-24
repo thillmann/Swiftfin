@@ -192,7 +192,7 @@ private struct QueueCard: View {
             return L10n.nowPlaying
         }
 
-        return item.episodeLocator ?? item.subtitle
+        return item.episodeLocator?.displayTitle ?? item.subtitle
     }
 
     @ContentBuilder

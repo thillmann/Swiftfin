@@ -18,7 +18,7 @@ final class NextUpLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> 
     }
 
     init() {
-        super.init(parent: TitledLibraryParent(displayTitle: L10n.nextUp, id: "nextUp"))
+        super.init(parent: PlatformTitledLibraryParent(displayTitle: L10n.nextUp, id: "nextUp"))
     }
 
     override func get(page: Int) async throws -> [BaseItemDto] {

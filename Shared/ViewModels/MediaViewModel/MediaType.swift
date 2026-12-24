@@ -8,6 +8,7 @@
 
 import Foundation
 import JellyfinAPI
+import SwiftUI
 
 extension MediaViewModel {
 
@@ -21,6 +22,10 @@ extension MediaViewModel {
         case trending
         case upcoming
         #endif
+
+        var displayText: Text {
+            Text(verbatim: displayTitle)
+        }
 
         var displayTitle: String {
             switch self {

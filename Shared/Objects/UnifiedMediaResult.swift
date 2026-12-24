@@ -81,6 +81,10 @@ extension UnifiedMediaResult: Hashable {
 
 extension UnifiedMediaResult: Displayable {
 
+    var displayText: Text {
+        Text(verbatim: displayTitle)
+    }
+
     var displayTitle: String {
         title
     }
