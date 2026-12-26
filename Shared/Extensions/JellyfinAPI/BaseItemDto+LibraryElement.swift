@@ -113,6 +113,9 @@ private struct BaseItemDtoLibraryGridElement: View {
 
 private struct BaseItemDtoLibraryListElement: View {
 
+    @AppTheme
+    private var theme
+
     @Environment(\.isEditing)
     private var isEditing
     @Environment(\.isSelected)
@@ -152,7 +155,7 @@ private struct BaseItemDtoLibraryListElement: View {
                 ProgressView(value: progress)
                     .progressViewStyle(.playback)
                     .frame(height: 4)
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(theme.accentColor)
             }
 
             if let start = program.startDate, let end = program.endDate {

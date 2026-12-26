@@ -80,6 +80,9 @@ func Section(
 
 private struct LearnMoreButton: View {
 
+    @AppTheme
+    private var theme
+
     @State
     private var isPresented = false
 
@@ -99,7 +102,7 @@ private struct LearnMoreButton: View {
         Button(L10n.learnMore + .ellipsis) {
             isPresented = true
         }
-        .foregroundStyle(Color.accentColor)
+        .foregroundStyle(theme.accentColor)
         .buttonStyle(.plain)
         .sheet(isPresented: $isPresented) {
             NavigationStack {

@@ -31,6 +31,12 @@ struct MainTabView: View {
     private var userSessionManager
 
     #if os(tvOS)
+    @AppTheme
+    private var theme
+
+    @StateObject
+    private var tabBarTint = TabBarTint()
+
     @ObservedObject
     private var topShelfDeepLinkStore = TopShelfDeepLinkStore.shared
     #endif
@@ -123,6 +129,11 @@ struct MainTabView: View {
                     .tag(tab.item.id)
             }
         }
+        #if os(tvOS)
+        .introspect(.tabView, on: .tvOS(.v26...)) { tabBarController in
+                tabBarTint.apply(UIColor(theme.accentColor), to: tabBarController.tabBar)
+            }
+        #endif
     }
 
     #if os(iOS)
@@ -252,6 +263,60 @@ struct MainTabView: View {
     }
     #endif
 }
+
+#if os(tvOS)
+/// Keeps the selected tab in the accent color.
+///
+/// SwiftUI clears the tab bar's tint when a tab's scroll view changes size,
+/// which turns the selected tab white. UIKit also leaves the previous tint
+/// on the selected tab's icon when the tint changes.
+@MainActor
+private final class TabBarTint: ObservableObject {
+
+    private var color: UIColor?
+    private var isUpdating = false
+    private var observation: NSKeyValueObservation?
+    private weak var tabBar: UITabBar?
+
+    func apply(_ color: UIColor, to tabBar: UITabBar) {
+        self.color = color
+
+        if self.tabBar !== tabBar {
+            self.tabBar = tabBar
+            observation = tabBar.observe(\.tintColor) { [weak self] _, _ in
+                MainActor.assumeIsolated {
+                    self?.update()
+                }
+            }
+        }
+
+        update()
+    }
+
+    private func update() {
+        guard !isUpdating, let color, let tabBar else { return }
+
+        isUpdating = true
+        defer { isUpdating = false }
+
+        if tabBar.tintColor != color {
+            tabBar.tintColor = color
+        }
+
+        matchIconsToTitles(in: tabBar)
+    }
+
+    /// Titles always have the correct color, including while focused.
+    private func matchIconsToTitles(in view: UIView) {
+        if let title = view.subviews.compactMap({ $0 as? UILabel }).first,
+           let icon = view.subviews.compactMap({ $0 as? UIImageView }).first {
+            icon.tintColor = title.textColor
+        }
+
+        view.subviews.forEach(matchIconsToTitles)
+    }
+}
+#endif
 
 #if os(iOS)
 @available(iOS 26.0, *)

@@ -385,6 +385,9 @@ struct MediaSourceSelector: View {
 
 private struct MediaSourceOptionRow: View, Equatable {
 
+    @AppTheme
+    private var theme
+
     @Environment(\.isFocused)
     private var isFocused
 
@@ -407,7 +410,7 @@ private struct MediaSourceOptionRow: View, Equatable {
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
             Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+                .foregroundStyle(isSelected ? theme.accentColor : Color.secondary)
                 .accessibilityHidden(true)
 
             #if os(tvOS)

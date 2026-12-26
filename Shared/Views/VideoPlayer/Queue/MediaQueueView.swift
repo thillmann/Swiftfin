@@ -176,6 +176,9 @@ struct MediaQueueView: @MainActor VideoPlayerSupplement {
 #if os(tvOS)
 private struct QueueCard: View {
 
+    @AppTheme
+    private var theme
+
     let entry: ItemEntry
     let isCurrent: Bool
     let action: () -> Void
@@ -214,7 +217,7 @@ private struct QueueCard: View {
                 if let caption {
                     Text(caption)
                         .font(.caption)
-                        .foregroundStyle(isCurrent ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
+                        .foregroundStyle(isCurrent ? AnyShapeStyle(theme.accentColor) : AnyShapeStyle(.secondary))
                         .lineLimit(1)
                         .textCase(.uppercase)
                 }

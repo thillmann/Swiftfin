@@ -28,7 +28,7 @@ struct ListRowMenu<Content: View, Subtitle: View>: View {
     private var buttonView: some View {
         HStack {
             title
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
                 .padding(.leading, 4)
 
             Spacer()
