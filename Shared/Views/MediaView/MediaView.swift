@@ -55,7 +55,7 @@ struct MediaView: View {
             let viewModel = ItemLibraryViewModel(
                 title: L10n.favorites,
                 id: "favorites",
-                filters: .favorites
+                filters: ItemFilterCollection.library.mutating(\.traits, with: [.isFavorite])
             )
             router.route(to: .library(viewModel: viewModel), in: namespace)
 

@@ -28,9 +28,10 @@ struct ItemFilterCollection: Hashable, Storable {
     /// The default collection of filters
     static let `default`: ItemFilterCollection = .init()
 
-    /// Keeps the order a library has on the server until another sort is selected.
+    /// Newest releases first, for every library besides the general TV Shows and Movies tabs.
     static let library: ItemFilterCollection = .init(
-        sortBy: [ItemSortBy.default]
+        sortBy: [ItemSortBy.premiereDate],
+        sortOrder: [ItemSortOrder.descending]
     )
 
     static let favorites: ItemFilterCollection = .init(

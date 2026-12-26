@@ -79,7 +79,8 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
     private func select(item: BaseItemDto) {
         switch item.type {
         case .collectionFolder, .folder:
-            let viewModel = ItemLibraryViewModel(parent: item, filters: .library)
+            // Folders inside a library are browsed by name.
+            let viewModel = ItemLibraryViewModel(parent: item, filters: item.type == .folder ? .default : .library)
             router.route(to: .library(viewModel: viewModel))
 
         default:
@@ -140,6 +141,12 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
             viewModel.filterViewModel?.libraryItemTypes != [.movie]
     }
 
+    private var title: String {
+        viewModel.parent?.platformDisplayTitle ?? ""
+    }
+
+    /// The sort menu and title. `SwiftfinApp` makes navigation bar titles clear
+    /// on tvOS, so the title is part of the header instead.
     private var sortHeader: AnyView? {
         guard let filterViewModel = viewModel.filterViewModel else { return nil }
 
@@ -149,6 +156,14 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
                 LibrarySortMenu(viewModel: filterViewModel, showsLastAired: showsLastAiredSort, showsDefault: showsDefaultSort)
 
                 Spacer()
+            }
+            .overlay {
+                Text(title)
+                    .font(.title3)
+                    .fontWeight(.semibold)
+                    .lineLimit(1)
+                    .frame(maxWidth: 900)
+                    .accessibilityAddTraits(.isHeader)
             }
             .focusSection()
         )
@@ -237,23 +252,16 @@ struct PlatformPagingLibraryView<Element: PlatformPoster & Identifiable>: View {
         }
         .frame(maxWidth: .infinity)
         .animation(.linear(duration: 0.1), value: viewModel.state)
-        .navigationTitle(viewModel.parent?.platformDisplayTitle ?? "")
+        .navigationTitle(viewModel.filterViewModel == nil ? title : "")
         .ignoresSafeArea(.all, edges: .vertical)
         .letterPickerBar(filterViewModel: viewModel.filterViewModel)
         .refreshable {
             viewModel.send(.refresh)
         }
         .onChange(of: viewModel.filterViewModel?.currentFilters) { _, newValue in
-            guard viewModel.remembersSort, let newValue, let id = viewModel.parent?.id else { return }
+            guard let newValue else { return }
 
-            if Defaults[.Customization.Library.rememberSort] {
-                let newStoredFilters = StoredValues[.User.libraryFilters(parentID: id)]
-                    // Stored as the name sort, which is read back as no stored sort.
-                        .mutating(\.sortBy, with: newValue.sortBy == [.default] ? [.sortName] : newValue.sortBy)
-                        .mutating(\.sortOrder, with: newValue.sortOrder)
-
-                StoredValues[.User.libraryFilters(parentID: id)] = newStoredFilters
-            }
+            viewModel.storeSort(of: newValue)
         }
         .onChange(of: viewModel.state, initial: true) { _, newValue in
             if newValue == .content {

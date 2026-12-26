@@ -73,7 +73,7 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
         }
 
         guard let sortBy = filterViewModel?.currentFilters.sortBy.first,
-              [.sortName, .dateCreated].contains(sortBy)
+              [.sortName, .dateCreated, .premiereDate].contains(sortBy)
         else {
             return try await getItems(page: page)
         }
@@ -170,12 +170,24 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
         filterViewModel?.currentFilters.sortOrder.first == .ascending
     }
 
-    /// Whether the first item goes before the second when sorting by name or date added.
+    /// The server also uses the start of the production year for items without a release date.
+    private func releaseDate(of item: BaseItemDto) -> Date? {
+        item.premiereDate ?? item.productionYear.flatMap {
+            DateComponents(calendar: .init(identifier: .gregorian), timeZone: .gmt, year: $0).date
+        }
+    }
+
+    /// Whether the first item goes before the second when sorting by name, date added or release date.
     private func isInSortOrder(_ lhs: BaseItemDto, _ rhs: BaseItemDto) -> Bool {
-        if filterViewModel?.currentFilters.sortBy.first == ItemSortBy.dateCreated {
+        let sortBy = filterViewModel?.currentFilters.sortBy.first
+
+        if sortBy == .dateCreated || sortBy == .premiereDate {
+            let lhsDate = sortBy == .dateCreated ? lhs.dateCreated : releaseDate(of: lhs)
+            let rhsDate = sortBy == .dateCreated ? rhs.dateCreated : releaseDate(of: rhs)
+
             // Items without a date are last in either direction.
-            guard let lhsDate = lhs.dateCreated else { return false }
-            guard let rhsDate = rhs.dateCreated else { return true }
+            guard let lhsDate else { return false }
+            guard let rhsDate else { return true }
 
             return isAscending ? lhsDate < rhsDate : lhsDate > rhsDate
         }
@@ -286,6 +298,13 @@ final class ItemLibraryViewModel: PlatformPagingLibraryViewModel<BaseItemDto> {
             let isDefaultSort = filters.sortBy.first == ItemSortBy.default
             parameters.sortBy = isDefaultSort ? [ItemSortBy.sortName] : filters.sortBy
             parameters.sortOrder = isDefaultSort ? [ItemSortOrder.ascending] : filters.sortOrder
+
+            // Items such as folders have no release date, so keep those by name.
+            if filters.sortBy == [.premiereDate] {
+                parameters.sortBy = [ItemSortBy.premiereDate, ItemSortBy.sortName]
+                parameters.sortOrder = [isAscending ? .ascending : .descending, .ascending]
+            }
+
             parameters.tags = filters.tags.map(\.value)
             parameters.years = filters.years.compactMap { Int($0.value) }
 

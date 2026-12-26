@@ -27,7 +27,7 @@ extension PlatformItemView {
                 let viewModel = ItemLibraryViewModel(
                     title: genre.displayTitle,
                     id: genre.value,
-                    filters: .init(genres: [genre])
+                    filters: ItemFilterCollection.library.mutating(\.genres, with: [genre])
                 )
                 router.route(to: .library(viewModel: viewModel))
             }

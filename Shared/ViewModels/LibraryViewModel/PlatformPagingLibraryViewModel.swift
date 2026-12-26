@@ -222,7 +222,7 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Observ
                 // An unsaved sort reads back as the default, which would replace
                 // a caller-provided sort (e.g. genre pages sorting newest first).
                 if storedFilters.sortBy != defaultFilters.sortBy || storedFilters.sortOrder != defaultFilters.sortOrder {
-                    filters.sortBy = storedFilters.sortBy
+                    filters.sortBy = storedFilters.sortBy == [.name] ? [.sortName] : storedFilters.sortBy
                     filters.sortOrder = storedFilters.sortOrder
                 }
             }
@@ -275,6 +275,18 @@ class PlatformPagingLibraryViewModel<Element: PlatformPoster>: ViewModel, Observ
             filters: filters,
             pageSize: pageSize
         )
+    }
+
+    /// Stores the sort for the parent when `rememberSort` is on.
+    final func storeSort(of filters: ItemFilterCollection) {
+        guard remembersSort, let id = parent?.id, Defaults[.Customization.Library.rememberSort] else { return }
+
+        var storedFilters = StoredValues[.User.libraryFilters(parentID: id)]
+        // An ascending `sortName` reads back as no stored sort, so `name` is stored instead.
+        storedFilters.sortBy = filters.sortBy == [.sortName] ? [.name] : filters.sortBy
+        storedFilters.sortOrder = filters.sortOrder
+
+        StoredValues[.User.libraryFilters(parentID: id)] = storedFilters
     }
 
     // MARK: respond

@@ -24,7 +24,7 @@ extension PlatformItemView {
                 title: L10n.studios,
                 items: studios
             ) { studio in
-                let viewModel = ItemLibraryViewModel(parent: studio)
+                let viewModel = ItemLibraryViewModel(parent: studio, filters: .library)
                 router.route(to: .library(viewModel: viewModel))
             }
         }

@@ -95,7 +95,8 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
     private func select(item: BaseItemDto, in namespace: Namespace.ID) {
         switch item.type {
         case .collectionFolder, .folder:
-            let viewModel = ItemLibraryViewModel(parent: item, filters: .library)
+            // Folders inside a library are browsed by name.
+            let viewModel = ItemLibraryViewModel(parent: item, filters: item.type == .folder ? .default : .library)
             router.route(to: .library(viewModel: viewModel), in: namespace)
 
         default:
@@ -389,16 +390,9 @@ struct PlatformPagingLibraryView<Element: PlatformPoster>: View {
             viewModel.send(.refresh)
         }
         .onChange(of: viewModel.filterViewModel?.currentFilters) { newValue in
-            guard viewModel.remembersSort, let newValue, let id = viewModel.parent?.id else { return }
+            guard let newValue else { return }
 
-            if Defaults[.Customization.Library.rememberSort] {
-                let newStoredFilters = StoredValues[.User.libraryFilters(parentID: id)]
-                    // Stored as the name sort, which is read back as no stored sort.
-                        .mutating(\.sortBy, with: newValue.sortBy == [.default] ? [.sortName] : newValue.sortBy)
-                        .mutating(\.sortOrder, with: newValue.sortOrder)
-
-                StoredValues[.User.libraryFilters(parentID: id)] = newStoredFilters
-            }
+            viewModel.storeSort(of: newValue)
         }
         .onReceive(viewModel.events) { event in
             switch event {
